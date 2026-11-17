@@ -16,7 +16,7 @@ plugins {
 }
 
 group = 'api.m2'
-version = '2.15.0'
+version = '2.16.0'
 
 java {
     sourceCompatibility = '25'

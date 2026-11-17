@@ -54,7 +54,13 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
       AND (:#{#filter.categories} IS NULL OR EXISTS (
           SELECT 1 FROM g.categories gc WHERE gc.description IN :#{#filter.categories}
       ))
-      AND (:#{#filter.description} IS NULL OR LOWER(g.description) LIKE LOWER(CONCAT('%', :#{#filter.description}, '%')))
+      AND (:#{#filter.description} IS NULL
+          OR LOWER(g.description) LIKE LOWER(CONCAT('%', :#{#filter.description}, '%'))
+          OR EXISTS (
+              SELECT 1 FROM MovementItem mi
+              WHERE mi.movementId = g.id
+                AND LOWER(mi.description) LIKE LOWER(CONCAT('%', :#{#filter.description}, '%'))
+          ))
       AND (
           (:#{#filter.isLive} = TRUE AND
               FUNCTION('MONTH', g.date) = FUNCTION('MONTH', CURRENT_DATE)

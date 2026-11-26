@@ -8,6 +8,10 @@ import api.m2.movements.exceptions.PermissionDeniedException
 import api.m2.movements.services.user.UserService
 import api.m2.movements.services.workspaces.WorkspaceContextService
 import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.exceptions.BusinessException
+import org.springframework.mock.web.MockHttpServletRequest
+import org.springframework.web.context.request.RequestContextHolder
+import org.springframework.web.context.request.ServletRequestAttributes
 import spock.lang.Specification
 
 class WorkspaceContextServiceTest extends Specification {
@@ -31,6 +35,76 @@ class WorkspaceContextServiceTest extends Specification {
 
         then:
         result == 10L
+    }
+
+    def cleanup() {
+        RequestContextHolder.resetRequestAttributes()
+    }
+
+    def "getActiveWorkspaceId - should use the workspace from the header after verifying membership"() {
+        given:
+        requestWithHeader("20")
+        userService.getMe() >> buildUserMe()
+
+        when:
+        def result = service.getActiveWorkspaceId()
+
+        then:
+        1 * workspaceQueryService.verifyUserIsMemberOfWorkspace(20L, 1L)
+        0 * userSettingService.getDefaultWorkspaceId(_)
+        result == 20L
+    }
+
+    def "getActiveWorkspaceId - should reject a header workspace the user does not belong to"() {
+        given:
+        requestWithHeader("20")
+        userService.getMe() >> buildUserMe()
+        workspaceQueryService.verifyUserIsMemberOfWorkspace(20L, 1L) >> { throw new PermissionDeniedException("no") }
+
+        when:
+        service.getActiveWorkspaceId()
+
+        then:
+        thrown(PermissionDeniedException)
+    }
+
+    def "getActiveWorkspaceId - should fall back to the default when the header is blank"() {
+        given:
+        requestWithHeader("  ")
+        userService.getMe() >> buildUserMe()
+        userSettingService.getDefaultWorkspaceId(1L) >> Optional.of(10L)
+
+        when:
+        def result = service.getActiveWorkspaceId()
+
+        then:
+        0 * workspaceQueryService.verifyUserIsMemberOfWorkspace(_, _)
+        result == 10L
+    }
+
+    def "getActiveWorkspaceId - should throw BusinessException when the header is not a number"() {
+        given:
+        requestWithHeader("abc")
+        userService.getMe() >> buildUserMe()
+
+        when:
+        service.getActiveWorkspaceId()
+
+        then:
+        thrown(BusinessException)
+    }
+
+    def "getActiveWritableWorkspaceId - should check write permission on the header workspace"() {
+        given:
+        requestWithHeader("20")
+        userService.getMe() >> buildUserMe()
+
+        when:
+        def result = service.getActiveWritableWorkspaceId()
+
+        then:
+        1 * workspaceQueryService.verifyCanWrite(20L)
+        result == 20L
     }
 
     def "getActiveWorkspaceId - should throw EntityNotFoundException when user has no default workspace"() {
@@ -85,6 +159,12 @@ class WorkspaceContextServiceTest extends Specification {
         then:
         thrown(EntityNotFoundException)
         0 * workspaceQueryService.verifyCanWrite(_ as Long)
+    }
+
+    private static void requestWithHeader(String value) {
+        def request = new MockHttpServletRequest()
+        request.addHeader(WorkspaceContextService.WORKSPACE_HEADER, value)
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request))
     }
 
     private static UserMe buildUserMe() {

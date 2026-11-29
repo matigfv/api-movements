@@ -1,7 +1,7 @@
 package api.m2.movements.services.currencies;
 
 import api.m2.movements.exceptions.ExchangeRateNotFoundException;
-import api.m2.movements.clients.rates.response.ExchangeRateRecord;
+import api.m2.movements.records.currencies.ExchangeRateRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -26,11 +26,11 @@ public class ExchangeRateResolver {
      * @throws ExchangeRateNotFoundException si no se puede obtener la tasa de cambio
      */
     public BigDecimal resolveRate(String symbol, LocalDate date) {
-        if ("USD".equalsIgnoreCase(symbol)) {
+        if (ExchangeRateService.PIVOT_CURRENCY.equalsIgnoreCase(symbol)) {
             return BigDecimal.ONE;
         }
         try {
-            var rates = exchangeRateService.getRatesOnDate("USD", symbol.toUpperCase(), date);
+            var rates = exchangeRateService.getRatesOnDate(ExchangeRateService.PIVOT_CURRENCY, symbol.toUpperCase(), date);
             return rates.stream()
                     .filter(r -> symbol.equalsIgnoreCase(r.quote()))
                     .findFirst()

@@ -9,7 +9,7 @@ import api.m2.movements.records.balance.BalanceFilterRecord;
 import api.m2.movements.records.balance.BalanceMonthlyEvolutionRecord;
 import api.m2.movements.records.balance.RecoveryTimeRecord;
 import api.m2.movements.repositories.CurrencyRepository;
-import api.m2.movements.repositories.MovementRepository;
+import api.m2.movements.repositories.MovementReportRepository;
 import api.m2.movements.services.user.UserService;
 import api.m2.movements.services.workspaces.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +34,7 @@ import java.util.Set;
 public class CalculateBalanceService {
     private static final int SCALE = 2;
 
-    private final MovementRepository movementRepository;
+    private final MovementReportRepository movementRepository;
     private final UserService userService;
     private final CurrencyRepository currencyRepository;
     private final BalanceEvolutionMapper balanceEvolutionMapper;

@@ -1,6 +1,6 @@
 package api.m2.movements.controller;
 
-import api.m2.movements.clients.identity.response.UserMe;
+import api.m2.movements.records.identity.UserMe;
 import api.m2.movements.records.balance.PendingMonthlySummary;
 import api.m2.movements.services.balance.MonthCloseService;
 import api.m2.movements.services.settings.UserSettingService;

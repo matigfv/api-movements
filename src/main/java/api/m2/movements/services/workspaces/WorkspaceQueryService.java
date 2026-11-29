@@ -1,15 +1,15 @@
 package api.m2.movements.services.workspaces;
 
 import api.m2.movements.clients.identity.IdentityGateway;
-import api.m2.movements.clients.identity.requests.AcceptRejectInvitationDTO;
-import api.m2.movements.clients.identity.requests.WorkspaceSendInvitationDTO;
+import api.m2.movements.records.identity.AcceptRejectInvitationDTO;
+import api.m2.movements.records.identity.WorkspaceSendInvitationDTO;
 import api.m2.movements.configuration.CacheConfiguration;
 import api.m2.movements.exceptions.EntityNotFoundException;
 import api.m2.movements.exceptions.PermissionDeniedException;
 import api.m2.movements.exceptions.ServiceException;
-import api.m2.movements.clients.identity.response.WorkspaceInvitationDTO;
-import api.m2.movements.clients.identity.response.WorkspaceSentInvitationDTO;
-import api.m2.movements.clients.identity.response.WorkspaceMemberDTO;
+import api.m2.movements.records.identity.WorkspaceInvitationDTO;
+import api.m2.movements.records.identity.WorkspaceSentInvitationDTO;
+import api.m2.movements.records.identity.WorkspaceMemberDTO;
 import api.m2.movements.enums.WorkspaceRole;
 import api.m2.movements.services.user.UserService;
 import jakarta.validation.Valid;

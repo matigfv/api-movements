@@ -4,7 +4,7 @@ import api.m2.movements.clients.identity.IdentityGateway;
 import api.m2.movements.configuration.CacheConfiguration;
 import api.m2.movements.exceptions.PermissionDeniedException;
 import api.m2.movements.exceptions.ServiceException;
-import api.m2.movements.clients.identity.response.UserMe;
+import api.m2.movements.records.identity.UserMe;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.Cache;

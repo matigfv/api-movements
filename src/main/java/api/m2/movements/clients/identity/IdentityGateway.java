@@ -1,15 +1,15 @@
 package api.m2.movements.clients.identity;
 
-import api.m2.movements.clients.identity.requests.AcceptRejectInvitationDTO;
-import api.m2.movements.clients.identity.requests.AddWorkspaceRecord;
-import api.m2.movements.clients.identity.requests.OnboardingStartRequest;
-import api.m2.movements.clients.identity.requests.WorkspaceSendInvitationDTO;
-import api.m2.movements.clients.identity.response.OnboardingStartResponse;
-import api.m2.movements.clients.identity.response.UserMe;
-import api.m2.movements.clients.identity.response.WorkspaceAdded;
-import api.m2.movements.clients.identity.response.WorkspaceInvitationDTO;
-import api.m2.movements.clients.identity.response.WorkspaceMemberDTO;
-import api.m2.movements.clients.identity.response.WorkspaceSentInvitationDTO;
+import api.m2.movements.records.identity.AcceptRejectInvitationDTO;
+import api.m2.movements.records.identity.AddWorkspaceRecord;
+import api.m2.movements.records.identity.OnboardingStartRequest;
+import api.m2.movements.records.identity.WorkspaceSendInvitationDTO;
+import api.m2.movements.records.identity.OnboardingStartResponse;
+import api.m2.movements.records.identity.UserMe;
+import api.m2.movements.records.identity.WorkspaceAdded;
+import api.m2.movements.records.identity.WorkspaceInvitationDTO;
+import api.m2.movements.records.identity.WorkspaceMemberDTO;
+import api.m2.movements.records.identity.WorkspaceSentInvitationDTO;
 
 import java.util.List;
 

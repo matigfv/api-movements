@@ -1,6 +1,6 @@
 package api.m2.movements.services.movements;
 
-import api.m2.movements.clients.identity.response.UserBaseRecord;
+import api.m2.movements.records.identity.UserBaseRecord;
 import api.m2.movements.entities.WorkspaceCategory;
 import api.m2.movements.entities.movements.Movement;
 import api.m2.movements.mappers.CategoryMapper;

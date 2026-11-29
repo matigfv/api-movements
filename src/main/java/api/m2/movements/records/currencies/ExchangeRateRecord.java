@@ -1,4 +1,4 @@
-package api.m2.movements.clients.rates.response;
+package api.m2.movements.records.currencies;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

@@ -1,15 +1,15 @@
 package api.m2.movements.unit.services
 
 import api.m2.movements.clients.identity.IdentityGateway
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.enums.InvitationStatus
 import api.m2.movements.enums.WorkspaceRole
-import api.m2.movements.clients.identity.response.WorkspaceMemberDTO
+import api.m2.movements.records.identity.WorkspaceMemberDTO
 import api.m2.movements.exceptions.EntityNotFoundException
 import api.m2.movements.exceptions.PermissionDeniedException
 import api.m2.movements.exceptions.ServiceException
-import api.m2.movements.clients.identity.response.WorkspaceInvitationDTO
-import api.m2.movements.clients.identity.response.WorkspaceSentInvitationDTO
+import api.m2.movements.records.identity.WorkspaceInvitationDTO
+import api.m2.movements.records.identity.WorkspaceSentInvitationDTO
 import api.m2.movements.services.user.UserService
 import api.m2.movements.services.workspaces.WorkspaceQueryService
 import org.springframework.http.HttpStatus

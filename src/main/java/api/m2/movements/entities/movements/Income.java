@@ -1,5 +1,7 @@
 package api.m2.movements.entities.movements;
 
+import api.m2.movements.entities.WorkspaceScoped;
+
 
 import api.m2.movements.entities.commons.Bank;
 import api.m2.movements.entities.commons.Currency;
@@ -37,7 +39,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class Income {
+public class Income implements WorkspaceScoped {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include

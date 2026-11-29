@@ -1,6 +1,6 @@
 package api.m2.movements.services.publishing.websockets;
 
-import api.m2.movements.clients.identity.response.WorkspaceInvitationDTO;
+import api.m2.movements.records.identity.WorkspaceInvitationDTO;
 import api.m2.movements.constants.WebSocketTopics;
 import api.m2.movements.enums.EventType;
 import api.m2.movements.enums.InvitationStatus;

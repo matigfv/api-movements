@@ -1,73 +1,54 @@
 package api.m2.movements.unit.aspect
 
-import api.m2.movements.aspect.membership.WorkspaceIdResolver
 import api.m2.movements.aspect.membership.WorkspaceIdResolverRegistry
+import api.m2.movements.entities.Budget
+import api.m2.movements.entities.Goal
+import api.m2.movements.entities.movements.Income
+import api.m2.movements.entities.movements.Movement
+import api.m2.movements.entities.movements.Subscription
 import api.m2.movements.enums.MembershipDomain
+import api.m2.movements.exceptions.EntityNotFoundException
+import jakarta.persistence.EntityManager
 import spock.lang.Specification
+import spock.lang.Unroll
 
 class WorkspaceIdResolverRegistryTest extends Specification {
 
-    def "resolve - should delegate to resolver that supports the domain"() {
+    EntityManager entityManager = Mock(EntityManager)
+    WorkspaceIdResolverRegistry registry = new WorkspaceIdResolverRegistry(entityManager)
+
+    @Unroll
+    def "resolve - should return the workspace id of the #domain entity"() {
         given:
-        def movementResolver = Mock(WorkspaceIdResolver) {
-            supports(MembershipDomain.MOVEMENT) >> true
-            resolveWorkspaceId(10L) >> 100L
-        }
-        def incomeResolver = Mock(WorkspaceIdResolver) {
-            supports(MembershipDomain.MOVEMENT) >> false
-        }
-        def registry = new WorkspaceIdResolverRegistry([movementResolver, incomeResolver])
+        entityManager.find(entityType, 10L) >> Stub(entityType) { getWorkspaceId() >> 100L }
 
-        when:
-        def result = registry.resolve(MembershipDomain.MOVEMENT, 10L)
+        expect:
+        registry.resolve(domain, 10L) == 100L
 
-        then:
-        result == 100L
+        where:
+        domain                          | entityType
+        MembershipDomain.MOVEMENT       | Movement
+        MembershipDomain.INCOME         | Income
+        MembershipDomain.SUBSCRIPTION   | Subscription
+        MembershipDomain.BUDGET         | Budget
+        MembershipDomain.GOAL           | Goal
     }
 
-    def "resolve - should throw IllegalArgumentException when no resolver supports domain"() {
-        given:
-        def resolver = Mock(WorkspaceIdResolver) {
-            supports(_ as MembershipDomain) >> false
-        }
-        def registry = new WorkspaceIdResolverRegistry([resolver])
-
-        when:
-        registry.resolve(MembershipDomain.BUDGET, 1L)
-
-        then:
-        def ex = thrown(api.m2.movements.exceptions.ServiceException)
-        ex.message.contains("BUDGET")
+    def "every membership domain maps to a distinct entity and has a not-found message"() {
+        expect:
+        MembershipDomain.values()*.entityType().toSet().size() == MembershipDomain.values().length
+        MembershipDomain.values().every { !it.notFoundMessage().isBlank() }
     }
 
-    def "resolve - should work with empty resolver list"() {
+    def "resolve - should throw EntityNotFoundException with the domain message when the entity does not exist"() {
         given:
-        def registry = new WorkspaceIdResolverRegistry([])
+        entityManager.find(Goal, 999L) >> null
 
         when:
-        registry.resolve(MembershipDomain.MOVEMENT, 1L)
+        registry.resolve(MembershipDomain.GOAL, 999L)
 
         then:
-        def ex = thrown(api.m2.movements.exceptions.ServiceException)
-        ex.message.contains("MOVEMENT")
-    }
-
-    def "resolve - should use first matching resolver when multiple support same domain"() {
-        given:
-        def firstResolver = Mock(WorkspaceIdResolver) {
-            supports(MembershipDomain.INCOME) >> true
-            resolveWorkspaceId(5L) >> 50L
-        }
-        def secondResolver = Mock(WorkspaceIdResolver) {
-            supports(MembershipDomain.INCOME) >> true
-            resolveWorkspaceId(5L) >> 999L
-        }
-        def registry = new WorkspaceIdResolverRegistry([firstResolver, secondResolver])
-
-        when:
-        def result = registry.resolve(MembershipDomain.INCOME, 5L)
-
-        then:
-        result == 50L
+        def ex = thrown(EntityNotFoundException)
+        ex.message == "Meta de ahorro no encontrada: 999"
     }
 }

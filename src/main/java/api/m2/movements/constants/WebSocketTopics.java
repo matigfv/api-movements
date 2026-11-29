@@ -1,8 +1,17 @@
 package api.m2.movements.constants;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.regex.Pattern;
+
 /**
  * Constantes para los topics de WebSocket STOMP.
  * Centraliza todas las rutas de publicación para evitar strings hardcodeados.
+ *
+ * <p>También declara, junto a los builders, qué patrones de SUBSCRIBE se aceptan y por quién están
+ * direccionados ({@link #WORKSPACE_SCOPED}, {@link #EMAIL_SCOPED}, {@link #SUBJECT_SCOPED}): un topic
+ * nuevo se agrega acá — builder y patrón en el mismo archivo — y {@code StompAuthChannelInterceptor}
+ * lo toma sin cambios. Lo que no coincida con ninguno se rechaza.
  */
 public final class WebSocketTopics {
 
@@ -19,8 +28,37 @@ public final class WebSocketTopics {
     public static final String DELETE = "/delete";
     public static final String REMOVE = "/remove";
     public static final String DEFAULT = "/default";
+    private static final String MEMBERS = "/members";
+
+    /** Topics direccionados por id de workspace: requieren ser miembro de ese workspace. */
+    public static final List<Pattern> WORKSPACE_SCOPED = List.of(
+            workspacePattern(MOVEMENTS, NEW, DELETE),
+            workspacePattern(SERVICES, NEW, UPDATE, REMOVE),
+            workspacePattern(WORKSPACES, MEMBERS + UPDATE),
+            workspacePattern(CATEGORIES, UPDATE),
+            workspacePattern(NOTIFICATIONS, NEW)
+    );
+
+    /**
+     * Topics direccionados por email del destinatario: el email debe ser el del propio usuario.
+     * Sin {@code (?i)} acá porque el interceptor compara los emails sin distinguir mayúsculas.
+     */
+    public static final List<Pattern> EMAIL_SCOPED = List.of(
+            Pattern.compile("^" + INVITATIONS + "/([^/]+)" + NEW + "$"),
+            Pattern.compile("^" + MEMBERSHIP + "/([^/]+)" + REMOVE + "$")
+    );
+
+    /** Único topic direccionado por el subject de Keycloak (ver {@link #workspacesDefault}). */
+    public static final Pattern SUBJECT_SCOPED = Pattern.compile("^" + WORKSPACES + DEFAULT + "/([^/]+)$");
 
     private WebSocketTopics() {
+    }
+
+    private static Pattern workspacePattern(String prefix, String... suffixes) {
+        var alternatives = String.join("|", Arrays.stream(suffixes)
+                .map(suffix -> suffix.startsWith("/") ? suffix.substring(1) : suffix)
+                .toList());
+        return Pattern.compile("^" + prefix + "/(\\d+)/(" + alternatives + ")$");
     }
 
     /**
@@ -102,6 +140,6 @@ public final class WebSocketTopics {
      * todos los que lo tienen abierto refresquen la lista de miembros.
      */
     public static String workspaceMembersUpdate(Long workspaceId) {
-        return WORKSPACES + "/" + workspaceId + "/members" + UPDATE;
+        return WORKSPACES + "/" + workspaceId + MEMBERS + UPDATE;
     }
 }

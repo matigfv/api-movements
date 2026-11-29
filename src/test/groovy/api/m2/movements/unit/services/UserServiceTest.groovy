@@ -1,7 +1,7 @@
 package api.m2.movements.unit.services
 
 import api.m2.movements.clients.identity.IdentityGateway
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.exceptions.PermissionDeniedException
 import api.m2.movements.exceptions.ServiceException
 

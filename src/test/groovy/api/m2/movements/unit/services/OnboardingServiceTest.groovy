@@ -5,12 +5,12 @@ import api.m2.movements.entities.commons.Bank
 import api.m2.movements.entities.commons.Currency
 
 import api.m2.movements.clients.identity.IdentityGateway
-import api.m2.movements.clients.identity.requests.OnboardingStartRequest
-import api.m2.movements.clients.identity.requests.UserToAdd
-import api.m2.movements.clients.identity.response.OnboardingStartResponse
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.OnboardingStartRequest
+import api.m2.movements.records.identity.UserToAdd
+import api.m2.movements.records.identity.OnboardingStartResponse
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.enums.UserSettingKey
-import api.m2.movements.clients.identity.response.WorkspaceAdded
+import api.m2.movements.records.identity.WorkspaceAdded
 import api.m2.movements.records.currencies.CurrencyToAdd
 import api.m2.movements.records.income.IncomeToAdd
 import api.m2.movements.records.onboarding.BankToAdd

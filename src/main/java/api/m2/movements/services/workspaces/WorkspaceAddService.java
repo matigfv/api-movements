@@ -3,7 +3,7 @@ package api.m2.movements.services.workspaces;
 import api.m2.movements.clients.identity.IdentityGateway;
 import api.m2.movements.enums.UserSettingKey;
 import api.m2.movements.exceptions.BusinessException;
-import api.m2.movements.clients.identity.requests.AddWorkspaceRecord;
+import api.m2.movements.records.identity.AddWorkspaceRecord;
 import api.m2.movements.services.settings.UserSettingService;
 import api.m2.movements.services.user.UserService;
 import lombok.RequiredArgsConstructor;

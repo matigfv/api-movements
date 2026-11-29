@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.entities.UserStreak
 import api.m2.movements.repositories.UserStreakRepository
 import api.m2.movements.services.gamification.StreakService

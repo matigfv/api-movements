@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.clients.identity.response.UserBaseRecord
+import api.m2.movements.records.identity.UserBaseRecord
 import api.m2.movements.records.categories.CategoryRecord
 import api.m2.movements.records.currencies.CurrencyRecord
 import api.m2.movements.records.movements.MovementRecord

@@ -8,7 +8,7 @@ import api.m2.movements.exceptions.EntityNotFoundException
 import api.m2.movements.repositories.BankRepository
 import api.m2.movements.repositories.UserSettingRepository
 import api.m2.movements.services.settings.UserSettingService
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.services.user.UserService
 import spock.lang.Specification
 

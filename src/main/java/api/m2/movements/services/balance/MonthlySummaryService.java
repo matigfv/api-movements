@@ -8,7 +8,7 @@ import api.m2.movements.records.balance.MonthlySummaryComparisonRecord;
 import api.m2.movements.records.balance.MonthlySummaryResponse;
 import api.m2.movements.records.balance.MonthlySummaryUnifiedRecord;
 import api.m2.movements.records.balance.MonthlySummaryUserRecord;
-import api.m2.movements.repositories.MovementRepository;
+import api.m2.movements.repositories.MovementReportRepository;
 import api.m2.movements.repositories.WorkspaceCurrencyRepository;
 import api.m2.movements.services.user.UserService;
 import api.m2.movements.services.workspaces.WorkspaceQueryService;
@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MonthlySummaryService {
 
-    private final MovementRepository movementRepository;
+    private final MovementReportRepository movementRepository;
     private final WorkspaceCurrencyRepository workspaceCurrencyRepository;
     private final UserService userService;
     private final WorkspaceQueryService workspaceQueryService;
@@ -108,7 +108,7 @@ public class MonthlySummaryService {
         BigDecimal spentDebit = this.getTotalByCurrency(workspaceId, year, month, MovementType.DEBITO, currency);
         BigDecimal spentCredit = this.getTotalByCurrency(workspaceId, year, month, MovementType.CREDITO, currency);
         // Un REINTEGRO resta del gasto, no suma al ingreso — igual que en el desglose por
-        // categoría (MovementRepository.getCategoryTotalsByMonth/getTopCategoryByMonth), que ya
+        // categoría (MovementReportRepository.getCategoryTotalsByMonth/getTopCategoryByMonth), que ya
         // lo neteaba a nivel SQL.
         BigDecimal reintegro = this.getTotalByCurrency(workspaceId, year, month, MovementType.REINTEGRO, currency);
         BigDecimal spent = spentDebit.add(spentCredit).subtract(reintegro);

@@ -1,5 +1,6 @@
 package api.m2.movements.security;
 
+import api.m2.movements.constants.WebSocketTopics;
 import api.m2.movements.exceptions.PermissionDeniedException;
 import api.m2.movements.services.user.UserService;
 import api.m2.movements.services.workspaces.WorkspaceQueryService;
@@ -53,22 +54,6 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
     private static final String USER_ID_SESSION_ATTR = "userId";
 
     private static final String BEARER_PREFIX = "Bearer ";
-
-    private static final List<Pattern> WORKSPACE_SCOPED_TOPICS = List.of(
-            Pattern.compile("^/topic/movimientos/(\\d+)/(new|delete)$"),
-            Pattern.compile("^/topic/servicios/(\\d+)/(new|update|remove)$"),
-            Pattern.compile("^/topic/workspace/(\\d+)/members/update$"),
-            Pattern.compile("^/topic/categories/(\\d+)/update$"),
-            Pattern.compile("^/topic/notifications/(\\d+)/new$")
-    );
-    // (?i) porque los emails direccionan topics de invitaciones/membership con el casing que
-    // haya usado el invitador al escribirlos, y el resto del backend ya compara emails sin
-    // distinguir mayúsculas/minúsculas.
-    private static final List<Pattern> EMAIL_SCOPED_TOPICS = List.of(
-            Pattern.compile("^/topic/invitations/([^/]+)/new$"),
-            Pattern.compile("^/topic/membership/([^/]+)/remove$")
-    );
-    private static final Pattern SUBJECT_SCOPED_TOPIC = Pattern.compile("^/topic/workspace/default/([^/]+)$");
 
     private final JwtDecoder jwtDecoder;
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
@@ -134,13 +119,13 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
             throw new MessagingException("No autorizado");
         }
 
-        String workspaceMatch = firstGroupMatch(WORKSPACE_SCOPED_TOPICS, destination);
+        String workspaceMatch = firstGroupMatch(WebSocketTopics.WORKSPACE_SCOPED, destination);
         if (workspaceMatch != null) {
             authorizeWorkspaceTopic(accessor, user, destination, Long.parseLong(workspaceMatch));
             return;
         }
 
-        String emailMatch = firstGroupMatch(EMAIL_SCOPED_TOPICS, destination);
+        String emailMatch = firstGroupMatch(WebSocketTopics.EMAIL_SCOPED, destination);
         if (emailMatch != null) {
             if (!emailMatch.equalsIgnoreCase(user.getName())) {
                 log.warn("SUBSCRIBE rechazado: '{}' intentó suscribirse a un topic de otro usuario ({})",
@@ -150,7 +135,7 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
             return;
         }
 
-        Matcher subjectMatcher = SUBJECT_SCOPED_TOPIC.matcher(destination);
+        Matcher subjectMatcher = WebSocketTopics.SUBJECT_SCOPED.matcher(destination);
         if (subjectMatcher.matches()) {
             String callerSubject = user instanceof JwtAuthenticationToken jwtAuth ? jwtAuth.getToken().getSubject() : null;
             if (callerSubject == null || !callerSubject.equals(subjectMatcher.group(1))) {

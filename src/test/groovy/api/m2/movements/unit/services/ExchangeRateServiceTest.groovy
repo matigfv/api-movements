@@ -1,27 +1,27 @@
 package api.m2.movements.unit.services
 
 import api.m2.movements.exceptions.BusinessException
-import api.m2.movements.clients.rates.response.ExchangeRateRecord
+import api.m2.movements.records.currencies.ExchangeRateRecord
 import api.m2.movements.services.currencies.ExchangeRateService
-import api.m2.movements.clients.rates.FrankfurterClient
+import api.m2.movements.services.currencies.ExchangeRateSource
 import spock.lang.Specification
 
 import java.time.LocalDate
 
 class ExchangeRateServiceTest extends Specification {
 
-    FrankfurterClient frankfurterClient = Mock(FrankfurterClient)
+    ExchangeRateSource exchangeRateSource = Mock(ExchangeRateSource)
 
     ExchangeRateService service
 
     def setup() {
-        service = new ExchangeRateService(frankfurterClient)
+        service = new ExchangeRateService(exchangeRateSource)
     }
 
     def "getRates - should delegate to client and return rates"() {
         given:
         def rate = new ExchangeRateRecord(LocalDate.now(), "USD", "ARS", new BigDecimal("990.00"))
-        frankfurterClient.getRates("USD", "ARS") >> [rate]
+        exchangeRateSource.latest("USD", "ARS") >> [rate]
 
         when:
         def result = service.getRates("USD", "ARS")
@@ -30,18 +30,18 @@ class ExchangeRateServiceTest extends Specification {
         result == [rate]
     }
 
-    def "getRatesOnDate - should call client with date as string from and to"() {
+    def "getRatesOnDate - should ask the source for that exact date"() {
         given:
         def date = LocalDate.of(2024, 6, 15)
         def rate = new ExchangeRateRecord(date, "USD", "ARS", new BigDecimal("900.00"))
-        frankfurterClient.getRatesOnDate("USD", "ARS", "2024-06-15", "2024-06-15") >> [rate]
+        exchangeRateSource.onDate("USD", "ARS", date) >> [rate]
 
         when:
         def result = service.getRatesOnDate("USD", "ARS", date)
 
         then:
         result == [rate]
-        0 * frankfurterClient.getRatesByDateRange(_, _, _, _)
+        0 * exchangeRateSource.between(_, _, _, _)
     }
 
     def "getRatesOnDate - should fall back to last available date when exact date has no data"() {
@@ -50,8 +50,8 @@ class ExchangeRateServiceTest extends Specification {
         def friday = LocalDate.of(2026, 6, 19)
         def fridayRate = new ExchangeRateRecord(friday, "USD", "EUR", new BigDecimal("0.920000"))
         def thursdayRate = new ExchangeRateRecord(friday.minusDays(1), "USD", "EUR", new BigDecimal("0.910000"))
-        frankfurterClient.getRatesOnDate("USD", "EUR", "2026-06-21", "2026-06-21") >> []
-        frankfurterClient.getRatesByDateRange("USD", "EUR", sunday.minusDays(7), sunday) >> [thursdayRate, fridayRate]
+        exchangeRateSource.onDate("USD", "EUR", sunday) >> []
+        exchangeRateSource.between("USD", "EUR", sunday.minusDays(7), sunday) >> [thursdayRate, fridayRate]
 
         when:
         def result = service.getRatesOnDate("USD", "EUR", sunday)
@@ -63,8 +63,8 @@ class ExchangeRateServiceTest extends Specification {
     def "getRatesOnDate - should return empty list when no rates found in 7-day lookback"() {
         given:
         def date = LocalDate.of(2026, 6, 21)
-        frankfurterClient.getRatesOnDate("USD", "XYZ", "2026-06-21", "2026-06-21") >> []
-        frankfurterClient.getRatesByDateRange("USD", "XYZ", date.minusDays(7), date) >> []
+        exchangeRateSource.onDate("USD", "XYZ", date) >> []
+        exchangeRateSource.between("USD", "XYZ", date.minusDays(7), date) >> []
 
         when:
         def result = service.getRatesOnDate("USD", "XYZ", date)
@@ -82,13 +82,13 @@ class ExchangeRateServiceTest extends Specification {
 
         then:
         result == amount
-        0 * frankfurterClient._
+        0 * exchangeRateSource._
     }
 
     def "convertToUsd - should convert amount using rate from Frankfurter"() {
         given:
         def rate = new ExchangeRateRecord(LocalDate.now(), "USD", "ARS", new BigDecimal("1000.00"))
-        frankfurterClient.getRates("USD", "ARS") >> [rate]
+        exchangeRateSource.latest("USD", "ARS") >> [rate]
 
         when:
         def result = service.convertToUsd("ARS", new BigDecimal("2500.00"))
@@ -99,7 +99,7 @@ class ExchangeRateServiceTest extends Specification {
 
     def "convertToUsd - should throw BusinessException when symbol is not in Frankfurter response"() {
         given:
-        frankfurterClient.getRates("USD", "XYZ") >> []
+        exchangeRateSource.latest("USD", "XYZ") >> []
 
         when:
         service.convertToUsd("XYZ", new BigDecimal("100.00"))

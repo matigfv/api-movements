@@ -1,11 +1,11 @@
 package api.m2.movements.controller;
 
-import api.m2.movements.clients.identity.requests.AcceptRejectInvitationDTO;
-import api.m2.movements.clients.identity.requests.WorkspaceSendInvitationDTO;
-import api.m2.movements.clients.identity.requests.AddWorkspaceRecord;
-import api.m2.movements.clients.identity.response.WorkspaceInvitationDTO;
-import api.m2.movements.clients.identity.response.WorkspaceSentInvitationDTO;
-import api.m2.movements.clients.identity.response.WorkspaceMemberDTO;
+import api.m2.movements.records.identity.AcceptRejectInvitationDTO;
+import api.m2.movements.records.identity.WorkspaceSendInvitationDTO;
+import api.m2.movements.records.identity.AddWorkspaceRecord;
+import api.m2.movements.records.identity.WorkspaceInvitationDTO;
+import api.m2.movements.records.identity.WorkspaceSentInvitationDTO;
+import api.m2.movements.records.identity.WorkspaceMemberDTO;
 import api.m2.movements.services.workspaces.WorkspaceAddService;
 import api.m2.movements.services.workspaces.WorkspaceQueryService;
 import io.swagger.v3.oas.annotations.Operation;

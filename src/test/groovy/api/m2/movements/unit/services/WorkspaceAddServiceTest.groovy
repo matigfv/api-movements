@@ -1,10 +1,10 @@
 package api.m2.movements.unit.services
 
 import api.m2.movements.clients.identity.IdentityGateway
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.exceptions.BusinessException
 import api.m2.movements.enums.UserSettingKey
-import api.m2.movements.clients.identity.requests.AddWorkspaceRecord
+import api.m2.movements.records.identity.AddWorkspaceRecord
 import api.m2.movements.services.settings.UserSettingService
 import api.m2.movements.services.user.UserService
 import api.m2.movements.services.workspaces.IdentityCacheInvalidator

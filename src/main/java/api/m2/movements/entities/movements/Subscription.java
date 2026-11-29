@@ -1,5 +1,7 @@
 package api.m2.movements.entities.movements;
 
+import api.m2.movements.entities.WorkspaceScoped;
+
 import api.m2.movements.entities.commons.Currency;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,7 +40,7 @@ import java.time.ZoneOffset;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class Subscription {
+public class Subscription implements WorkspaceScoped {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include

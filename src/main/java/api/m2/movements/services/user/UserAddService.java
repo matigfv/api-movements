@@ -1,7 +1,7 @@
 package api.m2.movements.services.user;
 
 import api.m2.movements.clients.identity.IdentityGateway;
-import api.m2.movements.clients.identity.requests.UserToAdd;
+import api.m2.movements.records.identity.UserToAdd;
 import api.m2.movements.enums.UserType;
 import api.m2.movements.exceptions.PermissionDeniedException;
 import lombok.RequiredArgsConstructor;

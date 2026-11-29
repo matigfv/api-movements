@@ -6,9 +6,10 @@ import api.m2.movements.exceptions.EntityNotFoundException;
 import api.m2.movements.exceptions.ExchangeRateNotFoundException;
 import api.m2.movements.records.projections.ProjectedPointRecord;
 import api.m2.movements.records.projections.ProjectionResponse;
-import api.m2.movements.repositories.MovementRepository;
+import api.m2.movements.repositories.MovementReportRepository;
 import api.m2.movements.repositories.WorkspaceCurrencyRepository;
 import api.m2.movements.services.currencies.ExchangeRateResolver;
+import api.m2.movements.services.currencies.ExchangeRateService;
 import api.m2.movements.services.balance.NetSavings;
 import api.m2.movements.services.settings.UserSettingService;
 import api.m2.movements.services.user.UserService;
@@ -43,10 +44,10 @@ public class ProjectionService {
 
     private static final int DEFAULT_TRAILING_MONTHS = 6;
     private static final int SCALE = 2;
-    private static final String USD = "USD";
+    private static final String USD = ExchangeRateService.PIVOT_CURRENCY;
     private static final List<Integer> PROJECTION_HORIZONS_MONTHS = List.of(0, 3, 6, 12);
 
-    private final MovementRepository movementRepository;
+    private final MovementReportRepository movementRepository;
     private final WorkspaceQueryService workspaceQueryService;
     private final UserService userService;
     private final UserSettingService userSettingService;

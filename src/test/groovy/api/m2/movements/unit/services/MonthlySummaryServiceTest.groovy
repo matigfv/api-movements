@@ -5,10 +5,10 @@ import api.m2.movements.entities.WorkspaceCurrency
 import api.m2.movements.entities.commons.Currency
 import api.m2.movements.enums.MovementType
 import api.m2.movements.records.balance.MonthlySummaryResponse
-import api.m2.movements.repositories.MovementRepository
+import api.m2.movements.repositories.MovementReportRepository
 import api.m2.movements.repositories.WorkspaceCurrencyRepository
 import api.m2.movements.services.balance.MonthlySummaryService
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.services.user.UserService
 import api.m2.movements.services.workspaces.WorkspaceQueryService
 import spock.lang.Specification
@@ -16,7 +16,7 @@ import spock.lang.Unroll
 
 class MonthlySummaryServiceTest extends Specification {
 
-    MovementRepository movementRepository = Mock()
+    MovementReportRepository movementRepository = Mock()
     WorkspaceCurrencyRepository workspaceCurrencyRepository = Mock()
     UserService userService = Mock()
     WorkspaceQueryService workspaceQueryService = Mock()

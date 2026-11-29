@@ -1,36 +1,29 @@
 package api.m2.movements.aspect.membership;
 
 import api.m2.movements.enums.MembershipDomain;
-import api.m2.movements.exceptions.ServiceException;
+import api.m2.movements.exceptions.EntityNotFoundException;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 /**
- * Registry que agrupa todos los WorkspaceIdResolver.
- * Spring inyecta automaticamente todas las implementaciones de WorkspaceIdResolver.
+ * Resuelve a qué workspace pertenece un recurso dado su dominio e id, para
+ * {@code MembershipCheckAspect}. Genérico: sirve para cualquier {@link MembershipDomain}.
  */
 @Component
 @RequiredArgsConstructor
 public class WorkspaceIdResolverRegistry {
 
-    private final List<WorkspaceIdResolver> resolvers;
+    private final EntityManager entityManager;
 
     /**
-     * Resuelve el workspaceId delegando al resolver apropiado segun el dominio.
-     *
-     * @param domain   el dominio de la entidad
-     * @param entityId el ID de la entidad
-     * @return el ID del workspace
-     * @throws IllegalArgumentException si no hay resolver para el dominio
+     * @throws EntityNotFoundException si el recurso no existe
      */
     public Long resolve(MembershipDomain domain, Long entityId) {
-        return resolvers.stream()
-                .filter(r -> r.supports(domain))
-                .findFirst()
-                .orElseThrow(() -> new ServiceException(
-                        "No hay resolver registrado para el dominio: " + domain))
-                .resolveWorkspaceId(entityId);
+        var entity = entityManager.find(domain.entityType(), entityId);
+        if (entity == null) {
+            throw new EntityNotFoundException(domain.notFoundMessage() + ": " + entityId);
+        }
+        return entity.getWorkspaceId();
     }
 }

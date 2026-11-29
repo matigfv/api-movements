@@ -10,7 +10,7 @@ import api.m2.movements.repositories.BankRepository
 import api.m2.movements.repositories.UserBankRepository
 import api.m2.movements.services.banks.BankAddService
 import api.m2.movements.services.settings.UserSettingService
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.services.user.UserService
 import org.mapstruct.factory.Mappers
 import spock.lang.Specification

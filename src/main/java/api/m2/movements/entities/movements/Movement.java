@@ -1,5 +1,7 @@
 package api.m2.movements.entities.movements;
 
+import api.m2.movements.entities.WorkspaceScoped;
+
 import api.m2.movements.entities.commons.Bank;
 import api.m2.movements.entities.commons.Category;
 import api.m2.movements.entities.commons.Currency;
@@ -47,7 +49,7 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class Movement {
+public class Movement implements WorkspaceScoped {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include

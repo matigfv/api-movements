@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.entities.WorkspaceCurrency
 import api.m2.movements.entities.commons.Currency
 import api.m2.movements.enums.MovementType
@@ -8,7 +8,7 @@ import api.m2.movements.enums.UserSettingKey
 import api.m2.movements.exceptions.EntityNotFoundException
 import api.m2.movements.exceptions.ExchangeRateNotFoundException
 import api.m2.movements.records.settings.UserSettingResponse
-import api.m2.movements.repositories.MovementRepository
+import api.m2.movements.repositories.MovementReportRepository
 import api.m2.movements.repositories.WorkspaceCurrencyRepository
 import api.m2.movements.services.currencies.ExchangeRateResolver
 import api.m2.movements.services.projections.ProjectionService
@@ -23,7 +23,7 @@ import java.time.ZoneOffset
 
 class ProjectionServiceTest extends Specification {
 
-    MovementRepository movementRepository = Mock()
+    MovementReportRepository movementRepository = Mock()
     WorkspaceQueryService workspaceQueryService = Mock()
     UserService userService = Mock()
     UserSettingService userSettingService = Mock()

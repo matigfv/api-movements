@@ -1,6 +1,6 @@
 package api.m2.movements.unit.security
 
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.exceptions.PermissionDeniedException
 import api.m2.movements.security.JwtAuthenticationConverter
 import api.m2.movements.security.StompAuthChannelInterceptor

@@ -1,4 +1,4 @@
-package api.m2.movements.clients.identity.requests;
+package api.m2.movements.records.identity;
 
 import api.m2.movements.enums.UserType;
 import lombok.Builder;

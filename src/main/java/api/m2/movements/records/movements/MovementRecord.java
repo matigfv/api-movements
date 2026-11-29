@@ -3,7 +3,7 @@ package api.m2.movements.records.movements;
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import api.m2.movements.records.categories.CategoryRecord;
 import api.m2.movements.records.currencies.CurrencyRecord;
-import api.m2.movements.clients.identity.response.UserBaseRecord;
+import api.m2.movements.records.identity.UserBaseRecord;
 import api.m2.movements.records.workspaces.WorkspaceBaseRecord;
 
 import java.math.BigDecimal;

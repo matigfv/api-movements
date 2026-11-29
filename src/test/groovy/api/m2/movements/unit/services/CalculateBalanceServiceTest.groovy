@@ -9,9 +9,9 @@ import api.m2.movements.mappers.BalanceEvolutionMapper
 import api.m2.movements.projections.MonthlyEvolutionProjection
 import api.m2.movements.records.balance.*
 import api.m2.movements.repositories.CurrencyRepository
-import api.m2.movements.repositories.MovementRepository
+import api.m2.movements.repositories.MovementReportRepository
 import api.m2.movements.services.balance.CalculateBalanceService
-import api.m2.movements.clients.identity.response.UserMe
+import api.m2.movements.records.identity.UserMe
 import api.m2.movements.services.user.UserService
 import api.m2.movements.services.workspaces.WorkspaceContextService
 import org.mapstruct.factory.Mappers
@@ -22,7 +22,7 @@ import java.time.LocalDate
 
 class CalculateBalanceServiceTest extends Specification {
 
-    MovementRepository movementRepository = Mock()
+    MovementReportRepository movementRepository = Mock()
     UserService userService = Mock()
     CurrencyRepository currencyRepository = Mock()
     BalanceEvolutionMapper balanceEvolutionMapper = Mappers.getMapper(BalanceEvolutionMapper)

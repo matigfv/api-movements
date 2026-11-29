@@ -1,4 +1,4 @@
-package api.m2.movements.clients.identity.response;
+package api.m2.movements.records.identity;
 
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import api.m2.movements.enums.InvitationStatus;

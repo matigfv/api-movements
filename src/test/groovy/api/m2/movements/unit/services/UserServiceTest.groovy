@@ -12,6 +12,8 @@ import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.cache.CacheManager
+import org.springframework.cache.annotation.CacheEvict
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager
 import org.springframework.web.client.ResourceAccessException
 import spock.lang.Specification
@@ -174,6 +176,17 @@ class UserServiceTest extends Specification {
 
         expect:
         service.getUserNamesByIds([1L, 2L]) == [2L: "Ana"]
+    }
+
+    def "evictMe - should evict the exact cache entry that getMe caches"() {
+        given:
+        def cached = UserService.getMethod("getMe").getAnnotation(Cacheable)
+        def evict = UserService.getMethod("evictMe").getAnnotation(CacheEvict)
+
+        expect:
+        evict != null
+        evict.cacheNames() == cached.cacheNames()
+        evict.key() == cached.key()
     }
 
     private void setupSecurityContext(String email) {

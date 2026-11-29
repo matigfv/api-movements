@@ -30,6 +30,9 @@ public interface IdentityGateway {
 
     List<WorkspaceAdded> createWorkspaces(List<AddWorkspaceRecord> workspaces);
 
+    /** Sets the caller's default workspace; the backend verifies membership and rejects otherwise. */
+    void setDefaultWorkspace(Long workspaceId);
+
     List<WorkspaceMemberDTO> getWorkspaces();
 
     List<WorkspaceInvitationDTO> getInvitations();

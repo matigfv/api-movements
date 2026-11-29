@@ -47,7 +47,7 @@ public class UserController {
     @GetMapping("/me")
     public UserMe getMe() {
         UserMe me = userService.getMe();
-        return userSettingService.getDefaultWorkspaceId(me.id())
+        return userSettingService.resolveDefaultWorkspaceId(me)
                 .map(workspaceId -> this.withPendingSummary(userService.getMe(workspaceId), workspaceId, me.id()))
                 .orElse(me);
     }
@@ -65,6 +65,7 @@ public class UserController {
                         metadata.hasSeenTour(),
                         metadata.userRole(),
                         metadata.workspaceRole(),
-                        pending));
+                        pending,
+                        workspaceId));
     }
 }

@@ -3,6 +3,7 @@ package api.m2.movements.clients.identity;
 import api.m2.movements.records.identity.AcceptRejectInvitationDTO;
 import api.m2.movements.records.identity.AddWorkspaceRecord;
 import api.m2.movements.records.identity.OnboardingStartRequest;
+import api.m2.movements.records.identity.SetDefaultWorkspaceRequest;
 import api.m2.movements.records.identity.WorkspaceSendInvitationDTO;
 import api.m2.movements.records.identity.OnboardingStartResponse;
 import api.m2.movements.records.identity.UserMe;
@@ -44,6 +45,11 @@ public class HttpIdentityGateway implements IdentityGateway {
     @Override
     public List<WorkspaceAdded> createWorkspaces(List<AddWorkspaceRecord> workspaces) {
         return this.client.createWorkspaces(workspaces);
+    }
+
+    @Override
+    public void setDefaultWorkspace(Long workspaceId) {
+        this.client.setDefaultWorkspace(new SetDefaultWorkspaceRequest(workspaceId));
     }
 
     @Override

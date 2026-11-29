@@ -58,6 +58,7 @@ public class OnboardingService {
                 .orElseThrow();
 
         userSettingService.upsertForUser(user.id(), UserSettingKey.DEFAULT_WORKSPACE, defaultWorkspace.id());
+        userSettingService.pushDefaultToIdentity(defaultWorkspace.id());
 
         this.addBanks(onBoardingForm, user.id());
         workspaceCurrencyService.addDefaultCurrencies(defaultWorkspace.id());

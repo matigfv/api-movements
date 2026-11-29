@@ -2,6 +2,7 @@ package api.m2.movements.services.workspaces;
 
 import api.m2.movements.exceptions.BusinessException;
 import api.m2.movements.exceptions.EntityNotFoundException;
+import api.m2.movements.records.identity.UserMe;
 import api.m2.movements.services.settings.UserSettingService;
 import api.m2.movements.services.user.UserService;
 import lombok.RequiredArgsConstructor;
@@ -28,13 +29,14 @@ public class WorkspaceContextService {
      * (validando que el usuario sea miembro) o, si no, el workspace por defecto del usuario.
      */
     public Long getActiveWorkspaceId() {
-        Long userId = userService.getMe().id();
+        UserMe me = userService.getMe();
         Optional<Long> requested = requestedWorkspaceId();
         if (requested.isPresent()) {
-            workspaceQueryService.verifyUserIsMemberOfWorkspace(requested.get(), userId);
+            workspaceQueryService.verifyUserIsMemberOfWorkspace(requested.get(), me.id());
             return requested.get();
         }
-        return userSettingService.getDefaultWorkspaceId(userId)
+        // The default lives in api-identity, read from the cached me (see UserSettingService).
+        return userSettingService.resolveDefaultWorkspaceId(me)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Usuario sin workspace por defecto configurado"));
     }

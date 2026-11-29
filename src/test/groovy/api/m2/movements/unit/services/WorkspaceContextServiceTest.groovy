@@ -28,7 +28,7 @@ class WorkspaceContextServiceTest extends Specification {
     def "getActiveWorkspaceId - should return workspace id when user has default configured"() {
         given:
         userService.getMe() >> buildUserMe()
-        userSettingService.getDefaultWorkspaceId(1L) >> Optional.of(10L)
+        userSettingService.resolveDefaultWorkspaceId(_ as UserMe) >> Optional.of(10L)
 
         when:
         def result = service.getActiveWorkspaceId()
@@ -51,7 +51,7 @@ class WorkspaceContextServiceTest extends Specification {
 
         then:
         1 * workspaceQueryService.verifyUserIsMemberOfWorkspace(20L, 1L)
-        0 * userSettingService.getDefaultWorkspaceId(_)
+        0 * userSettingService.resolveDefaultWorkspaceId(_)
         result == 20L
     }
 
@@ -72,7 +72,7 @@ class WorkspaceContextServiceTest extends Specification {
         given:
         requestWithHeader("  ")
         userService.getMe() >> buildUserMe()
-        userSettingService.getDefaultWorkspaceId(1L) >> Optional.of(10L)
+        userSettingService.resolveDefaultWorkspaceId(_ as UserMe) >> Optional.of(10L)
 
         when:
         def result = service.getActiveWorkspaceId()
@@ -110,7 +110,7 @@ class WorkspaceContextServiceTest extends Specification {
     def "getActiveWorkspaceId - should throw EntityNotFoundException when user has no default workspace"() {
         given:
         userService.getMe() >> buildUserMe()
-        userSettingService.getDefaultWorkspaceId(1L) >> Optional.empty()
+        userSettingService.resolveDefaultWorkspaceId(_ as UserMe) >> Optional.empty()
 
         when:
         service.getActiveWorkspaceId()
@@ -123,7 +123,7 @@ class WorkspaceContextServiceTest extends Specification {
     def "getActiveWritableWorkspaceId - should return the active workspace id after verifying the caller can write"() {
         given:
         userService.getMe() >> buildUserMe()
-        userSettingService.getDefaultWorkspaceId(1L) >> Optional.of(10L)
+        userSettingService.resolveDefaultWorkspaceId(_ as UserMe) >> Optional.of(10L)
 
         when:
         def result = service.getActiveWritableWorkspaceId()
@@ -136,7 +136,7 @@ class WorkspaceContextServiceTest extends Specification {
     def "getActiveWritableWorkspaceId - should propagate PermissionDeniedException when the caller cannot write"() {
         given:
         userService.getMe() >> buildUserMe()
-        userSettingService.getDefaultWorkspaceId(1L) >> Optional.of(10L)
+        userSettingService.resolveDefaultWorkspaceId(_ as UserMe) >> Optional.of(10L)
         workspaceQueryService.verifyCanWrite(10L) >> {
             throw new PermissionDeniedException("Los miembros de solo lectura no pueden crear ni modificar recursos")
         }
@@ -151,7 +151,7 @@ class WorkspaceContextServiceTest extends Specification {
     def "getActiveWritableWorkspaceId - should not check permissions when there is no active workspace"() {
         given:
         userService.getMe() >> buildUserMe()
-        userSettingService.getDefaultWorkspaceId(1L) >> Optional.empty()
+        userSettingService.resolveDefaultWorkspaceId(_ as UserMe) >> Optional.empty()
 
         when:
         service.getActiveWritableWorkspaceId()

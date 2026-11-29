@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-11-29
+
+### Changed
+- El workspace por defecto (`DEFAULT_WORKSPACE`) pasa a ser propiedad de api-identity (por usuario y
+  app que llama). `WorkspaceContextService.getActiveWorkspaceId()` (el único punto de entrada de los
+  ~26 call sites) y `GET /v1/users/me` lo leen de `UserMe.metadata.defaultWorkspaceId` del `me`
+  cacheado; `GET /v1/settings/defaults/DEFAULT_WORKSPACE` hace lo mismo.
+- `PUT /v1/settings/defaults/DEFAULT_WORKSPACE` llama primero a `PUT /v1/workspaces/default` de
+  identity (que valida la membresía: si lo rechaza, el error se propaga y no se guarda nada local) y
+  después desaloja el `me:` cacheado, para que el nuevo default no quede viejo hasta 5hs. La fila
+  local de `user_settings` se sigue actualizando (se elimina en una fase posterior, cuando los
+  frontends ya no dependan de ella).
+- `leaveWorkspace` / `removeMember` ya invalidaban `IDENTITY_CACHE` completo, así que el default
+  que identity limpia al salir o sacar a un miembro no queda viejo.
+
+### Added
+- Migración lazy: si identity no tiene default pero existe una fila local en `user_settings`, la
+  primera lectura la envía a identity (best-effort: si el PUT falla se loguea y se devuelve igual el
+  valor local, sin romper el request; se reintenta en la próxima lectura). El onboarding también
+  envía el default que crea.
+- `IdentityGateway.setDefaultWorkspace`, `SetDefaultWorkspaceRequest` (registrado con
+  `@RegisterReflectionForBinding` para el native image), `UserMe.Metadata.defaultWorkspaceId` y
+  `UserService.evictMe()`.
+
 ## [2.15.0] - 2026-11-01
 
 ### Changed

@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -50,6 +51,13 @@ public class UserService {
     @Cacheable(cacheNames = CacheConfiguration.IDENTITY_CACHE, key = "'me:' + @userService.getAuthenticatedEmail()")
     public UserMe getMe() {
         return identityGateway.getMe(null);
+    }
+
+    /** Drops the caller's cached {@link #getMe()} so a change made in api-identity (e.g. the default
+     * workspace) is visible immediately instead of after the 5h TTL. Same cache and key as getMe(). */
+    @CacheEvict(cacheNames = CacheConfiguration.IDENTITY_CACHE, key = "'me:' + @userService.getAuthenticatedEmail()")
+    public void evictMe() {
+        // eviction is done by the annotation
     }
 
     /** Same as {@link #getMe()}, but also resolves the caller's role in {@code workspaceId} — null

@@ -93,6 +93,7 @@ class OnboardingServiceTest extends Specification {
 
         then:
         1 * userSettingService.upsertForUser(42L, UserSettingKey.DEFAULT_WORKSPACE, 100L)
+        1 * userSettingService.pushDefaultToIdentity(100L)
         1 * userSettingService.upsertForUser(42L, UserSettingKey.DEFAULT_BANK, 10L)
         1 * userSettingService.upsertForUser(42L, UserSettingKey.DEFAULT_CURRENCY, 900L)
         1 * workspaceCategoryAssociationService.addCategories(100L, categories)

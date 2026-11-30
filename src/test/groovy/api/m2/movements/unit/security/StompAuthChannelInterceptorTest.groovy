@@ -20,13 +20,6 @@ import spock.lang.Specification
 
 import java.time.Instant
 
-/**
- * Covers the STOMP-level auth gate: CONNECT requires a valid Bearer JWT, and every SUBSCRIBE is
- * checked against the connected user — workspace-scoped topics need membership, email-scoped
- * topics need the destination email to match the caller's own, the workspace "default" topic
- * needs the destination's Keycloak subject to match the caller's own, and anything unrecognized
- * is rejected rather than let through.
- */
 class StompAuthChannelInterceptorTest extends Specification {
 
     JwtDecoder jwtDecoder = Mock(JwtDecoder)

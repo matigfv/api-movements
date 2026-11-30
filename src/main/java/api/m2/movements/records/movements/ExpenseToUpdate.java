@@ -18,6 +18,5 @@ public record ExpenseToUpdate(
         Integer cuotasTotales,
         String bank,
         String type,
-        // Null: no tocar el desglose existente. Lista (incluso vacía): reemplazarlo por completo.
         List<MovementItemDto> items
 ) { }

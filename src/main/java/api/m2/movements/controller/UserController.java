@@ -21,9 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
-    // Inyectado acá (no en UserService) a propósito: UserSettingService ya depende de UserService
-    // para resolver el userId, así que inyectarlo al revés crearía un ciclo de beans. El
-    // controller sí puede depender de los dos sin problema.
     private final UserSettingService userSettingService;
     private final MonthCloseService monthCloseService;
 
@@ -52,9 +49,6 @@ public class UserController {
                 .orElse(me);
     }
 
-    // pendingMonthlySummary se computa acá, fuera de UserService.getMe(workspaceId), que está
-    // cacheado 5hs: si lo enriqueciéramos adentro del cache, descartar el cierre de mes no se
-    // reflejaría hasta que expire. Acá se recomputa en cada request contra la tabla monthly_summary_seen.
     private UserMe withPendingSummary(UserMe me, Long workspaceId, Long userId) {
         PendingMonthlySummary pending = monthCloseService.pendingFor(workspaceId, userId).orElse(null);
         UserMe.Metadata metadata = me.metadata();

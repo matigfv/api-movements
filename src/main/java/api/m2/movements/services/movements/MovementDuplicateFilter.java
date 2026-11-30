@@ -14,17 +14,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Saca de un import los movimientos que ya existen en el workspace, para que subir dos veces el
- * mismo extracto (o dos extractos que se pisan en fechas) no duplique nada.
- *
- * <p>Un movimiento se considera el mismo si coincide en fecha, importe, tipo, banco y moneda. La
- * descripción queda afuera a propósito: así no se duplica un movimiento importado al que después
- * se le cambió la descripción, ni uno que ya se había cargado a mano.
- *
- * <p>Se compara contando ocurrencias: si el extracto trae dos cafés iguales el mismo día y en la
- * base hay uno, se guarda solo el segundo.
- */
 @Component
 @RequiredArgsConstructor
 public class MovementDuplicateFilter {

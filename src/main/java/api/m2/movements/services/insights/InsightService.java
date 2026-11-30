@@ -26,12 +26,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-/**
- * Detecta anomalías de gasto: para cada categoría, compara el monto gastado en el mes actual
- * contra el promedio de los últimos N meses (calculado sobre los snapshots mensuales existentes,
- * ver {@link MonthlySummaryService}) y marca como "insight" aquellas cuya desviación supere
- * el umbral configurado.
- */
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -52,12 +46,6 @@ public class InsightService {
         return this.getInsights(workspaceId, DEFAULT_TRAILING_MONTHS);
     }
 
-    /**
-     * Evalúa si una categoría estaría marcada como insight con un monto de gasto puntual dado,
-     * en vez del gasto acumulado real del mes actual. Usado por {@link
-     * api.m2.movements.services.insights.InsightThresholdEventHandler} para comparar el estado
-     * "antes" y "después" de un movimiento sin dos llamadas separadas a {@link #getInsights}.
-     */
     public Optional<CategoryInsightRecord> evaluateCategory(Long workspaceId, String category, String currency,
                                                               BigDecimal currentAmount) {
         YearMonth current = YearMonth.now(clock);
@@ -119,7 +107,6 @@ public class InsightService {
         BigDecimal average = sum.divide(BigDecimal.valueOf(history.size()), 2, RoundingMode.HALF_UP);
 
         if (average.compareTo(BigDecimal.ZERO) == 0) {
-            // Sin historial de gasto en esta categoría: no hay base para calcular una desviación.
             return Optional.empty();
         }
 
@@ -137,10 +124,6 @@ public class InsightService {
                 category, this.resolveCurrency(currency), current, average, percentDeviation.abs(), direction));
     }
 
-    // El resto de la app (metas, presupuestos, movimientos) siempre muestra moneda como un
-    // CurrencyRecord {symbol, id} resuelto, nunca como el string suelto — acá se hacía distinto
-    // solo porque MonthlySummaryByCurrencyRecord ya trae el símbolo como string y era más cómodo
-    // pasarlo tal cual. Se resuelve para que Insights sea consistente con el resto de las cards.
     private CurrencyRecord resolveCurrency(String symbol) {
         return currencyRepository.findBySymbol(symbol)
                 .map(currencyMapper::toRecord)

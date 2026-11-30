@@ -30,7 +30,6 @@ class ProjectionServiceTest extends Specification {
     WorkspaceCurrencyRepository workspaceCurrencyRepository = Mock()
     ExchangeRateResolver exchangeRateResolver = Mock()
 
-    // "Ahora" fijo en 2025-06-15 → último mes cerrado = 2025-05
     Clock clock = Clock.fixed(Instant.parse("2025-06-15T12:00:00Z"), ZoneOffset.UTC)
 
     ProjectionService service
@@ -42,15 +41,8 @@ class ProjectionServiceTest extends Specification {
         service = new ProjectionService(movementRepository, workspaceQueryService, userService,
                 userSettingService, workspaceCurrencyRepository, exchangeRateResolver, clock)
         userService.getMe() >> user
-        // NOTA: a propósito no se stubea userSettingService.getByKey acá — Spock resuelve
-        // interacciones por orden de declaración (la primera que matchea gana, no la más
-        // específica), así que un stub acá pisaría cualquier override posterior en el given:
-        // de un test individual. Cada test stubea explícitamente lo que necesita.
     }
 
-    // DEFAULT_CURRENCY guarda el id de la fila WorkspaceCurrency (la asociación workspace-moneda),
-    // NO el id de Currency directamente — son tablas distintas con ids independientes
-    // (ver WorkspaceCurrencyService.toRecord, que usa workspaceCurrency.getId()).
     private static WorkspaceCurrency workspaceCurrencyOf(Long workspaceCurrencyId, String symbol) {
         def currency = Currency.builder().id(99L).symbol(symbol).description(symbol).enabled(true).build()
         return WorkspaceCurrency.builder().id(workspaceCurrencyId).workspaceId(10L).currency(currency).build()
@@ -202,9 +194,6 @@ class ProjectionServiceTest extends Specification {
         given: "el usuario tiene EUR como moneda por defecto (workspaceCurrencyId=2), y TODOS sus movimientos ya están en EUR"
         userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> new UserSettingResponse(UserSettingKey.DEFAULT_CURRENCY, 2L)
         workspaceCurrencyRepository.findByIdFetchCurrency(2L) >> Optional.of(workspaceCurrencyOf(2L, "EUR"))
-        // La tasa se resuelve igual (no se sabe de antemano si hará falta), pero un valor
-        // deliberadamente absurdo prueba que nunca se usa: no hay montos en otra moneda que
-        // convertir, así que no debe afectar el resultado final.
         exchangeRateResolver.resolveRate("EUR", _) >> new BigDecimal("999")
 
         movementRepository.getTotalByTypes(workspaceId, [MovementType.INGRESO.name()], "EUR") >> new BigDecimal("20000.00")

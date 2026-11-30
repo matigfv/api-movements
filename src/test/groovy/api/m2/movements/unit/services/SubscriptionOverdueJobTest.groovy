@@ -10,11 +10,6 @@ import spock.lang.Specification
 
 import java.time.LocalDate
 
-/**
- * Nota: la ejecucion de este job depende de la fecha real (dia >= 3 del mes),
- * igual que RecurringIncomeJob/MonthlySummaryJob no abstraen el reloj. Los tests
- * que dependen de estar dentro del rango de dias se saltan fuera de ese rango.
- */
 class SubscriptionOverdueJobTest extends Specification {
 
     SubscriptionRepository subscriptionRepository = Mock(SubscriptionRepository)

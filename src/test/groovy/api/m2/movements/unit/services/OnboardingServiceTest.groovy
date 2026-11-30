@@ -56,7 +56,6 @@ class OnboardingServiceTest extends Specification {
         ).build()
     }
 
-    /** Registra el mock combinado que reemplaza a userAddService.createLogInUser + workspaceAddService.createWorkspaces. */
     def stubStartOnboarding(String userType, UserMe loggedUser, List<WorkspaceAdded> workspaces) {
         def builtUser = userToAdd(userType)
         userAddService.buildUserToAdd(userType) >> builtUser
@@ -206,8 +205,6 @@ class OnboardingServiceTest extends Specification {
         def amount = new OnBoardingAmount(null, null, null, null)
         def form = new OnBoardingForm(amount, "PERSONAL", [], [], [], [])
         def loggedUser = user(1L)
-        // Ids distintos a propósito: DEFAULT_CURRENCY debe guardar el de WorkspaceCurrency (55),
-        // que es el que expone GET /workspace/currencies, y no el del catálogo global (5).
         def usd = Stub(Currency) { getId() >> 5L }
         def usdInWorkspace = Stub(WorkspaceCurrency) { getId() >> 55L }
 

@@ -21,11 +21,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/**
- * Línea de desglose de un {@link Movement} (ej: "1kg papa", "2 tomates"). Referencia a su
- * movimiento por {@code movementId} plano en vez de un {@code @ManyToOne}, igual que
- * {@code Movement.workspaceId} — no hace falta cargar el Movement para leer/escribir sus items.
- */
 @Entity
 @Table(name = "movement_items", indexes = {
         @Index(name = "idx_movement_item_movement", columnList = "movement_id")

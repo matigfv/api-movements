@@ -21,10 +21,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
-/**
- * Regla aprendida de las correcciones del usuario: los movimientos cuyo comercio normalizado
- * (ver {@code MerchantKeyNormalizer}) es {@code merchantKey} van a {@code category}.
- */
 @Entity
 @Table(name = "category_rule")
 @Getter

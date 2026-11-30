@@ -13,12 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * El desglose de un movimiento viaja siempre embebido en su {@code MovementRecord} (ver
- * MovementGetService/MovementAddService) — no hay endpoint público por id, así que este servicio
- * no necesita repetir el chequeo de workspace/membership: quien llama ya resolvió esa scoping al
- * traer el/los {@code Movement} correspondientes.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -32,7 +26,6 @@ public class MovementItemService {
                 .toList();
     }
 
-    /** Batch usado por el listado paginado — evita una consulta por fila. */
     @Transactional(readOnly = true)
     public Map<Long, List<MovementItemDto>> getItemsByMovementIds(List<Long> movementIds) {
         if (movementIds.isEmpty()) {
@@ -44,11 +37,6 @@ public class MovementItemService {
                         Collectors.mapping(this::toDto, Collectors.toList())));
     }
 
-    /**
-     * Reemplaza por completo el desglose de un movimiento. Llamado desde MovementAddService al
-     * crear (siempre, si dto.items() no es null) o actualizar (solo si dto.items() no es null —
-     * null significa "no tocar", ver ExpenseToUpdate.items).
-     */
     @Transactional
     public void replaceItems(Long movementId, List<MovementItemDto> items) {
         movementItemRepository.deleteByMovementId(movementId);

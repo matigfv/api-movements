@@ -28,9 +28,6 @@ import java.time.Duration;
 @Configuration
 public class IdentityClientConfig {
 
-    // No X-Source-Service header: api-identity now derives the calling app from the forwarded
-    // JWT's app claim (set per-client in Keycloak via a hardcoded-claim mapper), which
-    // can't be spoofed by this backend the way a plain header could.
     private static final String BEARER_PREFIX = "Bearer ";
     private static final String UNKNOWN_ERROR_DETAIL = "Error desconocido al comunicarse con api-identity";
     private static final int HTTP_BAD_REQUEST = 400;

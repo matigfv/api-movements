@@ -22,11 +22,6 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
-/**
- * A workspace-level achievement earned for a closed period (e.g. "stayed under the Comida budget
- * in August") — not tied to a specific user, since budgets themselves are shared across the
- * workspace, not owned by whoever happened to log the movements.
- */
 @Entity
 @Table(name = "badges", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"workspace_id", "category_id", "year", "month", "type"})

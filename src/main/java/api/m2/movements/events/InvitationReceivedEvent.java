@@ -5,12 +5,6 @@ import api.m2.movements.enums.WorkspaceRole;
 
 import java.time.LocalDateTime;
 
-/**
- * Mirrors api-identity's {@code InvitationCreatedEvent} payload (same field names, so Jackson's
- * default record deserialization lines up) — published to the {@code identity.topic} exchange
- * when someone is invited to a workspace, consumed here to push a live notification instead of
- * making the invited user poll GET /v1/workspace/invitations.
- */
 @RegisterReflectionForBinding
 public record InvitationReceivedEvent(
         Long invitationId,

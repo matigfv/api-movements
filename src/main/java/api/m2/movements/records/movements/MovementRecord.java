@@ -26,7 +26,6 @@ public record MovementRecord(Long id,
                              Integer cuotasTotales,
                              LocalDate lastCreditPayment,
                              Metadata metadata,
-                             // Desglose opcional del movimiento. Nunca null: [] si no tiene items.
                              List<MovementItemDto> items) {
 
     @RegisterReflectionForBinding

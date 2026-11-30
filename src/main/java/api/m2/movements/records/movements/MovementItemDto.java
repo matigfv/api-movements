@@ -8,10 +8,6 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 import java.math.BigDecimal;
 
-/**
- * Línea de desglose de un movimiento (ej: "1kg papa", "$500"). {@code price} es el precio total
- * de la línea, no un precio unitario — no se deriva de {@code quantity}.
- */
 @RegisterReflectionForBinding
 public record MovementItemDto(
         Long id,

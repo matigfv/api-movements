@@ -11,8 +11,6 @@ import java.util.List;
 
 @Repository
 public interface IncomeRepository extends JpaRepository<Income, Long> {
-    // countQuery explícito porque la derivación automática de Spring Data no maneja bien el
-    // DISTINCT + JOIN FETCH de la query principal (contaría de más o fallaría al generar el count).
     @Query(value = """
         SELECT DISTINCT i
         FROM Income i

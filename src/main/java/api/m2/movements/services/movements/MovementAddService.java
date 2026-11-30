@@ -15,11 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Alta de movimientos dentro de un request autenticado. Los jobs programados (sin JWT) usan
- * {@link SystemMovementAddService}; editar y borrar viven en {@link MovementUpdateService} y
- * {@link MovementDeleteService}.
- */
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -32,7 +27,6 @@ public class MovementAddService implements MovementSaver {
     private final MovementPersister movementPersister;
     private final MovementRecordAssembler assembler;
 
-    /** Workspace y owner salen del contexto del request; además valida rol de escritura. */
     @Transactional
     public MovementRecord saveMovement(@Valid MovementToAdd dto) {
         var movement = movementFactory.create(dto);

@@ -15,14 +15,6 @@ public interface CategoryMapper {
 
     List<CategoryRecord> toRecordList(Set<Category> categories);
 
-    /**
-     * Mapea Category a CategoryRecord incluyendo iconName e iconColor desde WorkspaceCategory.
-     * Si workspaceCategory es null, usa valores por defecto.
-     *
-     * @param category la categoría global
-     * @param workspaceCategory la categoría del workspace (puede ser null)
-     * @return CategoryRecord con iconos
-     */
     default CategoryRecord toRecordWithIcons(Category category, WorkspaceCategory workspaceCategory) {
         if (category == null) {
             return null;

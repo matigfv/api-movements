@@ -16,11 +16,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Consultas de solo lectura de reportes (balances, totales por mes/moneda, evolución, pivote USD)
- * sobre la tabla de movimientos. Separadas de {@link MovementRepository}, que queda para el CRUD,
- * la búsqueda paginada y los lookups de los jobs.
- */
 public interface MovementReportRepository extends Repository<Movement, Long> {
     @Query(value = """
             SELECT COALESCE(SUM(m.amount), 0)
@@ -38,8 +33,6 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
                                    List<Integer> groups,
                                    List<Integer> currencies);
 
-    // Un REINTEGRO resta del total de su categoría (ver getCategoryTotalsByMonth) en vez de
-    // sumar aparte — por eso el SUM le da signo negativo en vez de excluirlo del todo.
     @Query(value = """
         SELECT
                     ca.description AS category,
@@ -62,7 +55,6 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
                                                               List<Integer> groups,
                                                               List<String> currencies);
 
-    // Nativa (no JPQL) porque agrupa por cash_date, columna generada que la entidad no mapea.
     @Query(value = """
     SELECT MONTH(m.cash_date) AS month,
            c.symbol           AS currencySymbol,
@@ -106,12 +98,6 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
             """, nativeQuery = true)
     long countByMonthAndCurrency(Long workspaceId, Integer year, Integer month, String currency);
 
-    /**
-     * Por cada (usuario, moneda) del workspace en ese mes: cuántos movimientos cargó y cuánto
-     * suman los de gasto (DEBITO + CREDITO, netos de sus REINTEGRO). Solo movimientos con
-     * user_id — los generados por el sistema (ingresos recurrentes, cuotas de crédito) no se le
-     * atribuyen a nadie.
-     */
     @Query(value = """
             SELECT m.user_id                                                             AS userId,
                    c.symbol                                                              AS currency,
@@ -140,10 +126,6 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
             """, nativeQuery = true)
     BigDecimal getTotalInUsdByTypeAndMonth(Long workspaceId, Integer year, Integer month, String type);
 
-    /**
-     * Igual que {@link #getTotalByTypeAndMonth}, pero acepta varios tipos a la vez (p. ej.
-     * DEBITO + CREDITO como "gasto") en vez de uno solo — usado por {@code ProjectionService}.
-     */
     @Query(value = """
             SELECT COALESCE(SUM(m.amount), 0)
             FROM movements m
@@ -157,7 +139,6 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
     BigDecimal getTotalByTypesAndMonth(Long workspaceId, Integer year, Integer month,
                                         List<String> types, String currency);
 
-    /** Igual que {@link #getTotalInUsdByTypeAndMonth}, pero acepta varios tipos a la vez. */
     @Query(value = """
             SELECT COALESCE(SUM(m.amount / m.exchange_rate), 0)
             FROM movements m
@@ -216,9 +197,6 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
             """, nativeQuery = true)
     BigDecimal getTotalInUsdByTypesExcludingCurrency(Long workspaceId, List<String> types, String currency);
 
-    // Un REINTEGRO categorizado igual que el gasto que reembolsa resta de ese gasto en vez de
-    // sumar aparte — por eso entra al WHERE junto con DEBITO/CREDITO pero con signo negativo en
-    // el SUM. Servicio con $100 en DEBITO y un reintegro de $60 en la misma categoría → $40 neto.
     @Query(value = """
             SELECT ca.description
             FROM movements m

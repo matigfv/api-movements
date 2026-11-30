@@ -14,15 +14,6 @@ import java.time.Clock;
 import java.time.YearMonth;
 import java.util.Optional;
 
-/**
- * Resuelve y marca el "cierre de mes": el recap del mes recién cerrado que el frontend muestra
- * como una compuerta a pantalla completa la primera vez que abrís la app en un mes nuevo.
- *
- * <p>El estado "visto" se computa en cada {@code GET /v1/users/me} (no se guarda un booleano que
- * habría que resetear con un cron cada mes): hay pendiente si no existe una fila
- * {@link MonthlySummarySeen} del usuario para el mes anterior. Se descarta si el workspace todavía
- * no tiene ningún movimiento — no tiene sentido interrumpir a una cuenta recién creada.
- */
 @Service
 @Slf4j
 @RequiredArgsConstructor

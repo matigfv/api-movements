@@ -35,32 +35,12 @@ import java.time.YearMonth;
 import java.util.HashSet;
 import java.util.List;
 
-/**
- * Seeds a few months of realistic demo data (movements, budgets, a subscription, recurring
- * income, and savings goals) when the {@code demo} Spring profile is active.
- *
- * <p>This is a suite-wide convention: the fixed id {@value #DEMO_WORKSPACE_ID} identifies the
- * shared demo workspace across the M2 suite. api-identity's own {@code demo} profile independently
- * creates that workspace record; this seeder only inserts domain rows referencing it and does not
- * create the workspace itself. api-movements' own tables have no foreign key to a local
- * "workspaces" table (workspace management is fully delegated to api-identity), so this can run
- * safely even if api-identity's demo seeder hasn't run yet.
- *
- * <p>Guarded by {@link Profile @Profile("demo")}: this bean is never registered outside the
- * {@code demo} profile, so it cannot run in {@code dev}, {@code prod}, or the default profile.
- *
- * <p>Idempotent: re-running the app in {@code demo} profile (e.g. a restart) does not duplicate
- * the seed data — it bails out early if any movement already exists for the demo workspace.
- */
 @Component
 @Profile("demo")
 @Slf4j
 @RequiredArgsConstructor
 public class DemoDataSeeder implements ApplicationRunner {
 
-    /**
-     * Fixed id for the shared demo workspace, relied upon across the M2 suite's demo profiles.
-     */
     static final long DEMO_WORKSPACE_ID = 1L;
 
     private static final long DEMO_USER_ID = 1L;
@@ -112,8 +92,6 @@ public class DemoDataSeeder implements ApplicationRunner {
                 DEMO_WORKSPACE_ID, movementsCreated, incomesCreated);
     }
 
-    // ── Reference data (find-or-create) ────────────────────────────────────────
-
     private Currency findOrCreateCurrency() {
         return currencyRepository.findBySymbol(DEMO_CURRENCY_SYMBOL)
                 .orElseGet(() -> currencyRepository.save(Currency.builder()
@@ -150,12 +128,6 @@ public class DemoDataSeeder implements ApplicationRunner {
                         .build()));
     }
 
-    // ── Domain data ─────────────────────────────────────────────────────────────
-
-    /**
-     * Seeds ~8 categorized expense movements per month for the trailing 3 months (including the
-     * current one), cycling through the demo categories with realistic-looking amounts.
-     */
     private int seedMovements(Currency currency, Bank bank, List<Category> categories) {
         YearMonth currentMonth = YearMonth.from(LocalDate.now());
         BigDecimal[] baseAmounts = {
@@ -168,7 +140,6 @@ public class DemoDataSeeder implements ApplicationRunner {
             YearMonth yearMonth = currentMonth.minusMonths(monthsAgo);
             for (int i = 0; i < categories.size(); i++) {
                 Category category = categories.get(i);
-                // Ligera variación mes a mes para que no se vea como datos repetidos calcados.
                 BigDecimal amount = baseAmounts[i % baseAmounts.length]
                         .add(BigDecimal.valueOf((i + monthsAgo) * AMOUNT_VARIATION_STEP));
                 int day = Math.min(FIRST_MOVEMENT_DAY + i * DAY_STEP_PER_CATEGORY, yearMonth.lengthOfMonth());
@@ -191,7 +162,6 @@ public class DemoDataSeeder implements ApplicationRunner {
         return created;
     }
 
-    /** Seeds a monthly "salary" income entry for the trailing 3 months (including the current one). */
     private int seedRecurringIncome(Currency currency, Bank bank) {
         YearMonth currentMonth = YearMonth.from(LocalDate.now());
         int created = 0;

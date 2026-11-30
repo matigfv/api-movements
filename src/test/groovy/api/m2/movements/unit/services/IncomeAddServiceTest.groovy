@@ -123,8 +123,6 @@ class IncomeAddServiceTest extends Specification {
         })
     }
 
-    // Note: membership check is handled by MembershipCheckAspect, not the service directly.
-
     def "deleteIncome - should delete income when called"() {
         given:
         def income = new Income(id: 10L, workspaceId: 1L)

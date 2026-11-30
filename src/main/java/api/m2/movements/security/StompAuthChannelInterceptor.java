@@ -29,23 +29,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * {@code /ws/**} was {@code permitAll()} at the HTTP layer (necessary — SockJS's handshake/XHR
- * fallback requests aren't the STOMP CONNECT frame itself) but nothing validated the STOMP frames
- * flowing over the resulting session: any client, authenticated or not, could open the SockJS
- * connection and SUBSCRIBE to any topic — including ones addressed by workspace id or by another
- * user's email — and passively collect movements/services/categories/notifications from any
- * workspace. This closes that the same way HTTP requests are already closed: CONNECT requires a
- * valid JWT (same {@link JwtDecoder}/{@link JwtAuthenticationConverter} beans the HTTP filter
- * chain uses), and every SUBSCRIBE is checked against the connected user before it's allowed
- * through — a workspace-scoped topic requires membership (verified against api-identity, same as
- * any HTTP endpoint would), an email-scoped topic requires the destination email to match the
- * caller's own, and {@code /topic/workspace/default/{subject}} requires the destination's Keycloak
- * subject to match the caller's own JWT {@code sub} claim (it's the one topic addressed by
- * Keycloak subject rather than email — see {@code WebSocketTopics.workspacesDefault}). A
- * destination that matches none of the known topic shapes is rejected by default rather than let
- * through — this is meant to be the complete list of what the frontends ever subscribe to.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -62,10 +45,6 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
-        // getAccessor (not wrap()) retrieves the same mutable accessor instance stored on the
-        // message when the STOMP session built it with leaveMutable(true) — mutations here
-        // (setUser, session attributes) apply in place, so returning `message` unchanged still
-        // reflects them. wrap() would instead hand back a fresh, disconnected copy.
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
         if (accessor == null) {
             return message;
@@ -91,7 +70,6 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
         try {
             jwt = jwtDecoder.decode(authHeader.substring(BEARER_PREFIX.length()));
         } catch (JwtException e) {
-            // El mensaje de JwtException describe el motivo (vencido, firma, issuer) sin incluir el token.
             log.warn("Conexión WebSocket rechazada: token inválido ({})", e.getMessage());
             throw new MessagingException("Token inválido", e);
         }
@@ -99,8 +77,6 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
         AbstractAuthenticationToken authentication = jwtAuthenticationConverter.convert(jwt);
         accessor.setUser(authentication);
 
-        // Se resuelve el userId numérico UNA sola vez, al conectar, y se guarda en la sesión STOMP
-        // para no repetir el round-trip a api-identity en cada SUBSCRIBE de esta misma conexión.
         withAuthentication(authentication, () -> {
             Long userId = userService.getMe().id();
             Map<String, Object> sessionAttributes = accessor.getSessionAttributes();
@@ -168,10 +144,6 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
         });
     }
 
-    /** Corre {@code action} con {@code authentication} puesto en el {@link SecurityContextHolder}
-     * del hilo actual — el cliente hacia api-identity lo lee de ahí para el header saliente, igual
-     * que en un request HTTP normal, pero el procesamiento de frames STOMP no pasa por el filtro
-     * de seguridad HTTP que normalmente lo puebla. */
     private void withAuthentication(Authentication authentication, Runnable action) {
         var previous = SecurityContextHolder.getContext().getAuthentication();
         SecurityContextHolder.getContext().setAuthentication(authentication);

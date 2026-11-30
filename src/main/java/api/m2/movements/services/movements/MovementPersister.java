@@ -12,12 +12,6 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.function.BiFunction;
 
-/**
- * Pasos que comparten todas las altas de movimiento (guardar, reemplazar el desglose, armar el
- * record y publicarlo). Lo único que cambia entre {@link MovementAddService} y
- * {@link SystemMovementAddService} es cómo se enriquece el record, que cada una pasa como
- * {@code enricher}. Corre dentro de la transacción del servicio que lo llama.
- */
 @Component
 @RequiredArgsConstructor
 public class MovementPersister {

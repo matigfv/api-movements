@@ -20,7 +20,6 @@ class NetSavingsTest extends Specification {
         def result = NetSavings.averageMonthly(YearMonth.of(2026, 3), 3, { ym, types -> totals[types] })
 
         then:
-        // por mes: 1000 - (600 - 100) = 500
         result == new BigDecimal("500.00")
     }
 

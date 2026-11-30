@@ -89,8 +89,6 @@ class MovementAddServiceTest extends Specification {
         return movement
     }
 
-    // Los iconos viven en WorkspaceCategory, no en Category: MovementMapper.toRecord los deja en
-    // null, y el evento de websocket llegaba al front sin icono hasta el próximo refresh.
     def buildMovementWithCategory(Long workspaceId) {
         def movement = buildMovement(workspaceId)
         movement.categories = [Category.builder().id(7L).description("HOGAR").build()] as Set
@@ -105,11 +103,6 @@ class MovementAddServiceTest extends Specification {
                 .iconColor("#ff0000")
                 .build()
     }
-
-    // Note: membership check is handled by MembershipCheckAspect, not the service directly.
-
-    // El type-change side effect vive en MovementMapper (updateMovement), no en MovementFactory
-    // — se prueba acá directo contra el mapper real (no mockeado) que usa este test.
 
     def "saveMovement - should verify membership and save movement"() {
         given:

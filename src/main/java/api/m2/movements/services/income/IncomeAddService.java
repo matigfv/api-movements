@@ -15,10 +15,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Alta y baja de la plantilla de ingreso ({@code Income}). Generar movimientos a partir de ella
- * es responsabilidad de {@link IncomeMovementService}.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -36,10 +32,6 @@ public class IncomeAddService {
         this.loadIncome(incomeToAdd, workspaceId);
     }
 
-    /**
-     * Carga un ingreso asociándolo a un workspace específico.
-     * Usado por el onboarding donde el usuario aún no tiene DEFAULT_WORKSPACE configurado.
-     */
     @Transactional
     public void loadIncome(IncomeToAdd incomeToAdd, Long workspaceId) {
         var income = incomeMapper.toEntity(incomeToAdd);

@@ -196,7 +196,7 @@ class MovementGetServiceTest extends Specification {
         def filter = new MovementSearchFilterRecord(null, null, null, null, null, null, null, null)
         def pageable = PageRequest.of(0, 10)
 
-        def category = Stub(Category) { getId() >> 99L } // Categoría que NO está en workspace
+        def category = Stub(Category) { getId() >> 99L }
         def movement = Stub(Movement) { getCategories() >> ([category] as Set) }
 
         def baseRecord = Stub(MovementRecord) { id() >> 1L }
@@ -208,7 +208,7 @@ class MovementGetServiceTest extends Specification {
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         movementRepository.getExpenseBy([1L], filter, pageable) >> new PageImpl([movement])
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> [] // Workspace sin categorías
+        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
         movementMapper.toRecord(movement) >> baseRecord
 
         when:

@@ -11,16 +11,6 @@ import org.springframework.stereotype.Service;
 
 import static api.m2.movements.configuration.RabbitConfig.QUEUE_MEMBER_REMOVED;
 
-/**
- * Consumes the member-removed event published by api-identity when someone is kicked from a
- * workspace, and pushes it over STOMP so the removed user's UI reacts live (drop the workspace
- * from their list, redirect out of it if they're currently viewing it) instead of only finding
- * out the next time some unrelated request 404s.
- *
- * También invalida las cachés de autorización: la remoción puede haberse hecho directo en
- * api-identity (panel de admin), sin pasar por api-movements, y la cola tiene un único consumidor,
- * así que esta es la única oportunidad de enterarse.
- */
 @Slf4j
 @Service
 public class WorkspaceMembershipPublishServiceWebSocket extends WebSocketMessageService {

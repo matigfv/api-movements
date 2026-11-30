@@ -16,11 +16,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 public abstract class ExpenseFileStrategy {
-    // Los movimientos importados no llevan plan de cuotas: el extracto ya trae cada cuota como su
-    // propia línea, y si se informaran CreditInstallmentJob generaría la siguiente por duplicado.
     private static final int NO_INSTALLMENTS = 0;
-    // Largo de movements.description en la base. Los conceptos de transferencias y recibos pueden
-    // superarlo y una sola fila larga haría fallar todo el import (saveExpenseAll es transaccional).
     private static final int MAX_DESCRIPTION_LENGTH = 60;
 
     protected final MovementAddService movementAddService;
@@ -42,7 +38,6 @@ public abstract class ExpenseFileStrategy {
     }
 
     private MovementToAdd processExpense(ParsedExpense e, CategoryMatcher matcher) {
-        // Primero lo aprendido de las correcciones del usuario; si no hay regla, el default fijo.
         var category = matcher.match(e.reference())
                 .orElseGet(() -> categoryAddService.resolveDefaultCategory(e.reference()).description());
         return new MovementToAdd(

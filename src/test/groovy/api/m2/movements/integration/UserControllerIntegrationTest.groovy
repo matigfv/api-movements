@@ -15,9 +15,6 @@ class UserControllerIntegrationTest extends BaseControllerIntegrationTest {
 
     def "GET /v1/users/me - enriches the response with the caller's role in their default workspace"() {
         given:
-        // El default de BaseControllerIntegrationTest.setup() ya configura testWorkspaceId como
-        // DEFAULT_WORKSPACE local — este stub pisa /v1/users/me específicamente cuando viene con
-        // ese workspaceId, simulando la segunda llamada (enriquecida) que hace el controller.
         stubFor(wmGet(urlPathEqualTo("/v1/users/me"))
                 .withQueryParam("workspaceId", equalTo(testWorkspaceId.toString()))
                 .willReturn(okJson(JsonOutput.toJson([

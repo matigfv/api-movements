@@ -35,9 +35,6 @@ class MembershipCheckAspectTest extends Specification {
         return new UserMe(id, "user@test.com", "User", null, "PERSONAL", new UserMe.Metadata(false, true, [], null))
     }
 
-    /**
-     * Creates a real RequiresMembership annotation proxy since Spock cannot stub annotation interfaces.
-     */
     RequiresMembership annotation(MembershipDomain domain, int idParamIndex = 0) {
         return (RequiresMembership) Proxy.newProxyInstance(
                 RequiresMembership.classLoader,

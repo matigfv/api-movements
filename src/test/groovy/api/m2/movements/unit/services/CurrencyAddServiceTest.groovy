@@ -36,7 +36,7 @@ class CurrencyAddServiceTest extends Specification {
             def c = args[0] as Currency
             assert c.symbol == normalizedSymbol
             assert c.description == normalizedSymbol
-            c // return the saved currency
+            c
         }
     }
 

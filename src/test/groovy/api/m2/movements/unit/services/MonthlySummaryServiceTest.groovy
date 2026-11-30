@@ -49,9 +49,6 @@ class MonthlySummaryServiceTest extends Specification {
         movementRepository.getTotalByTypeAndMonth(1L, year, month, type, currency) >> value
     }
 
-    // El gasto ahora se pide por tipo (DEBITO / CREDITO) por separado y neto de REINTEGRO — la
-    // suma menos el reintegro es el total. Estos helpers ponen todo el gasto en DEBITO y
-    // REINTEGRO en cero, salvo que el test stubee CREDITO/REINTEGRO aparte.
     private void stubGastoByCurrency(int year, int month, String currency, BigDecimal value) {
         movementRepository.getTotalByTypeAndMonth(1L, year, month, DEBITO, currency) >> value
         movementRepository.getTotalByTypeAndMonth(1L, year, month, CREDITO, currency) >> BigDecimal.ZERO
@@ -64,7 +61,6 @@ class MonthlySummaryServiceTest extends Specification {
         movementRepository.getTotalInUsdByTypeAndMonth(1L, year, month, REINTEGRO) >> BigDecimal.ZERO
     }
 
-    // El ingreso es solo INGRESO — un REINTEGRO resta del gasto, no suma acá (ver stubGastoByCurrency).
     private void stubIngresoByCurrency(int year, int month, String currency, BigDecimal value) {
         movementRepository.getTotalByTypeAndMonth(1L, year, month, MovementType.INGRESO.name(), currency) >> value
     }

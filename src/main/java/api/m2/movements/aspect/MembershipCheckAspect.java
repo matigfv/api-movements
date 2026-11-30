@@ -11,14 +11,6 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.springframework.stereotype.Component;
 
-/**
- * Aspecto que verifica, antes de ejecutar métodos anotados con @RequiresMembership, que el
- * usuario autenticado tenga acceso de escritura al workspace dueño del recurso — no solo
- * membership. Las 11 usos actuales de @RequiresMembership son, sin excepción, update/delete/
- * contribute/pay (nunca una lectura), así que exigir rol >= COLLABORATOR acá es seguro: no hay
- * ningún método de solo-lectura que dependa de este aspecto y que un miembro READ_ONLY deba
- * poder seguir usando.
- */
 @Aspect
 @Component
 @RequiredArgsConstructor

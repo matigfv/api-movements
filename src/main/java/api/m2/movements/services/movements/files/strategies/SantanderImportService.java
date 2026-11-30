@@ -8,10 +8,6 @@ import api.m2.movements.services.movements.files.ExpenseFileStrategy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-/**
- * Santander España: acepta tanto el export de movimientos de cuenta como el extracto de la
- * tarjeta de crédito; {@code SantanderPdfExtractorHelper} detecta cuál es.
- */
 @Service
 @Slf4j
 public class SantanderImportService extends ExpenseFileStrategy {

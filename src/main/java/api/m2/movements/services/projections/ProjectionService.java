@@ -25,18 +25,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 
-/**
- * Proyecta el balance futuro extrapolando linealmente el ahorro neto promedio
- * (ingresos - gastos, donde "gastos" incluye tanto DEBITO como CREDITO — igual que el
- * gráfico de evolución mensual) de los últimos meses cerrados, expresado en la moneda por
- * defecto del usuario (property {@link UserSettingKey#DEFAULT_CURRENCY}), o USD si no configuró una.
- * Los movimientos que ya están en esa moneda se suman directo, sin ninguna conversión ni
- * pérdida de precisión; solo los movimientos en una moneda distinta pasan por el pivote USD
- * (mismo mecanismo que {@code MonthlySummaryService}) y se convierten a la moneda objetivo
- * con la tasa del día. Si la tasa de cambio no está disponible, cae a USD como fallback en
- * vez de fallar el request. Estimación conservadora de tendencia de flujo de caja: no
- * incorpora rendimientos de inversión ni ningún supuesto especulativo.
- */
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -83,12 +71,6 @@ public class ProjectionService {
         return new ProjectionResponse(currentBalance, averageMonthlyNet, months, effectiveCurrency, projectedPoints);
     }
 
-    /**
-     * Moneda por defecto del usuario autenticado (property {@code DEFAULT_CURRENCY}). El valor
-     * guardado es el id de la fila {@code WorkspaceCurrency} (la asociación workspace-moneda,
-     * ver {@code WorkspaceCurrencyService.toRecord}), NO el id de {@code Currency} directamente
-     * — son tablas distintas con ids independientes. Si el usuario no configuró una, cae a USD.
-     */
     private String resolveTargetCurrency() {
         try {
             Long workspaceCurrencyId = userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY).value();
@@ -100,13 +82,6 @@ public class ProjectionService {
         }
     }
 
-    /**
-     * Cuántas unidades de {@code targetCurrency} equivalen a 1 USD, hoy — solo se usa para
-     * convertir los movimientos que NO están ya en {@code targetCurrency}. {@code null} si la
-     * conversión no está disponible (moneda desconocida, o falla la consulta de tasa de cambio
-     * en vivo): el caller debe interpretarlo como "devolver en USD" en vez de fallar el
-     * request entero por un problema transitorio de un servicio externo.
-     */
     private BigDecimal resolveConversionRate(String targetCurrency) {
         if (USD.equalsIgnoreCase(targetCurrency)) {
             return BigDecimal.ONE;
@@ -120,12 +95,6 @@ public class ProjectionService {
         }
     }
 
-    /**
-     * Balance actual: ahorro neto acumulado (ingresos - gastos) de todo el historial de
-     * movimientos del workspace, expresado en {@code targetCurrency}. Es la mejor aproximación
-     * disponible a un "balance" ya que esta aplicación no modela cuentas bancarias con saldo
-     * propio.
-     */
     private BigDecimal computeCurrentBalance(Long workspaceId, String targetCurrency, BigDecimal conversionRate) {
         BigDecimal totalIngresado = this.getTotalInTargetCurrency(
                 workspaceId, MovementType.INGRESO_TYPES, targetCurrency, conversionRate);
@@ -146,13 +115,6 @@ public class ProjectionService {
                 this.getTotalInTargetCurrencyByMonth(workspaceId, yearMonth, types, targetCurrency, conversionRate));
     }
 
-    /**
-     * Suma en {@code targetCurrency}, para todo el historial: los movimientos que ya están en
-     * esa moneda se suman directo (sin ninguna conversión); el resto pasa por el pivote USD y
-     * se convierte con {@code conversionRate}. Si {@code targetCurrency} es USD, todo pasa por
-     * el camino existente de siempre (equivalente, ya que dividir por una tasa de 1 no cambia
-     * nada).
-     */
     private BigDecimal getTotalInTargetCurrency(Long workspaceId, List<String> types,
                                                  String targetCurrency, BigDecimal conversionRate) {
         if (USD.equalsIgnoreCase(targetCurrency)) {
@@ -164,7 +126,6 @@ public class ProjectionService {
         return nativeTotal.add(otherCurrenciesUsdTotal.multiply(conversionRate));
     }
 
-    /** Igual que {@link #getTotalInTargetCurrency}, pero acotado a un mes puntual. */
     private BigDecimal getTotalInTargetCurrencyByMonth(Long workspaceId, YearMonth yearMonth, List<String> types,
                                                          String targetCurrency, BigDecimal conversionRate) {
         int year = yearMonth.getYear();

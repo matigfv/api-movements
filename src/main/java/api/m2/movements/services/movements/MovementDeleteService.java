@@ -37,10 +37,6 @@ public class MovementDeleteService {
         log.info("Movimiento eliminado correctamente: id={}", id);
     }
 
-    /**
-     * Borra todos los movimientos cuyo owner es el usuario autenticado, en cualquier workspace.
-     * Los movimientos que otros miembros cargaron en un workspace compartido no se tocan.
-     */
     @Transactional
     public int deleteAllMovementsOfCurrentUser() {
         var ownerId = userService.getMe().id();

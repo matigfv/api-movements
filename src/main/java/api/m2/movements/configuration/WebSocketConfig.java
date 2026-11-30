@@ -29,9 +29,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 .withSockJS();
     }
 
-    // /ws/** sigue permitAll() a nivel HTTP (necesario para el handshake/fallback XHR de SockJS),
-    // pero acá es donde se valida cada frame STOMP que efectivamente pasa por esa conexión — ver
-    // StompAuthChannelInterceptor para el detalle de qué se exige en CONNECT/SUBSCRIBE.
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
         registration.interceptors(stompAuthChannelInterceptor);

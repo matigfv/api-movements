@@ -16,15 +16,6 @@ public class ExchangeRateResolver {
 
     private final ExchangeRateService exchangeRateService;
 
-    /**
-     * Retorna la tasa de cambio: cuántas unidades de {@code symbol} equivalen a 1 USD,
-     * en la fecha indicada.
-     *
-     * @param symbol el símbolo de la moneda (e.g., "ARS", "EUR")
-     * @param date   la fecha para la cual obtener la tasa
-     * @return la tasa de cambio
-     * @throws ExchangeRateNotFoundException si no se puede obtener la tasa de cambio
-     */
     public BigDecimal resolveRate(String symbol, LocalDate date) {
         if (ExchangeRateService.PIVOT_CURRENCY.equalsIgnoreCase(symbol)) {
             return BigDecimal.ONE;

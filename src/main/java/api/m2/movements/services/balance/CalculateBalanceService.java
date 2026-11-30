@@ -58,10 +58,6 @@ public class CalculateBalanceService {
                 balanceFilterRecord.startDate(),
                 balanceFilterRecord.endDate(),
                 userId,
-                // Antes solo contaba DEBITO acá — el resto de esta clase (getMonthlyEvolution,
-                // calculateRecoveryTime) y MonthlySummaryService ya incluían CREDITO como gasto;
-                // esta era la única cuenta que no, dando un total de "gasto" distinto según qué
-                // pantalla mirabas para el mismo período.
                 MovementType.GASTO_TYPES,
                 List.of(workspaceId.intValue()),
                 currencies);
@@ -99,10 +95,6 @@ public class CalculateBalanceService {
         );
     }
 
-    /**
-     * Calcula cuántos meses tomaría recuperar un gasto de {@code amount}, dado el ahorro
-     * promedio (ingresos - gastos) de los últimos {@code months} meses cerrados en esa moneda.
-     */
     @Transactional(readOnly = true)
     public RecoveryTimeRecord calculateRecoveryTime(BigDecimal amount, String currencySymbol, Integer months) {
         var workspaceId = workspaceContextService.getActiveWorkspaceId();

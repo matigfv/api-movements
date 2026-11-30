@@ -35,45 +35,20 @@ public class UserService {
     private final IdentityGateway identityGateway;
     private final CacheManager cacheManager;
 
-    // Cacheado por 5hs (ver CacheConfiguration.IDENTITY_CACHE) — antes esto disparaba un
-    // round-trip HTTP a api-identity en casi cada endpoint de la app, sin cache, sin timeout y
-    // sin circuit breaker. Cambios de nombre/tipo de usuario pueden tardar hasta ese tiempo en
-    // reflejarse acá a cambio de sacar a api-identity del camino crítico de casi todo el tráfico.
-    //
-    // La key usa @userService.getAuthenticatedEmail() (referencia a este mismo bean) en vez de
-    // T(org.springframework.security.core.context.SecurityContextHolder)...: esta app corre como
-    // native image (GraalVM), y T(FQCN) resuelve el tipo vía Class.forName en runtime — un tipo
-    // no registrado explícitamente en la reflection config del native image tira "EL1005E: Type
-    // cannot be found" aunque esa misma clase esté siendo usada activamente por el resto de la
-    // app (Spring Security). Nunca se reproduce en tests porque ahí corre en JVM normal, sin la
-    // reflection config cerrada del native image. @bean.metodo() resuelve por BeanFactoryResolver,
-    // no por Class.forName, así que esquiva el problema en vez de requerir registrar el tipo.
     @Cacheable(cacheNames = CacheConfiguration.IDENTITY_CACHE, key = "'me:' + @userService.getAuthenticatedEmail()")
     public UserMe getMe() {
         return identityGateway.getMe(null);
     }
 
-    /** Drops the caller's cached {@link #getMe()} so a change made in api-identity (e.g. the default
-     * workspace) is visible immediately instead of after the 5h TTL. Same cache and key as getMe(). */
     @CacheEvict(cacheNames = CacheConfiguration.IDENTITY_CACHE, key = "'me:' + @userService.getAuthenticatedEmail()")
     public void evictMe() {
-        // eviction is done by the annotation
     }
 
-    /** Same as {@link #getMe()}, but also resolves the caller's role in {@code workspaceId} — null
-     * if the caller isn't a member. api-movements decides which workspace's role to ask for (its
-     * own notion of "active workspace"); api-identity has no such notion itself. */
     @Cacheable(cacheNames = CacheConfiguration.WORKSPACE_ROLE_CACHE, key = "'me:' + @userService.getAuthenticatedEmail() + ':' + #workspaceId")
     public UserMe getMe(Long workspaceId) {
         return identityGateway.getMe(workspaceId);
     }
 
-    /**
-     * Nombre de pila de cada usuario, solo para mostrar. Cacheado por usuario (ver
-     * {@link CacheConfiguration#NAMES_CACHE}) y best-effort: si api-identity no responde o
-     * devuelve un error de servidor, devuelve lo que haya en cache y omite el resto (con un
-     * warning) en vez de hacer fallar la operación que lo pidió.
-     */
     public Map<Long, String> getUserNamesByIds(List<Long> ids) {
         var cache = cacheManager.getCache(CacheConfiguration.NAMES_CACHE);
         Map<Long, String> names = new HashMap<>();
@@ -112,8 +87,6 @@ public class UserService {
         }
     }
 
-    /** Nombre para mostrar: "Nombre Apellido" si hay, si no el email. Tolera givenName/familyName
-     * en null (a diferencia de {@link #getUserNamesByIds}, que rompe con un value null en toMap). */
     public Map<Long, String> getUserDisplayNamesByIds(List<Long> ids) {
         return identityGateway.getUsersByIds(ids).stream()
                 .collect(Collectors.toMap(UserMe::id, UserService::displayName));

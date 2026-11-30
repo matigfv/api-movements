@@ -33,7 +33,6 @@ public interface MovementItemRepository extends JpaRepository<MovementItem, Long
     List<ItemPriceRowProjection> findPriceRowsByDescription(@Param("workspaceId") Long workspaceId,
                                                             @Param("description") String description);
 
-    // MAX(description) elige una grafía por producto ("Papa" vs "papa"); el más reciente primero.
     @Query("""
             SELECT MAX(i.description)
             FROM MovementItem i

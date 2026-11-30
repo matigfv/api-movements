@@ -28,10 +28,6 @@ class MovementImportFileServiceTest extends Specification {
     def setup() {
         strategies = [bbvaStrategy, galiciaStrategy] as Set
         service = new MovementImportFileService(strategies, pdfReaderService, workspaceContextService, rateLimiterService)
-        // Sin default acá a propósito: en Spock la interacción declarada PRIMERO gana cuando
-        // varias matchean (no la última), así que un default de setup() le ganaría al stub
-        // "false" que el test del límite excedido necesita. Cada test que precisa que el
-        // limiter deje pasar lo stubea explícitamente.
 
         def authentication = Stub(Authentication) { getName() >> "user@example.com" }
         def securityContext = Stub(SecurityContext) { getAuthentication() >> authentication }

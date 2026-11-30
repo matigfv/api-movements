@@ -23,9 +23,6 @@ import java.util.Set;
 @Slf4j
 @RequiredArgsConstructor
 public class MovementImportFileService {
-    // Más estricto que el límite genérico de RateLimitInterceptor a propósito: esto no es un CRUD
-    // liviano, es escribir el archivo a disco y parsearlo entero con PDFBox — un usuario real
-    // importa un puñado de extractos por sesión, no docenas por minuto.
     private static final int MAX_IMPORTS_PER_HOUR = 10;
     private static final Duration RATE_LIMIT_WINDOW = Duration.ofHours(1);
 

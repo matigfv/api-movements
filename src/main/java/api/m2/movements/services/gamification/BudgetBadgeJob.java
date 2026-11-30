@@ -9,10 +9,6 @@ import org.springframework.stereotype.Component;
 import java.time.YearMonth;
 import java.util.List;
 
-/**
- * Evaluates "budget met" badges once a month's period closes — runs on the last day of the month,
- * since it needs the month's spending to be final before computing anything.
- */
 @Component
 @Slf4j
 @RequiredArgsConstructor

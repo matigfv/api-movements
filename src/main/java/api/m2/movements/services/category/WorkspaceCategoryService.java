@@ -19,11 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Categorías del workspace activo del request. La asociación de categorías a un workspace dado
- * por parámetro (onboarding, resolver de movimientos) vive en
- * {@link WorkspaceCategoryAssociationService}.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -68,7 +63,6 @@ public class WorkspaceCategoryService {
                 workspaceCategoryId, workspaceId, "No tenés acceso a esta categoría");
 
         if (request.description() != null && !request.description().isBlank()) {
-            // La descripción modifica la Category global
             var category = workspaceCategory.getCategory();
             category.setDescription(request.description());
             categoryRepository.save(category);
@@ -83,7 +77,6 @@ public class WorkspaceCategoryService {
         var savedWorkspaceCategory = workspaceCategoryRepository.save(workspaceCategory);
         var categoryRecord = workspaceCategoryMapper.toRecord(savedWorkspaceCategory);
 
-        // Publicar evento para WebSocket (solo si el commit es exitoso)
         eventPublisher.publishEvent(new CategoryUpdatedEvent(categoryRecord, workspaceId));
 
         return categoryRecord;

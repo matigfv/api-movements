@@ -28,7 +28,6 @@ class InsightServiceTest extends Specification {
     CurrencyRepository currencyRepository = Mock()
     CurrencyMapper currencyMapper = Mock()
 
-    // "Ahora" fijo en 2025-06-15 → mes actual = 2025-06, historial = 2025-05 .. 2024-12
     Clock clock = Clock.fixed(Instant.parse("2025-06-15T12:00:00Z"), ZoneOffset.UTC)
 
     InsightService service

@@ -51,13 +51,6 @@ public class UserSettingService {
                         "No se encontró un default configurado para: " + key.name()));
     }
 
-    /**
-     * Default workspace of the caller. DEFAULT_WORKSPACE is owned by api-identity (per user and
-     * calling app) and arrives in the cached {@code me}. A row that only exists in the local
-     * {@code user_settings} table is migrated lazily: it is pushed to identity once and returned;
-     * if the push fails the local value is still returned, so a request never breaks because of it.
-     * The local rows and this fallback go away in phase 4, once nothing reads them anymore.
-     */
     public Optional<Long> resolveDefaultWorkspaceId(UserMe me) {
         if (me.metadata() != null && me.metadata().defaultWorkspaceId() != null) {
             return Optional.of(me.metadata().defaultWorkspaceId());
@@ -67,8 +60,6 @@ public class UserSettingService {
         return local;
     }
 
-    /** Best-effort: sends the default to api-identity and evicts the cached {@code me}. A failure
-     * is logged and swallowed so reads/onboarding keep working; the next read retries. */
     public void pushDefaultToIdentity(Long workspaceId) {
         try {
             identityGateway.setDefaultWorkspace(workspaceId);
@@ -82,7 +73,6 @@ public class UserSettingService {
     public UserSettingResponse upsert(UserSettingKey key, Long value) {
         Long userId = userService.getMe().id();
         if (key == UserSettingKey.DEFAULT_WORKSPACE) {
-            // Identity validates membership; a rejection propagates and nothing is written locally.
             identityGateway.setDefaultWorkspace(value);
             userService.evictMe();
         }

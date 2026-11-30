@@ -13,14 +13,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 
-/**
- * Cubre el gap de "READ_ONLY es un gate de UI, no de backend" del roadmap: hasta esta ronda,
- * WorkspaceQueryService.verifyCanWrite no existía y ningún endpoint de creación validaba rol,
- * solo membership — un miembro READ_ONLY podía crear/editar todo igual llamando a la API
- * directo. Pisa el stub de /v1/users/me?workspaceId= del caller para devolver READ_ONLY y
- * confirma que las rutas de escritura ahora se bloquean, mientras las de lectura siguen
- * funcionando (READ_ONLY es "solo lectura", no "sin acceso").
- */
 class ReadOnlyWriteProtectionIntegrationTest extends BaseControllerIntegrationTest {
 
     def setup() {

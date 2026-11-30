@@ -31,24 +31,12 @@ public class MonthlySummaryService {
     private final UserService userService;
     private final WorkspaceQueryService workspaceQueryService;
 
-    /**
-     * Resumen mensual de un workspace. Siempre se calcula con SUM contra {@code movements} en el
-     * momento de la consulta — no hay cache/snapshot: el volumen es chico y un snapshot quedaba
-     * desactualizado en cuanto se cargaba un movimiento después de generarlo.
-     * Verifica que el usuario autenticado sea miembro del workspace.
-     */
     public MonthlySummaryResponse getSummary(Long workspaceId, Integer year, Integer month) {
         Long userId = userService.getMe().id();
         workspaceQueryService.verifyUserIsMemberOfWorkspace(workspaceId, userId);
         return this.computeSummary(workspaceId, year, month);
     }
 
-    /**
-     * Desglose "por usuario" del cierre de mes: cada miembro del workspace con al menos un
-     * movimiento ese mes, cuántos cargó y cuánto de gasto suman, por moneda. Endpoint aparte del
-     * resumen (lo consume solo la pestaña "Por usuario") para no meter una llamada a api-identity
-     * en el camino de {@code getSummary}, que también usa InsightService.
-     */
     public List<MonthlySummaryUserRecord> getUserBreakdown(Long workspaceId, Integer year, Integer month) {
         Long callerId = userService.getMe().id();
         workspaceQueryService.verifyUserIsMemberOfWorkspace(workspaceId, callerId);
@@ -102,14 +90,8 @@ public class MonthlySummaryService {
                                                                  int prevYear, int prevMonth, String currency) {
         long movementCount = movementRepository.countByMonthAndCurrency(workspaceId, year, month, currency);
         BigDecimal income = this.getTotalByCurrency(workspaceId, year, month, MovementType.INGRESO, currency);
-        // El gasto incluye compras en cuotas de tarjeta (CREDITO), no solo débito directo. Se pide
-        // cada tipo por separado para poder mostrar el desglose en el cierre de mes; la suma es
-        // el mismo total que antes daba getTotalByTypesAndMonth([DEBITO, CREDITO]).
         BigDecimal spentDebit = this.getTotalByCurrency(workspaceId, year, month, MovementType.DEBITO, currency);
         BigDecimal spentCredit = this.getTotalByCurrency(workspaceId, year, month, MovementType.CREDITO, currency);
-        // Un REINTEGRO resta del gasto, no suma al ingreso — igual que en el desglose por
-        // categoría (MovementReportRepository.getCategoryTotalsByMonth/getTopCategoryByMonth), que ya
-        // lo neteaba a nivel SQL.
         BigDecimal reintegro = this.getTotalByCurrency(workspaceId, year, month, MovementType.REINTEGRO, currency);
         BigDecimal spent = spentDebit.add(spentCredit).subtract(reintegro);
         String topCategory = movementRepository.getTopCategoryByMonth(workspaceId, year, month, currency).orElse(null);

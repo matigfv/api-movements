@@ -18,11 +18,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Aprende a categorizar a partir de las correcciones del usuario: cada vez que le cambia la
- * categoría a un movimiento se guarda "comercio → categoría" y los próximos imports del mismo
- * comercio entran ya categorizados.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -34,10 +29,6 @@ public class CategoryRuleService {
     private final MovementRepository movementRepository;
     private final MerchantKeyNormalizer normalizer;
 
-    /**
-     * Reglas del workspace listas para usar en un import. La primera vez (workspace sin reglas) las
-     * arma desde los movimientos que ya tienen categoría, para no arrancar de cero.
-     */
     @Transactional
     public CategoryMatcher matcherFor(Long workspaceId) {
         if (!categoryRuleRepository.existsByWorkspaceId(workspaceId)) {
@@ -57,10 +48,6 @@ public class CategoryRuleService {
         return new CategoryMatcher(normalizer, byKey, byHead);
     }
 
-    /**
-     * Guarda o actualiza la regla del comercio de {@code description}. Si ya existía con otra
-     * categoría gana la última corrección.
-     */
     @Transactional
     public void learn(Long workspaceId, String description, Category category) {
         var key = normalizer.keyOf(description);
@@ -79,10 +66,6 @@ public class CategoryRuleService {
                 workspaceId, key, category.getDescription());
     }
 
-    /**
-     * Pasa a {@code category} los movimientos del workspace que siguen "Sin categoría" y son del
-     * mismo comercio que {@code description}. Devuelve cuántos cambió.
-     */
     @Transactional
     public int applyToUncategorized(Long workspaceId, String description, Category category) {
         var key = normalizer.keyOf(description);

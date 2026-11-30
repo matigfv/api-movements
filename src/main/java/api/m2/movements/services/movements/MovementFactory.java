@@ -33,10 +33,6 @@ public class MovementFactory {
     private final BankRepository bankRepository;
     private final ExchangeRateResolver exchangeRateResolver;
 
-    /** Único de los 3 overloads alcanzable directamente desde un request de usuario (ver
-     * MovementAddService.saveMovement(dto)) — por eso es el único que valida rol de escritura.
-     * Los otros dos reciben el workspaceId ya resuelto por un caller interno de confianza
-     * (onboarding, jobs programados), nunca por un READ_ONLY intentando crear algo. */
     public Movement create(MovementToAdd dto) {
         var workspaceId = workspaceContextService.getActiveWritableWorkspaceId();
         return this.create(dto, workspaceId);
@@ -67,13 +63,6 @@ public class MovementFactory {
         return movement;
     }
 
-    /** Solo aplica a CREDITO. Si el caller ya trae el valor (el cron de cuotas, copiando el de la
-     * cuota anterior) se usa tal cual, sin recalcular — así el valor queda estable durante todo
-     * el plan de cuotas en vez de recomputarse cada mes desde una fecha distinta. Si no viene, se
-     * calcula desde esta cuota: fecha + (cuotasTotales - cuotaActual) meses, la fecha de la
-     * última cuota del plan — funciona tanto para la primera cuota (cuotaActual=1) como para un
-     * import de PDF que arranca a mitad de plan (cuotaActual=N), porque el resultado es el mismo
-     * sin importar desde qué cuota se calcule. */
     private LocalDate resolveLastCreditPayment(MovementToAdd dto) {
         if (dto.lastCreditPayment() != null) {
             return dto.lastCreditPayment();

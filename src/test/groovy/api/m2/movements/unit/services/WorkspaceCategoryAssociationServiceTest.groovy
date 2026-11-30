@@ -58,7 +58,7 @@ class WorkspaceCategoryAssociationServiceTest extends Specification {
 
     def "addDefaultCategories - should add every default category except SIN_CATEGORIA to the workspace"() {
         given:
-        def expectedCount = DefaultCategory.values().length - 1 // todas menos SIN_CATEGORIA
+        def expectedCount = DefaultCategory.values().length - 1
         def category = Stub(Category) { getId() >> 5L }
 
         workspaceCategoryRepository.findByWorkspaceIdAndCategoryId(1L, 5L) >> Optional.empty()
@@ -67,10 +67,6 @@ class WorkspaceCategoryAssociationServiceTest extends Specification {
         service.addDefaultCategories(1L)
 
         then:
-        // Stub + conteo de invocaciones en el mismo bloque then: — si el stub queda en given: y
-        // la interacción en then: sin valor de retorno, Spock prioriza la interacción de then:
-        // (que devuelve null) por sobre el stub de given:, rompiendo todo lo que dependa del
-        // valor devuelto. Ya nos pasó antes en esta misma suite con este mismo patrón.
         expectedCount * categoryAddService.addCategory(_ as String) >> category
         expectedCount * workspaceCategoryRepository.save(_ as WorkspaceCategory)
     }

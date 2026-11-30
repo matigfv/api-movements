@@ -14,20 +14,6 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Parser de Santander España. Un mismo banco entrega dos documentos distintos y este helper
- * detecta cuál le llegó por el encabezado:
- * <ul>
- *   <li><b>Movimientos de cuenta</b> (export "Últimos movimientos de cuenta" de la banca online):
- *   cada movimiento ocupa varias líneas (fecha, fecha valor, concepto en 1-2 líneas, importe y
- *   saldo). El signo del importe define el tipo: negativo es DEBITO, positivo es INGRESO.</li>
- *   <li><b>Extracto de tarjeta de crédito</b> ("CREDITO SANTANDER / Extracto de movimientos"):
- *   una línea por operación con fecha operación, fecha valor, concepto e importe sin símbolo €.
- *   Las líneas de la sección A (saldo anterior y pago) llevan € y quedan afuera. Un importe
- *   negativo es una devolución y se informa como REINTEGRO.</li>
- * </ul>
- * Todos los importes son en EUR.
- */
 @Service
 @Slf4j
 public class SantanderPdfExtractorHelper extends PdfExtractorHelper {
@@ -43,8 +29,6 @@ public class SantanderPdfExtractorHelper extends PdfExtractorHelper {
 
     private static final Pattern ACCOUNT_DATE_LINE = Pattern.compile("^\\d{2}/\\d{2}/\\d{4}$");
     private static final String ACCOUNT_VALUE_DATE_PREFIX = "Fecha valor:";
-    // Encabezados y pies que se repiten en cada página: si un movimiento queda partido entre dos
-    // páginas no tienen que terminar pegados al concepto.
     private static final Pattern ACCOUNT_PAGE_NOISE = Pattern.compile(
             "^(TITULAR:|CUENTA ONLINE SANTANDER|Saldo:|Últimos movimientos|Fecha operación|Documento impreso|Página \\d+).*");
     private static final Pattern ACCOUNT_AMOUNT_TAIL = Pattern.compile("(-?[\\d.]+,\\d{2}) EUR\\s+-?[\\d.]+,\\d{2} EUR$");

@@ -2,10 +2,6 @@ package api.m2.movements.records.categories;
 
 import jakarta.validation.constraints.Size;
 
-/**
- * Record para actualizar los datos de una categoría (descripción, ícono, color).
- * Todos los campos son opcionales - solo se actualizan los campos proporcionados.
- */
 public record CategoryPatchRequest(
         @Size(min = 1, max = 50, message = "La descripción debe tener entre 1 y 50 caracteres")
         String description,

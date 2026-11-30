@@ -95,9 +95,9 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
     def "POST /v1/expenses - should return 400 for invalid data"() {
         given:
         def request = [
-                amount     : null, // Required field missing
+                amount     : null,
                 date       : LocalDate.now().toString(),
-                description: "", // Empty description
+                description: "",
                 categories : [[description: "COMIDA"]],
                 type       : "DEBITO",
                 currency   : "ARS"

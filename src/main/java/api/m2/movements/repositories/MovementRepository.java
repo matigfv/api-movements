@@ -86,27 +86,9 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
 
     List<Movement> findAllByExchangeRateIsNull();
 
-    /**
-     * Hydrates {@code categories} for exactly the movements in {@code ids}, within the same
-     * persistence context as the caller — Hibernate's session identity map means the entities
-     * this returns are the very same managed instances the caller already has (from
-     * {@link #getExpenseBy}), just with {@code categories} now initialized on them. This is the
-     * standard way to fetch-join a {@code @ManyToMany} for a page of results without fetch-joining
-     * it directly in the paginated query, which would apply {@code Pageable} in memory instead of
-     * in SQL (Hibernate's well-known "firstResult/maxResults specified with collection fetch"
-     * problem) — {@code currency}/{@code bank} don't have this issue since they're *-to-one, so
-     * those stay fetch-joined directly in {@link #getExpenseBy}.
-     */
     @Query("SELECT DISTINCT m FROM Movement m LEFT JOIN FETCH m.categories WHERE m.id IN :ids")
     List<Movement> findByIdInFetchingCategories(@Param("ids") List<Long> ids);
 
-    /**
-     * Compras en cuotas (CREDITO) del mes indicado a las que todavía les falta al menos una
-     * cuota — usado por {@link api.m2.movements.services.movements.SystemMovementAddService
-     * #generateNextCreditInstallments} para clonar cada una con la próxima cuota. Sin paginación,
-     * así que fetch-joinear categories (ManyToMany) acá no choca con el problema de
-     * firstResult/maxResults que sí aplica en {@link #getExpenseBy}.
-     */
     @Query("""
     SELECT DISTINCT m FROM Movement m
     LEFT JOIN FETCH m.categories
@@ -119,10 +101,6 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
     """)
     List<Movement> findCreditoMovementsWithPendingInstallments(@Param("year") int year, @Param("month") int month);
 
-    /**
-     * Cuotas de crédito con fecha en {@code [from, to)} — lo que ya existe del mes que el cron de
-     * cuotas va a generar, para que volver a correrlo no duplique ({@code GeneratedLedger}).
-     */
     @Query("""
     SELECT m FROM Movement m
     JOIN FETCH m.currency
@@ -132,10 +110,6 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
     """)
     List<Movement> findCreditoInstallmentsBetween(@Param("from") LocalDate from, @Param("to") LocalDate to);
 
-    /**
-     * Ingresos de un usuario con esa descripción y fecha en {@code [from, to)} — los ya
-     * generados por el cron de ingresos recurrentes en el período.
-     */
     @Query("""
     SELECT m FROM Movement m
     JOIN FETCH m.currency

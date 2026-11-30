@@ -200,7 +200,6 @@ class MovementUpdateServiceTest extends Specification {
         def dto = new ExpenseToUpdate(null, null, null, null, null, 2, 6, null, "CREDITO", null)
         def movement = new Movement()
         movement.setType(MovementType.DEBITO)
-        // Valor previo cualquiera: no se debe recalcular acá, queda tal cual estaba.
         movement.setLastCreditPayment(LocalDate.of(2099, 1, 1))
 
         when:
@@ -229,7 +228,6 @@ class MovementUpdateServiceTest extends Specification {
         movement.type == MovementType.CREDITO
         movement.cuotaActual == null
         movement.cuotasTotales == null
-        // No se toca porque el type no vino en el dto (sin señal explícita de cambio).
         movement.lastCreditPayment == LocalDate.of(2026, 6, 1)
     }
 }

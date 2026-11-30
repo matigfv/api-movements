@@ -49,8 +49,6 @@ public class MovementUpdateService {
         log.info("Movimiento actualizado: id={}", id);
     }
 
-    // El front manda las categorías en cada edición aunque no cambien: solo es corrección si el
-    // conjunto cambió y quedó una única categoría real (con varias no hay a cuál asociar el comercio).
     private void publishCategoryCorrection(ExpenseToUpdate dto, Movement movement, Set<Long> previousCategoryIds) {
         if (dto.categories() == null || previousCategoryIds.equals(this.categoryIds(movement))) {
             return;

@@ -7,10 +7,6 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Cuando el usuario corrige la categoría de un movimiento, guarda la regla del comercio y
- * recategoriza los demás movimientos del mismo comercio que seguían "Sin categoría".
- */
 @Component
 @RequiredArgsConstructor
 public class CategoryRuleLearningHandler {

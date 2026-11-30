@@ -48,32 +48,11 @@ import java.time.LocalDate
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*
 
-/**
- * Clase base abstracta para tests de integración E2E con MockMvc.
- * Configura:
- * - MySQL Testcontainers
- * - Redis Testcontainers (requerido por @Cacheable de CurrencyAddService/CacheConfiguration)
- * - Liquibase migrations
- * - JWT mock authentication
- * - Rollback automático después de cada test
- *
- * User/Workspace/membresías ahora viven en api-identity: en vez de mockear la
- * interfaz IdentityClient, se levanta un WireMockServer y se apunta
- * identity.base-url ahí. Así el RestClient/HttpServiceProxyFactory real (URLs,
- * headers, (de)serialización JSON) queda ejercitado en los tests de
- * integración, no solo el contrato Java del cliente.
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
 @Testcontainers
 @Transactional
 @Import(TestMockConfig)
-// RabbitTemplate y ExchangeRateResolver no son llamadas HTTP (AMQP el primero,
-// el segundo se simplifica para evitar acoplar el cache de tipo de cambio a
-// WireMock) así que siguen mockeados como bean. Spring Boot no permite bean
-// overriding por defecto: debe ser un @TestPropertySource (no
-// @DynamicPropertySource) para que también aplique durante el procesamiento
-// AOT de tests (processTestAot).
 @TestPropertySource(properties = "spring.main.allow-bean-definition-overriding=true")
 abstract class BaseControllerIntegrationTest extends Specification {
 
@@ -168,15 +147,8 @@ abstract class BaseControllerIntegrationTest extends Specification {
     def setup() {
         identityMock.resetAll()
 
-        // Redis (a diferencia de MySQL) no se envuelve en el rollback transaccional por test —
-        // sin esto, un @Cacheable con TTL de horas (ver IDENTITY_CACHE) deja entradas calientes
-        // de un test anterior contaminando el siguiente, ya que testUserId/testWorkspaceId son
-        // los mismos (1L) en toda la suite.
         cacheManager.cacheNames.each { cacheManager.getCache(it)?.clear() }
 
-        // User/Workspace/membresía ahora se resuelven vía IdentityClient (api-identity),
-        // stubeado acá con WireMock. Tests concretos pueden registrar un stubFor(...)
-        // más específico en su propio "given:" para pisar estos defaults.
         stubFor(get(urlPathEqualTo("/v1/users/me"))
                 .willReturn(okJson(JsonOutput.toJson([
                         id        : testUserId,
@@ -187,12 +159,6 @@ abstract class BaseControllerIntegrationTest extends Specification {
                         metadata  : [isFirstLogin: false, hasSeenTour: true, userRole: []]
                 ]))))
 
-        // Variante con ?workspaceId= — la usa WorkspaceQueryService.verifyCanWrite en cada
-        // endpoint de creación/edición para resolver el rol del caller en ese workspace (ver
-        // CacheConfiguration.IDENTITY_CACHE). Default OWNER, igual que el stub de members de
-        // abajo, así que todo endpoint de escritura sigue funcionando sin que cada test
-        // individual tenga que conocer este chequeo. Un test que sí necesite probar el bloqueo
-        // de READ_ONLY pisa esto con su propio stubFor en su "given:".
         stubFor(get(urlPathEqualTo("/v1/users/me"))
                 .withQueryParam("workspaceId", matching("\\d+"))
                 .willReturn(okJson(JsonOutput.toJson([
@@ -223,8 +189,6 @@ abstract class BaseControllerIntegrationTest extends Specification {
         stubFor(post(urlPathEqualTo("/v1/workspaces"))
                 .willReturn(okJson(JsonOutput.toJson([[id: testWorkspaceId, description: "DEFAULT"]]))))
 
-        // POST /v1/onboarding/start reemplaza el par POST /v1/users + POST /v1/workspaces para el
-        // flujo de onboarding (OnboardingService.finish llama a este único endpoint atómico).
         stubFor(post(urlPathEqualTo("/v1/onboarding/start"))
                 .willReturn(okJson(JsonOutput.toJson([
                         user      : [
@@ -259,7 +223,6 @@ abstract class BaseControllerIntegrationTest extends Specification {
         stubFor(delete(urlPathMatching("/v1/workspaces/\\d+"))
                 .willReturn(aResponse().withStatus(204)))
 
-        // Set default workspace for user (sigue siendo local)
         userSettingRepository.save(UserSetting.builder()
                 .userId(testUserId)
                 .settingKey(UserSettingKey.DEFAULT_WORKSPACE)
@@ -275,21 +238,10 @@ abstract class BaseControllerIntegrationTest extends Specification {
                 }
     }
 
-    /**
-     * Crea un RequestPostProcessor con JWT mock para el usuario de test.
-     * Simula la autenticación de Keycloak con claims típicos.
-     */
     protected RequestPostProcessor jwtAuth() {
         return jwtAuth(TEST_USER_EMAIL, "550e8400-e29b-41d4-a716-446655440000", ["ROLE_ADMIN"])
     }
 
-    /**
-     * Crea un RequestPostProcessor con JWT mock personalizado.
-     *
-     * @param email el email del usuario (preferred_username claim)
-     * @param subject el subject del JWT (Keycloak user id)
-     * @param roles los roles del usuario
-     */
     protected RequestPostProcessor jwtAuth(String email, String subject, List<String> roles) {
         def jwt = Jwt.withTokenValue("test-token")
                 .header("alg", "RS256")
@@ -309,9 +261,6 @@ abstract class BaseControllerIntegrationTest extends Specification {
         return SecurityMockMvcRequestPostProcessors.authentication(authentication)
     }
 
-    /**
-     * Obtiene o crea una categoría de test.
-     */
     protected Category getOrCreateCategory(String description) {
         return categoryRepository.findByDescription(description)
                 .orElseGet { categoryRepository.save(Category.builder()
@@ -321,9 +270,6 @@ abstract class BaseControllerIntegrationTest extends Specification {
                 }
     }
 
-    /**
-     * Obtiene o crea una moneda de test.
-     */
     protected Currency getOrCreateCurrency(String symbol, String description) {
         return currencyRepository.findBySymbol(symbol)
                 .orElseGet { currencyRepository.save(Currency.builder()

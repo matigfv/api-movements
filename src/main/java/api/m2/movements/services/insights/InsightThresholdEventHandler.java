@@ -15,13 +15,6 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.YearMonth;
 
-/**
- * Detecta la primera vez que un movimiento hace que la desviación de gasto de una categoría
- * (vs. su promedio de los últimos 6 meses, ver {@link InsightService}) cruce el umbral, y
- * notifica. Misma técnica de "antes/después" que {@link
- * api.m2.movements.services.budgets.BudgetThresholdEventHandler}: solo dispara en el movimiento
- * exacto que causa el cruce, sin necesidad de persistir qué ya se notificó.
- */
 @Component
 @RequiredArgsConstructor
 public class InsightThresholdEventHandler {
@@ -34,8 +27,6 @@ public class InsightThresholdEventHandler {
     @EventListener
     @Transactional
     public void onMovementAdded(MovementRecord record) {
-        // Mismo motivo que BudgetThresholdEventHandler: INGRESO y REINTEGRO no son gasto, así que
-        // no participan del gasto-por-categoría que evalúa InsightService.
         if (MovementType.isMoneyIn(record.type())) {
             return;
         }
@@ -43,9 +34,6 @@ public class InsightThresholdEventHandler {
         var year = record.date().getYear();
         var month = record.date().getMonthValue();
 
-        // Los insights se calculan para el mes calendario actual — un movimiento cargado con
-        // fecha pasada no afecta el gasto "actual" que compara InsightService, así que no hay
-        // nada que reevaluar.
         var now = YearMonth.now(clock);
         if (year != now.getYear() || month != now.getMonthValue()) {
             return;

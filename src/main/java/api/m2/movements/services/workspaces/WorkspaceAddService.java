@@ -49,8 +49,6 @@ public class WorkspaceAddService {
         identityGateway.removeMember(workspaceId, targetUserId);
         identityCacheInvalidator.invalidateAuthorization();
 
-        // Igual que leaveWorkspace: si el workspace del que se lo echó era el default del
-        // usuario removido, no lo dejamos apuntando a un workspace al que ya no pertenece.
         userSettingService.getDefaultWorkspaceId(targetUserId)
                 .filter(workspaceId::equals)
                 .ifPresent(id -> userSettingService.deleteByKeyForUser(targetUserId, UserSettingKey.DEFAULT_WORKSPACE));

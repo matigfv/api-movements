@@ -96,9 +96,6 @@ class CalculateBalanceServiceTest extends Specification {
         service.getBalance(filter)
 
         then:
-        // Antes solo pasaba [DEBITO] acá — una compra en cuotas de tarjeta no sumaba al gasto
-        // del balance principal, aunque sí sumaba en la evolución mensual y el desglose por
-        // categoría, dando totales inconsistentes según qué pantalla mirabas.
         1 * movementRepository.getBalanceByFilters(
                 _ as LocalDate, _ as LocalDate, 1L,
                 { List types -> types.containsAll([MovementType.DEBITO.toString(), MovementType.CREDITO.toString()]) },

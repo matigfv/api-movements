@@ -34,8 +34,6 @@ public class SubscriptionQueryService {
         return this.toRecords(subscriptions, workspaceId);
     }
 
-    /** Servicios del workspace activo que quedaron sin pagar en un mes puntual — el paso de
-     * conciliación del cierre de mes los muestra primero, antes de los números del recap. */
     @Transactional(readOnly = true)
     public List<SubscriptionRecord> getUnpaidForMonth(int year, int month) {
         var workspaceId = workspaceContextService.getActiveWorkspaceId();

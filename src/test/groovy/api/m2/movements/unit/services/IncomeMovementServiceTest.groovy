@@ -31,7 +31,6 @@ class IncomeMovementServiceTest extends Specification {
 
     IncomeMovementService service
 
-    // Lo que el repositorio devuelve como "ya generado este mes"; el test de doble corrida lo va llenando.
     def storedRecurring = []
 
     def setup() {
@@ -45,8 +44,6 @@ class IncomeMovementServiceTest extends Specification {
         movementRepository.findIncomesByOwnerAndDescriptionBetween(
                 _ as Long, _ as String, _ as LocalDate, _ as LocalDate) >> { storedRecurring }
     }
-
-    // Note: membership check is handled by MembershipCheckAspect, not the service directly.
 
     def "reloadIncome - should save movement when called"() {
         given:
@@ -158,7 +155,6 @@ class IncomeMovementServiceTest extends Specification {
         def count = service.generateRecurringIncomeForUser(1L)
 
         then:
-        // 100000.00 vs 100000: la comparación ignora la escala del BigDecimal
         1 * movementRepository.findIncomesByOwnerAndDescriptionBetween(
                 1L, "Ingreso recurrente", _ as LocalDate, _ as LocalDate) >> [existingRecurring(10L, "100000", "ARS", "GALICIA")]
         count == 0

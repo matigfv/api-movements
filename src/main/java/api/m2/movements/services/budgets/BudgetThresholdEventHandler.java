@@ -13,13 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
-/**
- * Detecta la primera vez que un movimiento hace que el gasto acumulado de una
- * categoría cruce el límite de su presupuesto en el período, y notifica.
- * La transición antes/después se calcula restando el propio monto del movimiento
- * recién persistido, que ya está reflejado en la consulta de gasto acumulado
- * (misma transacción, misma conexión).
- */
 @Component
 @RequiredArgsConstructor
 public class BudgetThresholdEventHandler {
@@ -30,9 +23,6 @@ public class BudgetThresholdEventHandler {
     @EventListener
     @Transactional
     public void onMovementAdded(MovementRecord record) {
-        // INGRESO y REINTEGRO son plata que entra, nunca gasto — ninguno de los dos cuenta contra
-        // un presupuesto. sumSpentByCategoryAndPeriod ya los excluye; saltear acá además evita
-        // recalcular spentBefore restando un monto que esa consulta nunca sumó.
         if (MovementType.isMoneyIn(record.type())) {
             return;
         }

@@ -16,11 +16,6 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
-/**
- * Marca que un usuario puntual ya vio (y descartó) el cierre de un mes en un workspace. El cierre
- * de mes se calcula on-demand y es igual para todos los miembros, así que el "visto" tiene que ser
- * por (workspace, usuario, año, mes) — no un flag global del período.
- */
 @Entity
 @Table(
         name = "monthly_summary_seen",

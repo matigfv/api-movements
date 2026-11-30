@@ -18,8 +18,6 @@ import java.util.Optional;
 
 @Configuration
 public class RabbitConfig {
-    // api-identity owns this exchange; we only declare it here (same name/type) so our binding
-    // below works regardless of which service starts first, and bind our own durable queue to it.
     public static final String IDENTITY_TOPIC_EXCHANGE = "identity.topic";
     public static final String QUEUE_INVITATION_RECEIVED = "movements.invitation.received";
     public static final String QUEUE_INVITATION_ACCEPTED = "movements.invitation.accepted";

@@ -194,7 +194,6 @@ class MovementFactoryTest extends Specification {
         def result = factory.create(dto)
 
         then:
-        // enero (cuota 1 de 3) + 2 meses = marzo, la fecha de la última cuota
         result.lastCreditPayment == LocalDate.of(2026, 3, 15)
     }
 
@@ -230,8 +229,6 @@ class MovementFactoryTest extends Specification {
         def result = factory.create(dto)
 
         then:
-        // Si recalculara desde esta cuota (abril + 0 meses) daría abril, no junio — confirma que
-        // se usa el valor ya provisto tal cual, como hace CreditInstallmentJob al clonar.
         result.lastCreditPayment == alreadyComputed
     }
 

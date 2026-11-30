@@ -17,7 +17,6 @@ class MonthCloseServiceTest extends Specification {
     MovementRepository movementRepository = Mock()
     WorkspaceQueryService workspaceQueryService = Mock()
 
-    // 10 de septiembre de 2026 — el mes cerrado es agosto/2026.
     Clock clock = Clock.fixed(Instant.parse("2026-09-10T09:00:00Z"), ZoneOffset.UTC)
 
     MonthCloseService service

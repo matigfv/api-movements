@@ -21,7 +21,6 @@ import static api.m2.movements.configuration.CacheConfiguration.CURRENCY_CACHE;
 @Slf4j
 public class ExchangeRateService {
 
-    /** Moneda pivote: todas las cotizaciones y el {@code exchange_rate} guardado son unidades por 1 de esta. */
     public static final String PIVOT_CURRENCY = "USD";
 
     private static final int FALLBACK_DAYS_RANGE = 7;

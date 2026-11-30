@@ -9,12 +9,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
-/**
- * Job que genera movimientos de ingreso automáticamente para usuarios
- * que tienen habilitado AUTO_INCOME_ENABLED.
- *
- * Se ejecuta el primer día de cada mes a las 6:00 AM.
- */
 @Component
 @Slf4j
 @RequiredArgsConstructor

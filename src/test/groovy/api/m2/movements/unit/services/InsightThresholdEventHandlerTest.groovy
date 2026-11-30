@@ -24,7 +24,6 @@ class InsightThresholdEventHandlerTest extends Specification {
     InsightService insightService = Mock(InsightService)
     NotificationService notificationService = Mock(NotificationService)
 
-    // "Ahora" fijo en 2026-08-15, mismo mes que los movimientos de prueba
     Clock clock = Clock.fixed(Instant.parse("2026-08-15T12:00:00Z"), ZoneOffset.UTC)
 
     InsightThresholdEventHandler handler
@@ -101,7 +100,6 @@ class InsightThresholdEventHandlerTest extends Specification {
 
     def "onMovementAdded - should ignore REINTEGRO movements"() {
         given: "un reintegro resta del gasto, nunca lo cruza hacia arriba — spentAfter ya lo tenía"
-        // restado, así que restarlo de nuevo (como al resto de los movimientos) inventaría un spentBefore
         def record = buildMovementRecord(new BigDecimal("500"), "REINTEGRO")
 
         when:

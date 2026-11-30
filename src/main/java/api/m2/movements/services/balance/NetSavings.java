@@ -8,11 +8,6 @@ import java.time.YearMonth;
 import java.util.List;
 import java.util.function.BiFunction;
 
-/**
- * Ahorro neto promedio de los últimos meses cerrados: ingresos - (gastos - reintegros). Cada
- * caller decide cómo obtiene el total de un mes y de unos tipos (en una moneda nativa, convertido
- * a otra, etc.); la fórmula y el redondeo viven acá para que no diverjan entre pantallas.
- */
 public final class NetSavings {
 
     private static final int SCALE = 2;

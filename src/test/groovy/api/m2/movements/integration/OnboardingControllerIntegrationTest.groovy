@@ -12,7 +12,6 @@ class OnboardingControllerIntegrationTest extends BaseControllerIntegrationTest 
 
     def "POST /v1/onboarding - should complete onboarding and return 204"() {
         given:
-        // Use unique email that doesn't exist yet - onboarding creates the user from JWT
         def uniqueEmail = "onboarding-${UUID.randomUUID()}@test.com"
 
         def request = [
@@ -87,10 +86,10 @@ class OnboardingControllerIntegrationTest extends BaseControllerIntegrationTest 
         def uniqueEmail = "invalid-${UUID.randomUUID()}@test.com"
 
         def request = [
-                userType       : null, // Required field
-                workspacesToAdd: null, // Required field
-                categoriesToAdd: null, // Required field
-                banksToAdd     : null  // Required field
+                userType       : null,
+                workspacesToAdd: null,
+                categoriesToAdd: null,
+                banksToAdd     : null
         ]
 
         when:

@@ -41,7 +41,6 @@ public interface IdentityClient {
     @PostExchange("/v1/workspaces")
     List<WorkspaceAdded> createWorkspaces(@RequestBody List<AddWorkspaceRecord> workspaces);
 
-    /** Sets the caller's default workspace for this app (identity reads the app from the JWT). */
     @PutExchange("/v1/workspaces/default")
     void setDefaultWorkspace(@RequestBody SetDefaultWorkspaceRequest request);
 

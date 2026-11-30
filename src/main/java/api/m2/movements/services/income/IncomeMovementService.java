@@ -26,11 +26,6 @@ import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.List;
 
-/**
- * Convierte ingresos en movimientos: a pedido del usuario ({@link MovementAddService}) o desde el
- * job de ingresos recurrentes, que no tiene JWT ({@link SystemMovementAddService}). La plantilla
- * de ingreso en sí (la entidad {@code Income}) la gestiona {@link IncomeAddService}.
- */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -63,11 +58,6 @@ public class IncomeMovementService {
         log.debug("Income {} recargado", id);
     }
 
-    /**
-     * Genera el movimiento del mes para cada ingreso recurrente del usuario. Es idempotente:
-     * descuenta los ingresos recurrentes que ya existen este mes (de una corrida anterior), así
-     * que volver a correrlo no duplica. Devuelve cuántos generó en esta corrida.
-     */
     @Transactional
     public int generateRecurringIncomeForUser(Long userId) {
         var incomes = incomeRepository.findAllByUserId(userId);

@@ -22,11 +22,6 @@ public class UserAddService {
 
     private final IdentityGateway identityGateway;
 
-    /**
-     * Arma el payload de alta de usuario a partir del JWT autenticado, sin llamar todavía a
-     * identity — lo usa {@code OnboardingService.finish()} para combinarlo con la creación de
-     * workspaces en una sola llamada atómica ({@link IdentityGateway#startOnboarding}).
-     */
     public UserToAdd buildUserToAdd(String userType) {
         var auth = SecurityContextHolder.getContext().getAuthentication();
 

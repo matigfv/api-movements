@@ -12,11 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 
-/**
- * Notifica servicios/suscripciones sin pagar a partir del tercer día del mes.
- * El campo overdueNotifiedYear/Month en Subscription evita reenviar la misma
- * notificación todos los días mientras el servicio siga impago en el período.
- */
 @Component
 @Slf4j
 @RequiredArgsConstructor

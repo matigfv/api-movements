@@ -107,7 +107,7 @@ class SubscriptionControllerIntegrationTest extends BaseControllerIntegrationTes
     def "POST /v1/subscriptions - should return 400 for missing required fields"() {
         given:
         def request = [
-                description: "", // Empty description
+                description: "",
                 amount     : null,
                 currency   : [symbol: "ARS"]
         ]

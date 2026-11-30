@@ -13,11 +13,6 @@ import api.m2.movements.records.identity.WorkspaceSentInvitationDTO;
 
 import java.util.List;
 
-/**
- * Everything api-movements needs from an identity backend (users, workspaces, memberships, invitations).
- * Implement this interface to plug in a different identity service; the default adapter is
- * {@code HttpIdentityGateway}, which talks to api-identity over HTTP.
- */
 public interface IdentityGateway {
 
     OnboardingStartResponse startOnboarding(OnboardingStartRequest request);
@@ -30,7 +25,6 @@ public interface IdentityGateway {
 
     List<WorkspaceAdded> createWorkspaces(List<AddWorkspaceRecord> workspaces);
 
-    /** Sets the caller's default workspace; the backend verifies membership and rejects otherwise. */
     void setDefaultWorkspace(Long workspaceId);
 
     List<WorkspaceMemberDTO> getWorkspaces();

@@ -24,10 +24,6 @@ public class WorkspaceContextService {
     private final UserService userService;
     private final WorkspaceQueryService workspaceQueryService;
 
-    /**
-     * Workspace sobre el que opera el request: el del header {@link #WORKSPACE_HEADER} si viene
-     * (validando que el usuario sea miembro) o, si no, el workspace por defecto del usuario.
-     */
     public Long getActiveWorkspaceId() {
         UserMe me = userService.getMe();
         Optional<Long> requested = requestedWorkspaceId();
@@ -35,16 +31,11 @@ public class WorkspaceContextService {
             workspaceQueryService.verifyUserIsMemberOfWorkspace(requested.get(), me.id());
             return requested.get();
         }
-        // The default lives in api-identity, read from the cached me (see UserSettingService).
         return userSettingService.resolveDefaultWorkspaceId(me)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Usuario sin workspace por defecto configurado"));
     }
 
-    /**
-     * Workspace activo del usuario, validando que pueda escribir en él (rechaza a los miembros
-     * READ_ONLY). Para toda operación de alta o modificación disparada desde un request.
-     */
     public Long getActiveWritableWorkspaceId() {
         Long workspaceId = this.getActiveWorkspaceId();
         workspaceQueryService.verifyCanWrite(workspaceId);

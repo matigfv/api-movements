@@ -15,15 +15,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-/**
- * Lecturas derivadas del desglose, acotadas al workspace activo. Cualquier miembro (incluido
- * READ_ONLY) puede leerlas, por eso no llevan {@code @RequiresMembership}.
- */
 @Service
 @RequiredArgsConstructor
 public class MovementItemInsightService {
 
-    // shortcut: tope fijo de sugerencias, subir o paginar si un workspace tiene más productos distintos.
     private static final int MAX_DESCRIPTIONS = 200;
     private static final BigDecimal ONE_HUNDRED = BigDecimal.valueOf(100);
 

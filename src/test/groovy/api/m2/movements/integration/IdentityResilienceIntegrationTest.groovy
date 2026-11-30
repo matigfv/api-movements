@@ -20,15 +20,6 @@ import static com.github.tomakehurst.wiremock.client.WireMock.stubFor
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo
 import static com.github.tomakehurst.wiremock.client.WireMock.verify
 
-/**
- * Los nombres de workspace y de usuario que vienen de api-identity son solo para mostrar: una
- * api-identity lenta o caída no tiene que colgar ni tumbar la operación que los pidió (por
- * ejemplo, perder el alta de un movimiento por no poder ponerle el nombre al evento), y lo ya
- * resuelto tiene que servirse del cache (CacheConfiguration.NAMES_CACHE).
- *
- * El read-timeout de los tests es 1s (ver src/test/resources/application.yaml): un delay de 4s
- * tiene que cortarse mucho antes de cumplirse.
- */
 class IdentityResilienceIntegrationTest extends BaseControllerIntegrationTest {
 
     private static final int SLOW_RESPONSE_MS = 4000
@@ -57,8 +48,6 @@ class IdentityResilienceIntegrationTest extends BaseControllerIntegrationTest {
         SecurityContextHolder.clearContext()
     }
 
-    // Ids altos y al azar para no chocar con claves de NAMES_CACHE que quedaron en el Redis
-    // reutilizado de otras corridas.
     private static Long uniqueId() {
         return ThreadLocalRandom.current().nextLong(1_000_000_000L, 9_000_000_000L)
     }

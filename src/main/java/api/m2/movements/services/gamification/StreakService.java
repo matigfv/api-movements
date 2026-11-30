@@ -13,12 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Simple day-streak tracking ("registraste gastos N días seguidos") — no points system, just a
- * per-user, per-workspace counter updated whenever {@link StreakEventHandler} sees a new movement.
- * Nothing is reset by a scheduled job: a broken streak is detected lazily on read (see
- * {@link #getStreak}), comparing the stored {@code lastActivityDate} against today.
- */
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -44,7 +38,6 @@ public class StreakService {
                 .orElseGet(() -> UserStreak.builder().userId(userId).workspaceId(workspaceId).build());
 
         if (streak.getLastActivityDate() != null && !activityDate.isAfter(streak.getLastActivityDate())) {
-            // Ya contabilizado ese día (o un evento fuera de orden) — nada que hacer.
             return;
         }
 

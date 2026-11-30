@@ -38,7 +38,6 @@ public class BankAddService {
         var userId = userService.getMe().id();
         var result = this.resolveUserBank(description, userId);
 
-        // Si es el único banco del usuario Y fue recién agregado, establecerlo como default automáticamente
         if (result.wasAdded()) {
             List<UserBank> userBanks = userBankRepository.findByUserId(userId);
             if (userBanks.size() == 1) {
@@ -108,19 +107,15 @@ public class BankAddService {
 
         userBankRepository.deleteByUserIdAndBankId(userId, bankId);
 
-        // Gestionar DEFAULT_BANK según los bancos restantes
         List<UserBank> remainingBanks = userBankRepository.findByUserId(userId);
 
         if (remainingBanks.isEmpty()) {
-            // No quedan bancos: eliminar el setting DEFAULT_BANK
             log.debug("User {} has no banks left, clearing DEFAULT_BANK setting", userId);
             userSettingService.deleteByKey(UserSettingKey.DEFAULT_BANK);
         } else if (remainingBanks.size() == 1) {
-            // Queda exactamente 1 banco: establecerlo como default
             Long remainingBankId = remainingBanks.get(0).getBank().getId();
             log.debug("Setting bank {} as default for user {} (only remaining bank)", remainingBankId, userId);
             userSettingService.upsertForUser(userId, UserSettingKey.DEFAULT_BANK, remainingBankId);
         }
-        // Si quedan 2 o más bancos: no hacer nada, mantener el default actual
     }
 }

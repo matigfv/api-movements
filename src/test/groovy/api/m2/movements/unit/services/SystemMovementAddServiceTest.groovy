@@ -42,7 +42,6 @@ class SystemMovementAddServiceTest extends Specification {
 
     SystemMovementAddService service
 
-    // Lo que el repositorio devuelve como "ya generado el mes siguiente"; el test de doble corrida lo va llenando.
     def storedInstallments = []
 
     def setup() {
@@ -108,8 +107,6 @@ class SystemMovementAddServiceTest extends Specification {
         result.metadata().owner().givenName() == null
     }
 
-    // Los iconos viven en WorkspaceCategory, no en Category: MovementMapper.toRecord los deja en
-    // null, y el evento de websocket llegaba al front sin icono hasta el próximo refresh.
     def "saveMovement - should publish MovementRecord with the workspace's category icons"() {
         given:
         def dto = new MovementToAdd(
@@ -158,9 +155,6 @@ class SystemMovementAddServiceTest extends Specification {
 
         then:
         count == 1
-        // El stub y el chequeo van en la misma interacción: separarlos en un given: aparte y un
-        // 1 * ... en then: hace que la interacción de then: (sin >>) le gane al stub de given:,
-        // devolviendo null en vez del movement esperado.
         1 * movementFactory.create({ MovementToAdd dto ->
             dto.cuotaActual() == 2 &&
             dto.cuotasTotales() == 3 &&
@@ -170,8 +164,6 @@ class SystemMovementAddServiceTest extends Specification {
             dto.currency() == "ARS" &&
             dto.bank() == "GALICIA" &&
             dto.categories() == [new CategoryUpdateRecord(null, "HOGAR")] &&
-            // La fecha de la última cuota se copia tal cual de la cuota anterior, nunca se
-            // recalcula acá — es MovementFactory el único lugar que decide entre copiar o calcular.
             dto.lastCreditPayment() == LocalDate.of(2026, 5, 15)
         }, 5L, 10L) >> buildMovement(5L)
     }
@@ -189,7 +181,6 @@ class SystemMovementAddServiceTest extends Specification {
         def count = service.generateNextCreditInstallments(YearMonth.of(2026, 3))
 
         then:
-        // abril: ya existe la cuota 2 de esa misma compra
         1 * movementRepository.findCreditoInstallmentsBetween(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 5, 1)) >>
                 [existingInstallment(2)]
         count == 0

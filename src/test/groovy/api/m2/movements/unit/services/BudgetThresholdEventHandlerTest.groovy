@@ -97,7 +97,6 @@ class BudgetThresholdEventHandlerTest extends Specification {
 
     def "onMovementAdded - should ignore REINTEGRO movements"() {
         given: "un reintegro resta del gasto, nunca lo cruza hacia arriba — spentAfter ya lo tenía"
-        // restado, así que restarlo de nuevo (como al resto de los movimientos) inventaría un spentBefore
         def record = buildMovementRecord(new BigDecimal("10000"), "REINTEGRO")
 
         when:

@@ -6,11 +6,6 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Feeds {@link StreakService} from every newly-created movement — {@code MovementRecord} is only
- * published on creation (see {@code MovementAddService}), never on update, so this only ever counts
- * genuine new registrations, not edits.
- */
 @Component
 @RequiredArgsConstructor
 public class StreakEventHandler {

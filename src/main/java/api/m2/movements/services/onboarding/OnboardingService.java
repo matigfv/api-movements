@@ -46,9 +46,6 @@ public class OnboardingService {
         var workspacesToAdd = this.buildWorkspacesToAdd(onBoardingForm.workspacesToAdd());
         var defaultWorkspaceName = this.resolveDefaultWorkspaceName(onBoardingForm.workspacesToAdd());
 
-        // Alta de usuario + workspaces iniciales en una sola llamada atómica a identity — si la
-        // creación de los workspaces falla del lado de identity, el usuario recién creado también
-        // se revierte allá, en vez de quedar huérfano como pasaba con dos POST separados.
         var onboardingResult = identityGateway.startOnboarding(new OnboardingStartRequest(userToAdd, workspacesToAdd));
         var user = onboardingResult.user();
 
@@ -121,13 +118,6 @@ public class OnboardingService {
         });
     }
 
-    /**
-     * Guarda el id de la WorkspaceCurrency, no el de la Currency del catálogo global.
-     * GET /workspace/currencies expone WorkspaceCurrencyRecord.id, así que ese es el id contra
-     * el que las pantallas de configuración (web y mobile) comparan y escriben DEFAULT_CURRENCY.
-     * Guardar el id del catálogo dejaba la moneda por defecto sin coincidir con ninguna opción
-     * de la lista hasta que el usuario la elegía a mano.
-     */
     private void addDefaultCurrency(Long userId, Long defaultWorkspaceId) {
         var usd = currencyAddService.getDefaultCurrency();
         var workspaceCurrency = workspaceCurrencyService.ensureCurrencyInWorkspace(defaultWorkspaceId, usd);

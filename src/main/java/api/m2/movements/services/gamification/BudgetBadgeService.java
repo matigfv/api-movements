@@ -17,11 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Awards a "budget met" badge for a category once its period closes — a budget can't be
- * meaningfully "cumplido" while the period is still open, since spending could still cross the
- * limit before it ends. See {@link BudgetBadgeJob} for when this runs.
- */
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -36,10 +31,6 @@ public class BudgetBadgeService {
     public void evaluateClosedPeriod(Long workspaceId, int year, int month) {
         budgetRepository.findByWorkspaceAndPeriod(workspaceId, year, month).stream()
                 .filter(budget -> budget.getCategory() != null)
-                // Un presupuesto anual (year fijo, month null) usa un total corrido todo el año —
-                // premiarlo cada mes que el corrido esté bajo el límite daría un badge redundante
-                // por mes. El hábito mensual que busca esta feature ya lo cubren los presupuestos
-                // "siempre activos" (year null) y los de mes específico.
                 .filter(budget -> budget.getYear() == null || budget.getMonth() != null)
                 .forEach(budget -> this.evaluateBudget(budget, year, month));
     }

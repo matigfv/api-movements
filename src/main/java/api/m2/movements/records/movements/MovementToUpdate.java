@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-public record ExpenseToUpdate(
+public record MovementToUpdate(
         @Positive(message = "El monto debe ser mayor a cero")
         BigDecimal amount,
         LocalDate date,

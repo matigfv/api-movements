@@ -12,7 +12,7 @@ import api.m2.movements.mappers.MovementMapper
 import api.m2.movements.mappers.MovementMapperImpl
 import api.m2.movements.events.CategoryCorrectedEvent
 import api.m2.movements.records.categories.CategoryUpdateRecord
-import api.m2.movements.records.movements.ExpenseToUpdate
+import api.m2.movements.records.movements.MovementToUpdate
 import api.m2.movements.repositories.MovementRepository
 import api.m2.movements.services.movements.MovementFactory
 import api.m2.movements.services.movements.MovementItemService
@@ -65,7 +65,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should update movement when called"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, null, null, null, null, null, null, null)
+        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
         def movement = buildMovement(1L)
         movementRepository.findById(10L) >> Optional.of(movement)
 
@@ -78,7 +78,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should publish a category correction when the category changed"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, [new CategoryUpdateRecord(null, "SUPERMERCADO")], null, null, null, null, null, null)
+        def dto = new MovementToUpdate(null, null, null, [new CategoryUpdateRecord(null, "SUPERMERCADO")], null, null, null, null, null, null)
         def movement = buildMovement(1L)
         movement.categories = [Category.builder().id(1L).description("SIN CATEGORIA").build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
@@ -100,7 +100,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should not publish a category correction when categories did not change"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, [new CategoryUpdateRecord(null, "HOGAR")], null, null, null, null, null, null)
+        def dto = new MovementToUpdate(null, null, null, [new CategoryUpdateRecord(null, "HOGAR")], null, null, null, null, null, null)
         def movement = buildMovement(1L)
         movement.categories = [Category.builder().id(2L).description("HOGAR").build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
@@ -117,7 +117,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should not publish a category correction when the movement ends with several categories"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, [new CategoryUpdateRecord(null, "HOGAR"), new CategoryUpdateRecord(null, "SALUD")],
+        def dto = new MovementToUpdate(null, null, null, [new CategoryUpdateRecord(null, "HOGAR"), new CategoryUpdateRecord(null, "SALUD")],
                 null, null, null, null, null, null)
         def movement = buildMovement(1L)
         movement.categories = [Category.builder().id(1L).description("SIN CATEGORIA").build()] as Set
@@ -136,7 +136,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should throw EntityNotFoundException when movement does not exist"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, null, null, null, null, null, null, null)
+        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
         movementRepository.findById(999L) >> Optional.empty()
 
         when:
@@ -149,7 +149,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - should not touch type when not provided"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, null, null, null, null, null, null, null)
+        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
         def movement = new Movement()
         movement.setType(MovementType.DEBITO)
 
@@ -162,7 +162,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - should change type between non-CREDITO types without touching cuotas"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, null, null, null, null, null, "INGRESO", null)
+        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, "INGRESO", null)
         def movement = new Movement()
         movement.setType(MovementType.DEBITO)
 
@@ -178,7 +178,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - moving out of CREDITO clears cuotaActual, cuotasTotales and lastCreditPayment"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, null, null, null, null, null, "DEBITO", null)
+        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, "DEBITO", null)
         def movement = new Movement()
         movement.setType(MovementType.CREDITO)
         movement.setCuotaActual(2)
@@ -197,7 +197,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - moving into CREDITO paints cuotaActual/cuotasTotales from dto and leaves lastCreditPayment untouched"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, null, null, 2, 6, null, "CREDITO", null)
+        def dto = new MovementToUpdate(null, null, null, null, null, 2, 6, null, "CREDITO", null)
         def movement = new Movement()
         movement.setType(MovementType.DEBITO)
         movement.setLastCreditPayment(LocalDate.of(2099, 1, 1))
@@ -214,7 +214,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - nulls cuotaActual/cuotasTotales when dto sends them null even without a type change"() {
         given:
-        def dto = new ExpenseToUpdate(null, null, null, null, null, null, null, null, null, null)
+        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
         def movement = new Movement()
         movement.setType(MovementType.CREDITO)
         movement.setCuotaActual(2)

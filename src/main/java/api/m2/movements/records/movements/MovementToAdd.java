@@ -27,6 +27,7 @@ public record MovementToAdd(
         String currency,
         Integer cuotaActual,
         Integer cuotasTotales,
+        @NotBlank(message = "Debe indicar un banco al cual cargar el movimiento")
         String bank,
         LocalDate lastCreditPayment,
         List<MovementItemDto> items,

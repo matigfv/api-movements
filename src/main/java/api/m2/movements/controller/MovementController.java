@@ -1,7 +1,7 @@
 package api.m2.movements.controller;
 
 import api.m2.movements.records.movements.ImportResultRecord;
-import api.m2.movements.records.movements.ExpenseToUpdate;
+import api.m2.movements.records.movements.MovementToUpdate;
 import api.m2.movements.records.movements.MovementRecord;
 import api.m2.movements.records.movements.MovementSearchFilterRecord;
 import api.m2.movements.records.movements.MovementToAdd;
@@ -121,9 +121,9 @@ public class MovementController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateMovement(
             @Parameter(description = "Archivo con los gastos a importar", required = true)
-            @Valid @RequestBody ExpenseToUpdate expenseToUpdate,
+            @Valid @RequestBody MovementToUpdate movementToUpdate,
             @PathVariable Long id) {
-        movementUpdateService.updateMovement(expenseToUpdate, id);
+        movementUpdateService.updateMovement(movementToUpdate, id);
     }
 
     @Operation(

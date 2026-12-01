@@ -5,7 +5,7 @@ import api.m2.movements.enums.MovementType;
 import api.m2.movements.exceptions.EntityNotFoundException;
 import api.m2.movements.exceptions.ExchangeRateNotFoundException;
 import api.m2.movements.mappers.MovementMapper;
-import api.m2.movements.records.movements.ExpenseToUpdate;
+import api.m2.movements.records.movements.MovementToUpdate;
 import api.m2.movements.records.movements.MovementToAdd;
 import api.m2.movements.repositories.BankRepository;
 import api.m2.movements.services.currencies.ExchangeRateResolver;
@@ -15,6 +15,7 @@ import api.m2.movements.services.user.UserService;
 import api.m2.movements.services.workspaces.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -51,11 +52,9 @@ public class MovementFactory {
         movement.setCurrency(currency);
         movement.setOwnerId(ownerId);
 
-        if (dto.bank() != null) {
-            var bank = bankRepository.findByDescription(dto.bank())
-                    .orElseThrow(() -> new EntityNotFoundException("Banco no encontrado: " + dto.bank()));
-            movement.setBank(bank);
-        }
+        var bank = bankRepository.findByDescription(dto.bank())
+                .orElseThrow(() -> new EntityNotFoundException("Banco no encontrado: " + dto.bank()));
+        movement.setBank(bank);
 
         movement.setExchangeRate(this.resolveExchangeRateOrNull(currency.getSymbol(), dto.date()));
         movement.setLastCreditPayment(this.resolveLastCreditPayment(dto));
@@ -83,12 +82,17 @@ public class MovementFactory {
         }
     }
 
-    public void applyUpdates(ExpenseToUpdate dto, Movement movement) {
+    public void applyUpdates(MovementToUpdate dto, Movement movement) {
         if (dto.currency() != null) {
             movement.setCurrency(currencyResolver.resolve(dto.currency(), movement.getWorkspaceId()));
         }
         if (dto.categories() != null) {
             movement.setCategories(new HashSet<>(categoryResolver.resolveAll(dto.categories())));
+        }
+        if(!StringUtils.isEmpty(dto.bank())){
+            var bank = bankRepository.findByDescription(dto.bank())
+                    .orElseThrow(() -> new EntityNotFoundException("Banco no encontrado: " + dto.bank()));
+            movement.setBank(bank);
         }
     }
 }

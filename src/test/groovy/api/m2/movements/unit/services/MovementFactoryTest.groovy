@@ -10,8 +10,8 @@ import api.m2.movements.exceptions.EntityNotFoundException
 import api.m2.movements.exceptions.ExchangeRateNotFoundException
 import api.m2.movements.mappers.MovementMapper
 import api.m2.movements.records.categories.CategoryUpdateRecord
-import api.m2.movements.records.movements.ExpenseToUpdate
 import api.m2.movements.records.movements.MovementToAdd
+import api.m2.movements.records.movements.MovementToUpdate
 import api.m2.movements.repositories.BankRepository
 import api.m2.movements.services.category.CategoryResolver
 import api.m2.movements.services.currencies.CurrencyResolver
@@ -304,7 +304,7 @@ class MovementFactoryTest extends Specification {
     def "applyUpdates - should update currency when provided"() {
         given:
         def newCurrency = Stub(Currency) { getSymbol() >> "ARS" }
-        def dto = new ExpenseToUpdate(
+        def dto = new MovementToUpdate(
                 null,
                 null,
                 null,
@@ -332,7 +332,7 @@ class MovementFactoryTest extends Specification {
         given:
         def newCategory = Stub(Category) { getDescription() >> "TRANSPORTE" }
         def categoryUpdateRecord = new CategoryUpdateRecord(5L, "TRANSPORTE")
-        def dto = new ExpenseToUpdate(
+        def dto = new MovementToUpdate(
                 null,
                 null,
                 null,
@@ -359,7 +359,7 @@ class MovementFactoryTest extends Specification {
         given:
         def existingCurrency = Stub(Currency) { getSymbol() >> "USD" }
         def existingCategory = Stub(Category) { getDescription() >> "HOGAR" }
-        def dto = new ExpenseToUpdate(null, null, null, null, null, null, null, null, null, null)
+        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
         def movement = new Movement()
         movement.setCurrency(existingCurrency)
         movement.setCategories([existingCategory] as Set)

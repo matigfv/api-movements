@@ -8,7 +8,7 @@ import api.m2.movements.enums.MembershipDomain;
 import api.m2.movements.exceptions.EntityNotFoundException;
 import api.m2.movements.mappers.MovementMapper;
 import api.m2.movements.events.CategoryCorrectedEvent;
-import api.m2.movements.records.movements.ExpenseToUpdate;
+import api.m2.movements.records.movements.MovementToUpdate;
 import api.m2.movements.repositories.MovementRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +33,7 @@ public class MovementUpdateService {
 
     @Transactional
     @RequiresMembership(domain = MembershipDomain.MOVEMENT, idParamIndex = 1)
-    public void updateMovement(@Valid ExpenseToUpdate dto, Long id) {
+    public void updateMovement(@Valid MovementToUpdate dto, Long id) {
         var movement = movementRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Expense not found with id: " + id));
 
@@ -49,7 +49,7 @@ public class MovementUpdateService {
         log.info("Movimiento actualizado: id={}", id);
     }
 
-    private void publishCategoryCorrection(ExpenseToUpdate dto, Movement movement, Set<Long> previousCategoryIds) {
+    private void publishCategoryCorrection(MovementToUpdate dto, Movement movement, Set<Long> previousCategoryIds) {
         if (dto.categories() == null || previousCategoryIds.equals(this.categoryIds(movement))) {
             return;
         }

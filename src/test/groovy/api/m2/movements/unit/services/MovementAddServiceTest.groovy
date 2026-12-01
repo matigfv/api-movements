@@ -1,22 +1,17 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.records.identity.UserMe
+
 import api.m2.movements.entities.WorkspaceCategory
 import api.m2.movements.entities.commons.Category
 import api.m2.movements.entities.commons.Currency
 import api.m2.movements.entities.movements.Movement
 
 import api.m2.movements.enums.MovementType
-import api.m2.movements.exceptions.EntityNotFoundException
 import api.m2.movements.exceptions.PermissionDeniedException
 import api.m2.movements.mappers.CategoryMapper
 import api.m2.movements.mappers.CurrencyMapper
 import api.m2.movements.mappers.MovementMapper
 import api.m2.movements.mappers.MovementMapperImpl
-import api.m2.movements.events.CategoryCorrectedEvent
-import api.m2.movements.records.categories.CategoryUpdateRecord
-import api.m2.movements.records.movements.ExpenseToUpdate
-import api.m2.movements.events.MovementDeletedEvent
 import api.m2.movements.records.movements.MovementRecord
 import api.m2.movements.records.movements.MovementToAdd
 import api.m2.movements.records.workspaces.WorkspaceBaseRecord
@@ -30,7 +25,6 @@ import api.m2.movements.services.movements.MovementItemService
 import api.m2.movements.services.movements.MovementPersister
 import api.m2.movements.services.movements.MovementRecordAssembler
 import api.m2.movements.services.user.UserService
-import api.m2.movements.entities.commons.Bank
 import api.m2.movements.services.workspaces.WorkspaceQueryService
 import org.mapstruct.factory.Mappers
 import org.springframework.context.ApplicationEventPublisher
@@ -38,7 +32,6 @@ import org.springframework.test.util.ReflectionTestUtils
 import spock.lang.Specification
 
 import java.time.LocalDate
-import java.time.YearMonth
 
 class MovementAddServiceTest extends Specification {
 

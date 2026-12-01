@@ -2,7 +2,7 @@ package api.m2.movements.mappers;
 
 import api.m2.movements.entities.movements.Movement;
 import api.m2.movements.enums.MovementType;
-import api.m2.movements.records.movements.ExpenseToUpdate;
+import api.m2.movements.records.movements.MovementToUpdate;
 import api.m2.movements.records.movements.MovementRecord;
 import api.m2.movements.records.movements.MovementToAdd;
 import org.mapstruct.AfterMapping;
@@ -26,10 +26,10 @@ public interface MovementMapper {
     @Mapping(target = "bank", ignore = true)
     @Mapping(target = "cuotaActual", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
     @Mapping(target = "cuotasTotales", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.SET_TO_NULL)
-    void updateMovement(ExpenseToUpdate changesToMovement, @MappingTarget Movement movement);
+    void updateMovement(MovementToUpdate changesToMovement, @MappingTarget Movement movement);
 
     @AfterMapping
-    default void clearLastCreditPaymentWhenLeavingCredito(ExpenseToUpdate dto, @MappingTarget Movement movement) {
+    default void clearLastCreditPaymentWhenLeavingCredito(MovementToUpdate dto, @MappingTarget Movement movement) {
         if (dto.type() != null && movement.getType() != MovementType.CREDITO) {
             movement.setLastCreditPayment(null);
         }

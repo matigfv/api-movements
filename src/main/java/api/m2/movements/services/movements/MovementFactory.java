@@ -89,7 +89,7 @@ public class MovementFactory {
         if (dto.categories() != null) {
             movement.setCategories(new HashSet<>(categoryResolver.resolveAll(dto.categories())));
         }
-        if(!StringUtils.isEmpty(dto.bank())){
+        if (!StringUtils.isEmpty(dto.bank())) {
             var bank = bankRepository.findByDescription(dto.bank())
                     .orElseThrow(() -> new EntityNotFoundException("Banco no encontrado: " + dto.bank()));
             movement.setBank(bank);

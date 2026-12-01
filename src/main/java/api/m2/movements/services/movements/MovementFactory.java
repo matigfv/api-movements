@@ -52,9 +52,11 @@ public class MovementFactory {
         movement.setCurrency(currency);
         movement.setOwnerId(ownerId);
 
-        var bank = bankRepository.findByDescription(dto.bank())
-                .orElseThrow(() -> new EntityNotFoundException("Banco no encontrado: " + dto.bank()));
-        movement.setBank(bank);
+        if (dto.bank() != null) {
+            var bank = bankRepository.findByDescription(dto.bank())
+                    .orElseThrow(() -> new EntityNotFoundException("Banco no encontrado: " + dto.bank()));
+            movement.setBank(bank);
+        }
 
         movement.setExchangeRate(this.resolveExchangeRateOrNull(currency.getSymbol(), dto.date()));
         movement.setLastCreditPayment(this.resolveLastCreditPayment(dto));

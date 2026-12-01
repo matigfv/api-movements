@@ -38,6 +38,7 @@ class ReadOnlyWriteProtectionIntegrationTest extends BaseControllerIntegrationTe
                 categories : [[description: "COMIDA"]],
                 type       : "DEBITO",
                 currency   : "ARS",
+                bank       : "GALICIA",
                 cuotaActual: 0,
                 cuotaTotal : 0,
         ]

@@ -21,7 +21,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
     @Autowired
     BankRepository bankRepository
 
-    def "GET /v1/expenses - should return paginated movements"() {
+    def "GET /v1/movement - should return paginated movements"() {
         given:
         def category = getOrCreateCategory("SIN_CATEGORIA")
         movementRepository.saveAndFlush(Movement.builder()
@@ -38,7 +38,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
                 .build())
 
         when:
-        def result = mockMvc.perform(get("/v1/expenses")
+        def result = mockMvc.perform(get("/v1/movement")
                 .with(jwtAuth())
                 .param("page", "0")
                 .param("size", "10"))
@@ -48,9 +48,9 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
                 .andExpect(jsonPath('$.content').isArray())
     }
 
-    def "GET /v1/expenses - should return empty page when no movements"() {
+    def "GET /v1/movement - should return empty page when no movements"() {
         when:
-        def result = mockMvc.perform(get("/v1/expenses")
+        def result = mockMvc.perform(get("/v1/movement")
                 .with(jwtAuth())
                 .param("page", "0")
                 .param("size", "10"))
@@ -61,7 +61,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
                 .andExpect(jsonPath('$.content.length()').value(0))
     }
 
-    def "POST /v1/expenses - should create movement and return 201"() {
+    def "POST /v1/movement - should create movement and return 201"() {
         given:
         def category = getOrCreateCategory("COMIDA")
         def bank = bankRepository.findByDescription("GALICIA")
@@ -80,7 +80,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         ]
 
         when:
-        def result = mockMvc.perform(post("/v1/expenses")
+        def result = mockMvc.perform(post("/v1/movement")
                 .with(jwtAuth())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
@@ -92,7 +92,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
                 .andExpect(jsonPath('$.type').value("DEBITO"))
     }
 
-    def "POST /v1/expenses - should return 400 for invalid data"() {
+    def "POST /v1/movement - should return 400 for invalid data"() {
         given:
         def request = [
                 amount     : null,
@@ -104,7 +104,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         ]
 
         when:
-        def result = mockMvc.perform(post("/v1/expenses")
+        def result = mockMvc.perform(post("/v1/movement")
                 .with(jwtAuth())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
@@ -113,7 +113,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         result.andExpect(status().isBadRequest())
     }
 
-    def "PATCH /v1/expenses/{id} - should update movement"() {
+    def "PATCH /v1/movement/{id} - should update movement"() {
         given:
         def category = getOrCreateCategory("SIN_CATEGORIA")
         def movement = movementRepository.save(Movement.builder()
@@ -135,7 +135,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         ]
 
         when:
-        def result = mockMvc.perform(patch("/v1/expenses/{id}", movement.id)
+        def result = mockMvc.perform(patch("/v1/movement/{id}", movement.id)
                 .with(jwtAuth())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(updateRequest)))
@@ -149,7 +149,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         updated.amount == new BigDecimal("150.00")
     }
 
-    def "DELETE /v1/expenses/{id} - should delete movement and return 204"() {
+    def "DELETE /v1/movement/{id} - should delete movement and return 204"() {
         given:
         def category = getOrCreateCategory("SIN_CATEGORIA")
         def movement = movementRepository.save(Movement.builder()
@@ -166,7 +166,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
                 .build())
 
         when:
-        def result = mockMvc.perform(delete("/v1/expenses/{id}", movement.id)
+        def result = mockMvc.perform(delete("/v1/movement/{id}", movement.id)
                 .with(jwtAuth()))
 
         then:
@@ -176,7 +176,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         !movementRepository.findById(movement.id).isPresent()
     }
 
-    def "DELETE /v1/expenses/all - should delete the caller's movements and keep other users' ones"() {
+    def "DELETE /v1/movement/all - should delete the caller's movements and keep other users' ones"() {
         given:
         def category = getOrCreateCategory("SIN_CATEGORIA")
         def buildMovement = { Long ownerId ->
@@ -197,7 +197,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         def othersMovement = buildMovement(testUserId + 1000)
 
         when:
-        def result = mockMvc.perform(delete("/v1/expenses/all")
+        def result = mockMvc.perform(delete("/v1/movement/all")
                 .with(jwtAuth()))
 
         then:
@@ -208,24 +208,24 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         movementRepository.findById(othersMovement.id).isPresent()
     }
 
-    def "DELETE /v1/expenses/{id} - should return 404 for non-existent movement"() {
+    def "DELETE /v1/movement/{id} - should return 404 for non-existent movement"() {
         when:
-        def result = mockMvc.perform(delete("/v1/expenses/{id}", 999999L)
+        def result = mockMvc.perform(delete("/v1/movement/{id}", 999999L)
                 .with(jwtAuth()))
 
         then:
         result.andExpect(status().isNotFound())
     }
 
-    def "GET /v1/expenses - should require authentication"() {
+    def "GET /v1/movement - should require authentication"() {
         when:
-        def result = mockMvc.perform(get("/v1/expenses"))
+        def result = mockMvc.perform(get("/v1/movement"))
 
         then:
         result.andExpect(status().isUnauthorized())
     }
 
-    def "PATCH /v1/expenses/{id} - changing the date of a CREDITO purchase across the closing moves it to the next statement"() {
+    def "PATCH /v1/movement/{id} - changing the date of a CREDITO purchase across the closing moves it to the next statement"() {
         given:
         def category = getOrCreateCategory("SIN_CATEGORIA")
         def movement = movementRepository.save(Movement.builder()
@@ -240,7 +240,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
                 .build())
 
         when:
-        def patch = mockMvc.perform(patch("/v1/expenses/{id}", movement.id)
+        def patch = mockMvc.perform(patch("/v1/movement/{id}", movement.id)
                 .with(jwtAuth())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString([date: "2026-11-28"])))
@@ -249,7 +249,7 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         patch.andExpect(status().isNoContent())
 
         when:
-        def list = mockMvc.perform(get("/v1/expenses")
+        def list = mockMvc.perform(get("/v1/movement")
                 .with(jwtAuth())
                 .param("page", "0")
                 .param("size", "10"))

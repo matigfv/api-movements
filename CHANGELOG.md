@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Breaking:** la API de movimientos pasa de `/v1/expenses` a `/v1/movement` (incluye `/import-file`,
+  `/all`, `/migrate-exchange-rate` y `/items/*`). No hay alias del path viejo: backend y clientes
+  (fe-movements, movements-mobile, mcp-eva) tienen que desplegarse juntos.
+
 ## [2.17.0] - 2026-11-29
 
 ### Changed

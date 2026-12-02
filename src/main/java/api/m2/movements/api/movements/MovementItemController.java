@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/v1/expenses/items")
+@RequestMapping("/v1/movement/items")
 @Tag(name = "Movement items", description = "Lecturas derivadas del desglose de movimientos, del workspace activo")
 public class MovementItemController {
 

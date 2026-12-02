@@ -42,7 +42,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/v1/expenses")
+@RequestMapping("/v1/movement")
 @Slf4j
 @Tag(name = "Movements", description = "API para la gestión de gastos personales")
 public class MovementController {

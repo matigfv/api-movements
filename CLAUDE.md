@@ -146,12 +146,12 @@ DomainException (sealed)
 ### Movimientos
 | Método | Endpoint | Descripción |
 |---|---|---|
-| `GET` | `/v1/expenses` | Movimientos paginados con filtros (`type`, `bank`, `categories`, `currency`, `description`, `dateFrom`/`dateTo`, `isLive`) |
-| `POST` | `/v1/expenses` | Crear movimiento |
-| `POST` | `/v1/expenses/import-file` | Importar movimientos desde PDF bancario (multipart) |
-| `PATCH` | `/v1/expenses/{id}` | Actualización parcial (MapStruct `IGNORE` null) |
-| `DELETE` | `/v1/expenses/{id}` | Eliminar movimiento |
-| `POST` | `/v1/expenses/migrate-exchange-rate` | Solo `ADMIN` — recalcula `exchange_rate` en movimientos que lo tienen `null` |
+| `GET` | `/v1/movement` | Movimientos paginados con filtros (`type`, `bank`, `categories`, `currency`, `description`, `dateFrom`/`dateTo`, `isLive`) |
+| `POST` | `/v1/movement` | Crear movimiento |
+| `POST` | `/v1/movement/import-file` | Importar movimientos desde PDF bancario (multipart) |
+| `PATCH` | `/v1/movement/{id}` | Actualización parcial (MapStruct `IGNORE` null) |
+| `DELETE` | `/v1/movement/{id}` | Eliminar movimiento |
+| `POST` | `/v1/movement/migrate-exchange-rate` | Solo `ADMIN` — recalcula `exchange_rate` en movimientos que lo tienen `null` |
 
 ### Balance
 | Método | Endpoint | Descripción |
@@ -225,7 +225,7 @@ DomainException (sealed)
 | `GET` | `/v1/gamification/badges`, `/v1/gamification/streak` | Insignias y racha |
 | `GET` | `/v1/insights` | Insights del workspace |
 | `GET` | `/v1/projection` | Proyección de balance |
-| `GET` | `/v1/expenses/items/descriptions`, `/v1/expenses/items/price-history` | Autocompletado e historial de precios del desglose |
+| `GET` | `/v1/movement/items/descriptions`, `/v1/movement/items/price-history` | Autocompletado e historial de precios del desglose |
 | `POST` | `/v1/admin/crons/{budget-badges,credit-installments,recurring-income,subscription-overdue}` | Solo `ADMIN` — dispara un job a mano |
 
 ---

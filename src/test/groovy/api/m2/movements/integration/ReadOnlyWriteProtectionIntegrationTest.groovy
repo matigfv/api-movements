@@ -28,7 +28,7 @@ class ReadOnlyWriteProtectionIntegrationTest extends BaseControllerIntegrationTe
                 ]))))
     }
 
-    def "POST /v1/expenses - a READ_ONLY member is rejected with 403"() {
+    def "POST /v1/movement - a READ_ONLY member is rejected with 403"() {
         given:
         getOrCreateCategory("COMIDA")
         def request = [
@@ -44,7 +44,7 @@ class ReadOnlyWriteProtectionIntegrationTest extends BaseControllerIntegrationTe
         ]
 
         when:
-        def result = mockMvc.perform(post("/v1/expenses")
+        def result = mockMvc.perform(post("/v1/movement")
                 .with(jwtAuth())
                 .contentType("application/json")
                 .content(JsonOutput.toJson(request)))
@@ -67,9 +67,9 @@ class ReadOnlyWriteProtectionIntegrationTest extends BaseControllerIntegrationTe
         result.andExpect(status().isForbidden())
     }
 
-    def "GET /v1/expenses - a READ_ONLY member can still read"() {
+    def "GET /v1/movement - a READ_ONLY member can still read"() {
         when:
-        def result = mockMvc.perform(mockGet("/v1/expenses")
+        def result = mockMvc.perform(mockGet("/v1/movement")
                 .with(jwtAuth())
                 .param("page", "0")
                 .param("size", "10"))

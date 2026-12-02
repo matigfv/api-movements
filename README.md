@@ -93,10 +93,10 @@ Authorization: Bearer <token>
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8081/v1/users/me
 
 # Movimientos del workspace (paginado, con filtros)
-curl -H "Authorization: Bearer $TOKEN" "http://localhost:8081/v1/expenses?type=GASTO&size=20"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8081/v1/movement?type=GASTO&size=20"
 
 # Importar el PDF de un banco
-curl -H "Authorization: Bearer $TOKEN" -F "file=@extracto.pdf" http://localhost:8081/v1/expenses/import-file
+curl -H "Authorization: Bearer $TOKEN" -F "file=@extracto.pdf" http://localhost:8081/v1/movement/import-file
 ```
 
 La lista completa de endpoints está en Swagger.

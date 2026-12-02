@@ -1,9 +1,9 @@
 package api.m2.movements.unit.services
 
 
-import api.m2.movements.services.income.IncomeMovementService
-import api.m2.movements.services.income.RecurringIncomeJob
-import api.m2.movements.services.settings.UserSettingService
+import api.m2.movements.application.income.IncomeMovementService
+import api.m2.movements.application.income.RecurringIncomeJob
+import api.m2.movements.application.settings.UserSettingService
 import spock.lang.Specification
 
 class RecurringIncomeJobTest extends Specification {

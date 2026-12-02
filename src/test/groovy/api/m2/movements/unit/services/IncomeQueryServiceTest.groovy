@@ -1,13 +1,13 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Bank
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.entities.movements.Income
+import api.m2.movements.domain.banks.Bank
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.income.Income
 
-import api.m2.movements.mappers.IncomeMapper
-import api.m2.movements.repositories.IncomeRepository
-import api.m2.movements.services.income.IncomeQueryService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.application.income.IncomeMapper
+import api.m2.movements.infrastructure.income.IncomeRepository
+import api.m2.movements.application.income.IncomeQueryService
+import api.m2.movements.application.identity.WorkspaceContextService
 import org.mapstruct.factory.Mappers
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest

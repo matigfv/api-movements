@@ -1,18 +1,18 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.MovementType
-import api.m2.movements.helpers.ParserRegistry
-import api.m2.movements.helpers.PdfExtractorHelper
-import api.m2.movements.records.categories.CategoryRecord
-import api.m2.movements.records.movements.MovementFileToAdd
-import api.m2.movements.records.movements.MovementToAdd
-import api.m2.movements.records.pdf.ParsedExpense
-import api.m2.movements.services.category.CategoryAddService
-import api.m2.movements.services.category.rules.CategoryMatcher
-import api.m2.movements.services.category.rules.CategoryRuleService
-import api.m2.movements.services.category.rules.MerchantKeyNormalizer
-import api.m2.movements.services.movements.MovementAddService
-import api.m2.movements.services.movements.files.strategies.SantanderImportService
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.infrastructure.movements.pdf.ParserRegistry
+import api.m2.movements.infrastructure.movements.pdf.PdfExtractorHelper
+import api.m2.movements.dto.category.CategoryRecord
+import api.m2.movements.dto.movements.MovementFileToAdd
+import api.m2.movements.dto.movements.MovementToAdd
+import api.m2.movements.domain.movements.ParsedExpense
+import api.m2.movements.application.category.CategoryAddService
+import api.m2.movements.application.category.rules.CategoryMatcher
+import api.m2.movements.application.category.rules.CategoryRuleService
+import api.m2.movements.application.category.rules.MerchantKeyNormalizer
+import api.m2.movements.application.movements.MovementAddService
+import api.m2.movements.application.movements.files.strategies.SantanderImportService
 import spock.lang.Specification
 
 import java.time.LocalDate

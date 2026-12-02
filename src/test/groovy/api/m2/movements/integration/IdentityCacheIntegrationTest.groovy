@@ -1,8 +1,8 @@
 package api.m2.movements.integration
 
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.services.workspaces.IdentityCacheInvalidator
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.application.identity.IdentityCacheInvalidator
+import api.m2.movements.application.identity.WorkspaceQueryService
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder

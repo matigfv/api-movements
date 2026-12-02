@@ -1,6 +1,6 @@
 package api.m2.movements.unit.constants
 
-import api.m2.movements.constants.WebSocketTopics
+import api.m2.movements.shared.websocket.WebSocketTopics
 import spock.lang.Specification
 import spock.lang.Unroll
 

@@ -1,12 +1,12 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.entities.commons.CategoryRule
-import api.m2.movements.entities.movements.Movement
-import api.m2.movements.repositories.CategoryRuleRepository
-import api.m2.movements.repositories.MovementRepository
-import api.m2.movements.services.category.rules.CategoryRuleService
-import api.m2.movements.services.category.rules.MerchantKeyNormalizer
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.category.CategoryRule
+import api.m2.movements.domain.movements.Movement
+import api.m2.movements.infrastructure.category.CategoryRuleRepository
+import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.application.category.rules.CategoryRuleService
+import api.m2.movements.application.category.rules.MerchantKeyNormalizer
 import spock.lang.Specification
 
 class CategoryRuleServiceTest extends Specification {

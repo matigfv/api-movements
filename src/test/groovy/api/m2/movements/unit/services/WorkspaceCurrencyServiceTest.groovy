@@ -1,14 +1,14 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.WorkspaceCurrency
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.records.currencies.CurrencyToAdd
-import api.m2.movements.repositories.WorkspaceCurrencyRepository
-import api.m2.movements.services.currencies.CurrencyAddService
-import api.m2.movements.services.currencies.WorkspaceCurrencyService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.domain.currencies.WorkspaceCurrency
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.dto.currencies.CurrencyToAdd
+import api.m2.movements.infrastructure.currencies.WorkspaceCurrencyRepository
+import api.m2.movements.application.currencies.CurrencyAddService
+import api.m2.movements.application.currencies.WorkspaceCurrencyService
+import api.m2.movements.application.identity.WorkspaceContextService
 import spock.lang.Specification
 
 class WorkspaceCurrencyServiceTest extends Specification {

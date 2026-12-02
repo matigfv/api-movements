@@ -1,6 +1,6 @@
 package api.m2.movements;
-import api.m2.movements.configuration.properties.CorsProperties;
-import api.m2.movements.configuration.properties.JwtProperties;
+import api.m2.movements.shared.config.CorsProperties;
+import api.m2.movements.shared.config.JwtProperties;
 import org.springframework.context.annotation.ReflectiveScan;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cache.annotation.EnableCaching;

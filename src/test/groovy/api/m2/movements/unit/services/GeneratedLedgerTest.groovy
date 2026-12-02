@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.helpers.GeneratedLedger
+import api.m2.movements.shared.util.GeneratedLedger
 import spock.lang.Specification
 
 class GeneratedLedgerTest extends Specification {

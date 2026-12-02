@@ -1,14 +1,14 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.entities.movements.Movement
-import api.m2.movements.exceptions.BusinessException
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.records.categories.CategoryMigrateRequest
-import api.m2.movements.repositories.CategoryRepository
-import api.m2.movements.repositories.MovementRepository
-import api.m2.movements.services.category.CategoryMigrateService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.movements.Movement
+import api.m2.movements.shared.exception.BusinessException
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.dto.category.CategoryMigrateRequest
+import api.m2.movements.infrastructure.category.CategoryRepository
+import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.application.category.CategoryMigrateService
+import api.m2.movements.application.identity.WorkspaceContextService
 import spock.lang.Specification
 
 class CategoryMigrateServiceTest extends Specification {

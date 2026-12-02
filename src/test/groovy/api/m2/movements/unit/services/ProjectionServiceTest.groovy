@@ -1,20 +1,20 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.entities.WorkspaceCurrency
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.enums.MovementType
-import api.m2.movements.enums.UserSettingKey
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.exceptions.ExchangeRateNotFoundException
-import api.m2.movements.records.settings.UserSettingResponse
-import api.m2.movements.repositories.MovementReportRepository
-import api.m2.movements.repositories.WorkspaceCurrencyRepository
-import api.m2.movements.services.currencies.ExchangeRateResolver
-import api.m2.movements.services.projections.ProjectionService
-import api.m2.movements.services.settings.UserSettingService
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.domain.currencies.WorkspaceCurrency
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.domain.settings.UserSettingKey
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.shared.exception.ExchangeRateNotFoundException
+import api.m2.movements.dto.settings.UserSettingResponse
+import api.m2.movements.infrastructure.balance.MovementReportRepository
+import api.m2.movements.infrastructure.currencies.WorkspaceCurrencyRepository
+import api.m2.movements.application.currencies.ExchangeRateResolver
+import api.m2.movements.application.balance.ProjectionService
+import api.m2.movements.application.settings.UserSettingService
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceQueryService
 import spock.lang.Specification
 
 import java.time.Clock

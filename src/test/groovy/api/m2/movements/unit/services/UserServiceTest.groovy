@@ -1,11 +1,11 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.clients.identity.IdentityGateway
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.exceptions.ServiceException
+import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.shared.exception.ServiceException
 
-import api.m2.movements.services.user.UserService
+import api.m2.movements.application.identity.UserService
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContext
 import org.springframework.security.core.context.SecurityContextHolder

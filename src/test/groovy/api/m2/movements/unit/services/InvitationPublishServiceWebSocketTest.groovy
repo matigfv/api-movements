@@ -1,11 +1,11 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.EventType
-import api.m2.movements.enums.InvitationStatus
-import api.m2.movements.enums.WorkspaceRole
-import api.m2.movements.events.InvitationAcceptedReceivedEvent
-import api.m2.movements.events.InvitationReceivedEvent
-import api.m2.movements.services.publishing.websockets.InvitationPublishServiceWebSocket
+import api.m2.movements.shared.websocket.EventType
+import api.m2.movements.domain.identity.InvitationStatus
+import api.m2.movements.domain.identity.WorkspaceRole
+import api.m2.movements.event.identity.InvitationAcceptedReceivedEvent
+import api.m2.movements.event.identity.InvitationReceivedEvent
+import api.m2.movements.infrastructure.identity.InvitationPublishServiceWebSocket
 import org.springframework.messaging.simp.SimpMessagingTemplate
 import spock.lang.Specification
 

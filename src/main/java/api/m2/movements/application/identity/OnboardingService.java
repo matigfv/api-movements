@@ -1,0 +1,149 @@
+package api.m2.movements.application.identity;
+
+import api.m2.movements.infrastructure.identity.IdentityGateway;
+import api.m2.movements.domain.settings.UserSettingKey;
+import api.m2.movements.dto.currencies.CurrencyRecord;
+import api.m2.movements.dto.currencies.CurrencyToAdd;
+import api.m2.movements.dto.income.IncomeToAdd;
+import api.m2.movements.dto.identity.BankToAdd;
+import api.m2.movements.dto.identity.OnBoardingForm;
+import api.m2.movements.dto.identity.WorkspaceToAdd;
+import api.m2.movements.dto.identity.AddWorkspaceRecord;
+import api.m2.movements.dto.identity.OnboardingStartRequest;
+import api.m2.movements.application.banks.BankAddService;
+import api.m2.movements.application.category.WorkspaceCategoryAssociationService;
+import api.m2.movements.application.currencies.CurrencyAddService;
+import api.m2.movements.application.currencies.WorkspaceCurrencyService;
+import api.m2.movements.application.income.IncomeAddService;
+import api.m2.movements.application.settings.UserSettingService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class OnboardingService {
+    private static final String DEFAULT_WORKSPACE_NAME = "DEFAULT";
+
+    private final UserAddService userAddService;
+    private final IncomeAddService incomeAddService;
+    private final BankAddService bankAddService;
+    private final WorkspaceCategoryAssociationService workspaceCategoryAssociationService;
+    private final UserSettingService userSettingService;
+    private final CurrencyAddService currencyAddService;
+    private final WorkspaceCurrencyService workspaceCurrencyService;
+    private final IdentityGateway identityGateway;
+
+    @Transactional(rollbackFor = Exception.class)
+    public void finish(OnBoardingForm onBoardingForm) {
+        var userToAdd = userAddService.buildUserToAdd(onBoardingForm.userType());
+        var workspacesToAdd = this.buildWorkspacesToAdd(onBoardingForm.workspacesToAdd());
+        var defaultWorkspaceName = this.resolveDefaultWorkspaceName(onBoardingForm.workspacesToAdd());
+
+        var onboardingResult = identityGateway.startOnboarding(OnboardingStartRequest.builder().user(userToAdd).workspaces(workspacesToAdd).build());
+        var user = onboardingResult.user();
+
+        var defaultWorkspace = onboardingResult.workspaces().stream()
+                .filter(workspaceAdded -> defaultWorkspaceName.equals(workspaceAdded.description()))
+                .findFirst()
+                .orElseThrow();
+
+        userSettingService.upsertForUser(user.id(), UserSettingKey.DEFAULT_WORKSPACE, defaultWorkspace.id());
+        userSettingService.pushDefaultToIdentity(defaultWorkspace.id());
+
+        this.addBanks(onBoardingForm, user.id());
+        workspaceCurrencyService.addDefaultCurrencies(defaultWorkspace.id());
+        this.addCurrencies(onBoardingForm, defaultWorkspace.id());
+        this.addDefaultCurrency(user.id(), defaultWorkspace.id());
+        this.addCategories(onBoardingForm, defaultWorkspace.id());
+        this.addInitialIncome(onBoardingForm, defaultWorkspace.id());
+        userAddService.changeUserFirstLoginStatus(user.id());
+    }
+
+    private List<AddWorkspaceRecord> buildWorkspacesToAdd(List<WorkspaceToAdd> workspacesToAdd) {
+        var addWorkspaceRecords = workspacesToAdd.stream()
+                .map(WorkspaceToAdd::name)
+                .map(AddWorkspaceRecord::new)
+                .collect(Collectors.toList());
+
+        boolean hasDefault = workspacesToAdd.stream().anyMatch(WorkspaceToAdd::isDefault);
+        if (!hasDefault) {
+            addWorkspaceRecords.add(AddWorkspaceRecord.builder().description(DEFAULT_WORKSPACE_NAME).build());
+        }
+
+        return addWorkspaceRecords;
+    }
+
+    private String resolveDefaultWorkspaceName(List<WorkspaceToAdd> workspacesToAdd) {
+        return workspacesToAdd.stream()
+                .filter(WorkspaceToAdd::isDefault)
+                .map(WorkspaceToAdd::name)
+                .findFirst()
+                .orElse(DEFAULT_WORKSPACE_NAME);
+    }
+
+    private void addBanks(OnBoardingForm onBoardingForm, Long userId) {
+        List<BankToAdd> banks = onBoardingForm.banksToAdd();
+        if (banks.isEmpty()) {
+            return;
+        }
+
+        var descriptions = banks.stream().map(BankToAdd::description).toList();
+        var banksByDescription = bankAddService.addBanksToUser(descriptions, userId);
+
+        var defaultBank = banks.stream()
+                .filter(BankToAdd::isDefault)
+                .findFirst()
+                .orElse(banks.getFirst());
+
+        userSettingService.upsertForUser(userId, UserSettingKey.DEFAULT_BANK,
+                banksByDescription.get(defaultBank.description()).getId());
+    }
+
+    private void addCurrencies(OnBoardingForm onBoardingForm, Long workspaceId) {
+        List<CurrencyToAdd> currencies = onBoardingForm.currenciesToAdd();
+        if (currencies.isEmpty()) {
+            return;
+        }
+
+        currencies.forEach(currencyToAdd -> {
+            var currency = currencyAddService.addCurrency(currencyToAdd.symbol(), currencyToAdd.description());
+            workspaceCurrencyService.ensureCurrencyInWorkspace(workspaceId, currency);
+        });
+    }
+
+    private void addDefaultCurrency(Long userId, Long defaultWorkspaceId) {
+        var usd = currencyAddService.getDefaultCurrency();
+        var workspaceCurrency = workspaceCurrencyService.ensureCurrencyInWorkspace(defaultWorkspaceId, usd);
+        userSettingService.upsertForUser(userId, UserSettingKey.DEFAULT_CURRENCY, workspaceCurrency.getId());
+    }
+
+    private void addCategories(OnBoardingForm onBoardingForm, Long defaultWorkspaceId) {
+        workspaceCategoryAssociationService.addCategories(defaultWorkspaceId, onBoardingForm.categoriesToAdd());
+        workspaceCategoryAssociationService.addDefaultCategories(defaultWorkspaceId);
+    }
+
+    private void addInitialIncome(OnBoardingForm onBoardingForm, Long defaultWorkspaceId) {
+        var amount = onBoardingForm.onBoardingAmount();
+        if (amount != null
+                && amount.bank() != null
+                && amount.currency() != null
+                && amount.amount() != null) {
+            incomeAddService.loadIncome(IncomeToAdd.builder()
+                    .bank(amount.bank())
+                    .currency(CurrencyRecord.builder().symbol(amount.currency()).build())
+                    .amount(amount.amount())
+                    .build(),
+                    defaultWorkspaceId);
+        }
+    }
+
+    public void markTourAsSeen() {
+        identityGateway.markTourAsSeen();
+    }
+}

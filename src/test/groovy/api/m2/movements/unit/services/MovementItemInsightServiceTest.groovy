@@ -1,10 +1,10 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.MovementItemUnit
-import api.m2.movements.projections.ItemPriceRowProjection
-import api.m2.movements.repositories.MovementItemRepository
-import api.m2.movements.services.movements.MovementItemInsightService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.domain.movements.MovementItemUnit
+import api.m2.movements.infrastructure.movements.ItemPriceRowProjection
+import api.m2.movements.infrastructure.movements.MovementItemRepository
+import api.m2.movements.application.movements.MovementItemInsightService
+import api.m2.movements.application.identity.WorkspaceContextService
 import org.springframework.data.domain.Pageable
 import spock.lang.Specification
 

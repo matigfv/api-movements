@@ -1,7 +1,7 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.MovementType
-import api.m2.movements.services.balance.NetSavings
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.application.balance.NetSavings
 import spock.lang.Specification
 
 import java.time.YearMonth

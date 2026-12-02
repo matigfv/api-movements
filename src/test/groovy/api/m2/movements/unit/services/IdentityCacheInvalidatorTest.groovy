@@ -1,7 +1,7 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.configuration.CacheConfiguration
-import api.m2.movements.services.workspaces.IdentityCacheInvalidator
+import api.m2.movements.shared.config.CacheConfiguration
+import api.m2.movements.application.identity.IdentityCacheInvalidator
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager
 import spock.lang.Specification
 

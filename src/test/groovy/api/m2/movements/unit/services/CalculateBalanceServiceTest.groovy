@@ -1,19 +1,19 @@
 package api.m2.movements.unit.services
 
 
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.enums.BalanceEnum
-import api.m2.movements.enums.MovementType
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.mappers.BalanceEvolutionMapper
-import api.m2.movements.projections.MonthlyEvolutionProjection
-import api.m2.movements.records.balance.*
-import api.m2.movements.repositories.CurrencyRepository
-import api.m2.movements.repositories.MovementReportRepository
-import api.m2.movements.services.balance.CalculateBalanceService
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.balance.BalanceEnum
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.application.balance.BalanceEvolutionMapper
+import api.m2.movements.infrastructure.balance.MonthlyEvolutionProjection
+import api.m2.movements.dto.balance.*
+import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.infrastructure.balance.MovementReportRepository
+import api.m2.movements.application.balance.CalculateBalanceService
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceContextService
 import org.mapstruct.factory.Mappers
 import spock.lang.Specification
 import spock.lang.Unroll

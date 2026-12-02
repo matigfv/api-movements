@@ -1,11 +1,11 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.WorkspaceCategory
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.enums.DefaultCategory
-import api.m2.movements.repositories.WorkspaceCategoryRepository
-import api.m2.movements.services.category.CategoryAddService
-import api.m2.movements.services.category.WorkspaceCategoryAssociationService
+import api.m2.movements.domain.category.WorkspaceCategory
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.category.DefaultCategory
+import api.m2.movements.infrastructure.category.WorkspaceCategoryRepository
+import api.m2.movements.application.category.CategoryAddService
+import api.m2.movements.application.category.WorkspaceCategoryAssociationService
 import spock.lang.Specification
 
 class WorkspaceCategoryAssociationServiceTest extends Specification {

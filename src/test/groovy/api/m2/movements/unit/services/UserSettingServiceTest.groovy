@@ -1,21 +1,21 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.clients.identity.IdentityGateway
-import api.m2.movements.entities.commons.Bank
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.exceptions.ServiceException
+import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.domain.banks.Bank
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.shared.exception.ServiceException
 
-import api.m2.movements.entities.integrity.UserSetting
-import api.m2.movements.enums.CreditCycle
-import api.m2.movements.exceptions.BusinessException
-import api.m2.movements.enums.UserSettingKey
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.repositories.BankRepository
-import api.m2.movements.repositories.UserSettingRepository
-import api.m2.movements.services.movements.CreditCycleService
-import api.m2.movements.services.settings.UserSettingService
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.services.user.UserService
+import api.m2.movements.domain.settings.UserSetting
+import api.m2.movements.domain.movements.CreditCycle
+import api.m2.movements.shared.exception.BusinessException
+import api.m2.movements.domain.settings.UserSettingKey
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.infrastructure.banks.BankRepository
+import api.m2.movements.infrastructure.settings.UserSettingRepository
+import api.m2.movements.application.movements.CreditCycleService
+import api.m2.movements.application.settings.UserSettingService
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.application.identity.UserService
 import spock.lang.Specification
 
 class UserSettingServiceTest extends Specification {

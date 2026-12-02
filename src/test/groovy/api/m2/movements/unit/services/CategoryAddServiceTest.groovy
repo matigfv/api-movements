@@ -1,11 +1,11 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.mappers.CategoryMapper
-import api.m2.movements.records.categories.CategoryRecord
-import api.m2.movements.repositories.CategoryRepository
-import api.m2.movements.services.category.CategoryAddService
+import api.m2.movements.domain.category.Category
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.application.category.CategoryMapper
+import api.m2.movements.dto.category.CategoryRecord
+import api.m2.movements.infrastructure.category.CategoryRepository
+import api.m2.movements.application.category.CategoryAddService
 import spock.lang.Specification
 
 class CategoryAddServiceTest extends Specification {

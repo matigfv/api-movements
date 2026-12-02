@@ -1,10 +1,10 @@
 package api.m2.movements.integration
 
-import api.m2.movements.entities.commons.Bank
-import api.m2.movements.entities.movements.Movement
-import api.m2.movements.enums.MovementType
-import api.m2.movements.repositories.BankRepository
-import api.m2.movements.repositories.MovementRepository
+import api.m2.movements.domain.banks.Bank
+import api.m2.movements.domain.movements.Movement
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.infrastructure.banks.BankRepository
+import api.m2.movements.infrastructure.movements.MovementRepository
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 

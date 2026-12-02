@@ -1,9 +1,9 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.services.currencies.CurrencyAddService
-import api.m2.movements.services.currencies.CurrencyResolver
-import api.m2.movements.services.currencies.WorkspaceCurrencyService
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.application.currencies.CurrencyAddService
+import api.m2.movements.application.currencies.CurrencyResolver
+import api.m2.movements.application.currencies.WorkspaceCurrencyService
 import spock.lang.Specification
 
 class CurrencyResolverTest extends Specification {

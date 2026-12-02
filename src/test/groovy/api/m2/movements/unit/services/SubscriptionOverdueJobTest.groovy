@@ -1,10 +1,10 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.movements.Subscription
-import api.m2.movements.enums.NotificationSeverity
-import api.m2.movements.repositories.SubscriptionRepository
-import api.m2.movements.services.notifications.NotificationService
-import api.m2.movements.services.subscriptions.SubscriptionOverdueJob
+import api.m2.movements.domain.subscriptions.Subscription
+import api.m2.movements.domain.notifications.NotificationSeverity
+import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository
+import api.m2.movements.application.notifications.NotificationService
+import api.m2.movements.application.subscriptions.SubscriptionOverdueJob
 import spock.lang.Requires
 import spock.lang.Specification
 

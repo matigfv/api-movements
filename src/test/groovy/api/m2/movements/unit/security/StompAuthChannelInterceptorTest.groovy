@@ -1,11 +1,11 @@
 package api.m2.movements.unit.security
 
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.security.JwtAuthenticationConverter
-import api.m2.movements.security.StompAuthChannelInterceptor
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.shared.security.JwtAuthenticationConverter
+import api.m2.movements.shared.security.StompAuthChannelInterceptor
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceQueryService
 import org.springframework.messaging.Message
 import org.springframework.messaging.MessagingException
 import org.springframework.messaging.simp.stomp.StompCommand

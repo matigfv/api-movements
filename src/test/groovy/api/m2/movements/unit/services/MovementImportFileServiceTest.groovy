@@ -1,13 +1,13 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.exceptions.BusinessException
-import api.m2.movements.exceptions.RateLimitExceededException
-import api.m2.movements.helpers.PdfReaderService
-import api.m2.movements.records.movements.MovementFileToAdd
-import api.m2.movements.services.movements.files.ExpenseFileStrategy
-import api.m2.movements.services.movements.files.MovementImportFileService
-import api.m2.movements.services.ratelimit.RateLimiterService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.shared.exception.BusinessException
+import api.m2.movements.shared.exception.RateLimitExceededException
+import api.m2.movements.infrastructure.movements.pdf.PdfReaderService
+import api.m2.movements.dto.movements.MovementFileToAdd
+import api.m2.movements.application.movements.files.ExpenseFileStrategy
+import api.m2.movements.application.movements.files.MovementImportFileService
+import api.m2.movements.shared.ratelimit.RateLimiterService
+import api.m2.movements.application.identity.WorkspaceContextService
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContext
 import org.springframework.security.core.context.SecurityContextHolder

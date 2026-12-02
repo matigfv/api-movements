@@ -1,8 +1,8 @@
 package api.m2.movements.unit.configuration
 
-import api.m2.movements.configuration.RateLimitInterceptor
-import api.m2.movements.exceptions.RateLimitExceededException
-import api.m2.movements.services.ratelimit.RateLimiterService
+import api.m2.movements.shared.ratelimit.RateLimitInterceptor
+import api.m2.movements.shared.exception.RateLimitExceededException
+import api.m2.movements.shared.ratelimit.RateLimiterService
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.security.core.Authentication

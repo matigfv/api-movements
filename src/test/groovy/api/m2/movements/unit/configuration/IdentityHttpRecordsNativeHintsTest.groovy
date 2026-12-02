@@ -1,6 +1,6 @@
 package api.m2.movements.unit.configuration
 
-import api.m2.movements.records.identity.SetDefaultWorkspaceRequest
+import api.m2.movements.dto.identity.SetDefaultWorkspaceRequest
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding
 import spock.lang.Specification
 

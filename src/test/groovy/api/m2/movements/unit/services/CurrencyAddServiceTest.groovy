@@ -1,11 +1,11 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.services.currencies.CurrencyAddService
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.repositories.CurrencyRepository
-import api.m2.movements.exceptions.BusinessException
-import api.m2.movements.exceptions.EntityNotFoundException;
-import api.m2.movements.exceptions.ServiceException
+import api.m2.movements.application.currencies.CurrencyAddService
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.shared.exception.BusinessException
+import api.m2.movements.shared.exception.EntityNotFoundException;
+import api.m2.movements.shared.exception.ServiceException
 import spock.lang.Specification
 import spock.lang.Unroll
 

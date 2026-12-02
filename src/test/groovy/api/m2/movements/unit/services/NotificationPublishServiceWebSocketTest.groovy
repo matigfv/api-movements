@@ -1,10 +1,10 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.EventType
-import api.m2.movements.enums.NotificationSeverity
-import api.m2.movements.events.NotificationEvent
-import api.m2.movements.records.notifications.NotificationRecord
-import api.m2.movements.services.publishing.websockets.NotificationPublishServiceWebSocket
+import api.m2.movements.shared.websocket.EventType
+import api.m2.movements.domain.notifications.NotificationSeverity
+import api.m2.movements.event.notifications.NotificationEvent
+import api.m2.movements.dto.notifications.NotificationRecord
+import api.m2.movements.infrastructure.notifications.NotificationPublishServiceWebSocket
 import org.springframework.messaging.simp.SimpMessagingTemplate
 import spock.lang.Specification
 

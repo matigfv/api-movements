@@ -1,18 +1,18 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.entities.movements.Movement
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.movements.Movement
 
-import api.m2.movements.enums.MovementType
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.events.MovementDeletedEvent
-import api.m2.movements.repositories.MovementRepository
-import api.m2.movements.services.movements.MovementItemService
-import api.m2.movements.services.user.UserService
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.event.movements.MovementDeletedEvent
+import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.application.movements.MovementItemService
+import api.m2.movements.application.identity.UserService
 import org.springframework.context.ApplicationEventPublisher
-import api.m2.movements.services.movements.MovementDeleteService
+import api.m2.movements.application.movements.MovementDeleteService
 import spock.lang.Specification
 
 import java.time.LocalDate

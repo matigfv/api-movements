@@ -1,13 +1,13 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.entities.Goal
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.mappers.GoalMapper
-import api.m2.movements.repositories.GoalRepository
-import api.m2.movements.services.goals.GoalQueryService
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.domain.goals.Goal
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.application.goals.GoalMapper
+import api.m2.movements.infrastructure.goals.GoalRepository
+import api.m2.movements.application.goals.GoalQueryService
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceQueryService
 import org.mapstruct.factory.Mappers
 import spock.lang.Specification
 

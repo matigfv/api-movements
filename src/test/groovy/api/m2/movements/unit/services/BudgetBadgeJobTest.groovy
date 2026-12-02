@@ -1,8 +1,8 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.repositories.MovementRepository
-import api.m2.movements.services.gamification.BudgetBadgeJob
-import api.m2.movements.services.gamification.BudgetBadgeService
+import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.application.gamification.BudgetBadgeJob
+import api.m2.movements.application.gamification.BudgetBadgeService
 import spock.lang.Specification
 
 class BudgetBadgeJobTest extends Specification {

@@ -1,11 +1,11 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Bank
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.entities.movements.Movement
-import api.m2.movements.enums.MovementType
-import api.m2.movements.repositories.MovementRepository
-import api.m2.movements.services.movements.MovementDuplicateFilter
+import api.m2.movements.domain.banks.Bank
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.movements.Movement
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.application.movements.MovementDuplicateFilter
 import spock.lang.Specification
 
 import java.time.LocalDate

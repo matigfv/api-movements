@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.services.category.rules.MerchantKeyNormalizer
+import api.m2.movements.application.category.rules.MerchantKeyNormalizer
 import spock.lang.Specification
 
 class MerchantKeyNormalizerTest extends Specification {

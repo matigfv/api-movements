@@ -1,16 +1,16 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.InsightDirection
-import api.m2.movements.enums.NotificationSeverity
-import api.m2.movements.records.categories.CategoryRecord
-import api.m2.movements.records.currencies.CurrencyRecord
-import api.m2.movements.records.insights.CategoryInsightRecord
-import api.m2.movements.records.movements.MovementRecord
-import api.m2.movements.records.workspaces.WorkspaceBaseRecord
-import api.m2.movements.repositories.BudgetRepository
-import api.m2.movements.services.insights.InsightService
-import api.m2.movements.services.insights.InsightThresholdEventHandler
-import api.m2.movements.services.notifications.NotificationService
+import api.m2.movements.domain.insights.InsightDirection
+import api.m2.movements.domain.notifications.NotificationSeverity
+import api.m2.movements.dto.category.CategoryRecord
+import api.m2.movements.dto.currencies.CurrencyRecord
+import api.m2.movements.dto.insights.CategoryInsightRecord
+import api.m2.movements.dto.movements.MovementRecord
+import api.m2.movements.dto.identity.WorkspaceBaseRecord
+import api.m2.movements.infrastructure.budgets.BudgetRepository
+import api.m2.movements.application.insights.InsightService
+import api.m2.movements.application.insights.InsightThresholdEventHandler
+import api.m2.movements.application.notifications.NotificationService
 import spock.lang.Specification
 
 import java.time.Clock

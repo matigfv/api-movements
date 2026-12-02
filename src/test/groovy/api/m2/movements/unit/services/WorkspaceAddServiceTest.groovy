@@ -1,14 +1,14 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.clients.identity.IdentityGateway
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.exceptions.BusinessException
-import api.m2.movements.enums.UserSettingKey
-import api.m2.movements.records.identity.AddWorkspaceRecord
-import api.m2.movements.services.settings.UserSettingService
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.IdentityCacheInvalidator
-import api.m2.movements.services.workspaces.WorkspaceAddService
+import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.shared.exception.BusinessException
+import api.m2.movements.domain.settings.UserSettingKey
+import api.m2.movements.dto.identity.AddWorkspaceRecord
+import api.m2.movements.application.settings.UserSettingService
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.IdentityCacheInvalidator
+import api.m2.movements.application.identity.WorkspaceAddService
 import org.springframework.http.HttpStatus
 import org.springframework.web.client.HttpClientErrorException
 import spock.lang.Specification

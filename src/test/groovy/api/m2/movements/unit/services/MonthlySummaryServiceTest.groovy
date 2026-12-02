@@ -1,16 +1,16 @@
 package api.m2.movements.unit.services
 
 
-import api.m2.movements.entities.WorkspaceCurrency
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.enums.MovementType
-import api.m2.movements.records.balance.MonthlySummaryResponse
-import api.m2.movements.repositories.MovementReportRepository
-import api.m2.movements.repositories.WorkspaceCurrencyRepository
-import api.m2.movements.services.balance.MonthlySummaryService
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.domain.currencies.WorkspaceCurrency
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.dto.balance.MonthlySummaryResponse
+import api.m2.movements.infrastructure.balance.MovementReportRepository
+import api.m2.movements.infrastructure.currencies.WorkspaceCurrencyRepository
+import api.m2.movements.application.balance.MonthlySummaryService
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceQueryService
 import spock.lang.Specification
 import spock.lang.Unroll
 
@@ -461,13 +461,13 @@ class MonthlySummaryServiceTest extends Specification {
     def "getUserBreakdown - groups rows by user, resolves names, sorts by name"() {
         given:
         workspaceQueryService.verifyUserIsMemberOfWorkspace(workspaceId, 1L) >> {}
-        def rowAna = Stub(api.m2.movements.projections.MonthlyUserCurrencyProjection) {
+        def rowAna = Stub(api.m2.movements.infrastructure.balance.MonthlyUserCurrencyProjection) {
             getUserId() >> 2L; getCurrency() >> "ARS"; getMovementCount() >> 3L; getTotalSpent() >> new BigDecimal("500.00")
         }
-        def rowAnaEur = Stub(api.m2.movements.projections.MonthlyUserCurrencyProjection) {
+        def rowAnaEur = Stub(api.m2.movements.infrastructure.balance.MonthlyUserCurrencyProjection) {
             getUserId() >> 2L; getCurrency() >> "EUR"; getMovementCount() >> 1L; getTotalSpent() >> new BigDecimal("20.00")
         }
-        def rowBeto = Stub(api.m2.movements.projections.MonthlyUserCurrencyProjection) {
+        def rowBeto = Stub(api.m2.movements.infrastructure.balance.MonthlyUserCurrencyProjection) {
             getUserId() >> 5L; getCurrency() >> "ARS"; getMovementCount() >> 2L; getTotalSpent() >> new BigDecimal("300.00")
         }
         movementRepository.getUserTotalsByMonth(workspaceId, 2025, 4) >> [rowBeto, rowAna, rowAnaEur]

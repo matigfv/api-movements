@@ -1,15 +1,15 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.annotations.RequiresMembership
-import api.m2.movements.aspect.MembershipCheckAspect
-import api.m2.movements.aspect.membership.WorkspaceIdResolverRegistry
+import api.m2.movements.shared.membership.RequiresMembership
+import api.m2.movements.shared.membership.MembershipCheckAspect
+import api.m2.movements.shared.membership.WorkspaceIdResolverRegistry
 
-import api.m2.movements.enums.MembershipDomain
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.services.workspaces.WorkspaceQueryService
-import api.m2.movements.services.user.UserService
+import api.m2.movements.shared.membership.MembershipDomain
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.application.identity.WorkspaceQueryService
+import api.m2.movements.application.identity.UserService
 import org.aspectj.lang.JoinPoint
 import spock.lang.Specification
 

@@ -1,7 +1,7 @@
 package api.m2.movements.integration
 
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceQueryService
 import groovy.json.JsonOutput
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.authority.SimpleGrantedAuthority

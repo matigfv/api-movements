@@ -1,19 +1,19 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.Budget
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.mappers.BudgetMapper
-import api.m2.movements.records.BudgetToAdd
-import api.m2.movements.records.budgets.BudgetToUpdate
-import api.m2.movements.repositories.BudgetRepository
-import api.m2.movements.repositories.CategoryRepository
-import api.m2.movements.repositories.CurrencyRepository
-import api.m2.movements.services.budgets.BudgetAddService
-import api.m2.movements.services.currencies.WorkspaceCurrencyService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.domain.budgets.Budget
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.application.budgets.BudgetMapper
+import api.m2.movements.dto.budgets.BudgetToAdd
+import api.m2.movements.dto.budgets.BudgetToUpdate
+import api.m2.movements.infrastructure.budgets.BudgetRepository
+import api.m2.movements.infrastructure.category.CategoryRepository
+import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.application.budgets.BudgetAddService
+import api.m2.movements.application.currencies.WorkspaceCurrencyService
+import api.m2.movements.application.identity.WorkspaceContextService
 import spock.lang.Specification
 
 class BudgetAddServiceTest extends Specification {

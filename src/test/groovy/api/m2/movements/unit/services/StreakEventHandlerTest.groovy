@@ -1,12 +1,12 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.records.identity.UserBaseRecord
-import api.m2.movements.records.categories.CategoryRecord
-import api.m2.movements.records.currencies.CurrencyRecord
-import api.m2.movements.records.movements.MovementRecord
-import api.m2.movements.records.workspaces.WorkspaceBaseRecord
-import api.m2.movements.services.gamification.StreakEventHandler
-import api.m2.movements.services.gamification.StreakService
+import api.m2.movements.dto.identity.UserBaseRecord
+import api.m2.movements.dto.category.CategoryRecord
+import api.m2.movements.dto.currencies.CurrencyRecord
+import api.m2.movements.dto.movements.MovementRecord
+import api.m2.movements.dto.identity.WorkspaceBaseRecord
+import api.m2.movements.application.gamification.StreakEventHandler
+import api.m2.movements.application.gamification.StreakService
 import spock.lang.Specification
 
 import java.time.LocalDate

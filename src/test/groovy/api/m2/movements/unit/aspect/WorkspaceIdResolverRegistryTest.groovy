@@ -1,13 +1,13 @@
 package api.m2.movements.unit.aspect
 
-import api.m2.movements.aspect.membership.WorkspaceIdResolverRegistry
-import api.m2.movements.entities.Budget
-import api.m2.movements.entities.Goal
-import api.m2.movements.entities.movements.Income
-import api.m2.movements.entities.movements.Movement
-import api.m2.movements.entities.movements.Subscription
-import api.m2.movements.enums.MembershipDomain
-import api.m2.movements.exceptions.EntityNotFoundException
+import api.m2.movements.shared.membership.WorkspaceIdResolverRegistry
+import api.m2.movements.domain.budgets.Budget
+import api.m2.movements.domain.goals.Goal
+import api.m2.movements.domain.income.Income
+import api.m2.movements.domain.movements.Movement
+import api.m2.movements.domain.subscriptions.Subscription
+import api.m2.movements.shared.membership.MembershipDomain
+import api.m2.movements.shared.exception.EntityNotFoundException
 import jakarta.persistence.EntityManager
 import spock.lang.Specification
 import spock.lang.Unroll

@@ -1,10 +1,10 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.EventType
-import api.m2.movements.events.MovementDeletedEvent
-import api.m2.movements.records.movements.MovementRecord
-import api.m2.movements.records.workspaces.WorkspaceBaseRecord
-import api.m2.movements.services.publishing.websockets.MovementPublishServiceWebSocket
+import api.m2.movements.shared.websocket.EventType
+import api.m2.movements.event.movements.MovementDeletedEvent
+import api.m2.movements.dto.movements.MovementRecord
+import api.m2.movements.dto.identity.WorkspaceBaseRecord
+import api.m2.movements.infrastructure.movements.MovementPublishServiceWebSocket
 import org.springframework.messaging.simp.SimpMessagingTemplate
 import spock.lang.Specification
 

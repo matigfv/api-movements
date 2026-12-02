@@ -1,7 +1,7 @@
 package api.m2.movements.unit.helpers
 
-import api.m2.movements.helpers.ParserRegistry
-import api.m2.movements.helpers.PdfExtractorHelper
+import api.m2.movements.infrastructure.movements.pdf.ParserRegistry
+import api.m2.movements.infrastructure.movements.pdf.PdfExtractorHelper
 import spock.lang.Specification
 
 class ParserRegistryTest extends Specification {
@@ -37,7 +37,7 @@ class ParserRegistryTest extends Specification {
         registry.init()
 
         then:
-        def ex = thrown(api.m2.movements.exceptions.ServiceException)
+        def ex = thrown(api.m2.movements.shared.exception.ServiceException)
         ex.message == "Duplicate parser found for bank: BBVA"
     }
 
@@ -68,7 +68,7 @@ class ParserRegistryTest extends Specification {
         registry.getParser("UNKNOWN")
 
         then:
-        def ex = thrown(api.m2.movements.exceptions.BusinessException)
+        def ex = thrown(api.m2.movements.shared.exception.BusinessException)
         ex.message == "No parser registered for bank: UNKNOWN"
     }
 
@@ -90,7 +90,7 @@ class ParserRegistryTest extends Specification {
         registry.getParser("BBVA")
 
         then:
-        def ex = thrown(api.m2.movements.exceptions.BusinessException)
+        def ex = thrown(api.m2.movements.shared.exception.BusinessException)
         ex.message == "No parser registered for bank: BBVA"
     }
 }

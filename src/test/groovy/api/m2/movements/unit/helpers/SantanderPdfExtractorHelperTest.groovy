@@ -1,8 +1,8 @@
 package api.m2.movements.unit.helpers
 
-import api.m2.movements.enums.MovementType
-import api.m2.movements.exceptions.BusinessException
-import api.m2.movements.helpers.SantanderPdfExtractorHelper
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.shared.exception.BusinessException
+import api.m2.movements.infrastructure.movements.pdf.SantanderPdfExtractorHelper
 import spock.lang.Specification
 
 import java.time.LocalDate

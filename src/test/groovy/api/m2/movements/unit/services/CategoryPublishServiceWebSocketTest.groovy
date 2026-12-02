@@ -1,9 +1,9 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.EventType
-import api.m2.movements.records.categories.CategoryRecord
-import api.m2.movements.events.CategoryUpdatedEvent
-import api.m2.movements.services.publishing.websockets.CategoryPublishServiceWebSocket
+import api.m2.movements.shared.websocket.EventType
+import api.m2.movements.dto.category.CategoryRecord
+import api.m2.movements.event.category.CategoryUpdatedEvent
+import api.m2.movements.infrastructure.category.CategoryPublishServiceWebSocket
 import org.springframework.messaging.simp.SimpMessagingTemplate
 import spock.lang.Specification
 

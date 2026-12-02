@@ -1,9 +1,9 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.EventType
-import api.m2.movements.events.MemberRemovedReceivedEvent
-import api.m2.movements.services.publishing.websockets.WorkspaceMembershipPublishServiceWebSocket
-import api.m2.movements.services.workspaces.IdentityCacheInvalidator
+import api.m2.movements.shared.websocket.EventType
+import api.m2.movements.event.identity.MemberRemovedReceivedEvent
+import api.m2.movements.infrastructure.identity.WorkspaceMembershipPublishServiceWebSocket
+import api.m2.movements.application.identity.IdentityCacheInvalidator
 import org.springframework.messaging.simp.SimpMessagingTemplate
 import spock.lang.Specification
 

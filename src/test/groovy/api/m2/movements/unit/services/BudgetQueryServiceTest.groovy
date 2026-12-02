@@ -1,15 +1,15 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.Budget
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.mappers.BudgetMapper
-import api.m2.movements.records.budgets.BudgetRecord
-import api.m2.movements.records.categories.CategoryRecord
-import api.m2.movements.records.currencies.CurrencyRecord
-import api.m2.movements.repositories.BudgetRepository
-import api.m2.movements.services.budgets.BudgetQueryService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.domain.budgets.Budget
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.application.budgets.BudgetMapper
+import api.m2.movements.dto.budgets.BudgetRecord
+import api.m2.movements.dto.category.CategoryRecord
+import api.m2.movements.dto.currencies.CurrencyRecord
+import api.m2.movements.infrastructure.budgets.BudgetRepository
+import api.m2.movements.application.budgets.BudgetQueryService
+import api.m2.movements.application.identity.WorkspaceContextService
 import spock.lang.Specification
 
 class BudgetQueryServiceTest extends Specification {

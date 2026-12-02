@@ -1,20 +1,20 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.Goal
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.enums.NotificationSeverity
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.mappers.GoalMapper
-import api.m2.movements.records.goals.GoalContribution
-import api.m2.movements.records.goals.GoalRecord
-import api.m2.movements.records.goals.GoalToAdd
-import api.m2.movements.records.goals.GoalToUpdate
-import api.m2.movements.repositories.CurrencyRepository
-import api.m2.movements.repositories.GoalRepository
-import api.m2.movements.services.currencies.WorkspaceCurrencyService
-import api.m2.movements.services.goals.GoalAddService
-import api.m2.movements.services.notifications.NotificationService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.domain.goals.Goal
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.notifications.NotificationSeverity
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.application.goals.GoalMapper
+import api.m2.movements.dto.goals.GoalContribution
+import api.m2.movements.dto.goals.GoalRecord
+import api.m2.movements.dto.goals.GoalToAdd
+import api.m2.movements.dto.goals.GoalToUpdate
+import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.infrastructure.goals.GoalRepository
+import api.m2.movements.application.currencies.WorkspaceCurrencyService
+import api.m2.movements.application.goals.GoalAddService
+import api.m2.movements.application.notifications.NotificationService
+import api.m2.movements.application.identity.WorkspaceQueryService
 import spock.lang.Specification
 
 import java.time.LocalDate

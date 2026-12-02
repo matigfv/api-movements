@@ -1,25 +1,25 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.entities.movements.Movement
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.movements.Movement
 
-import api.m2.movements.enums.MovementType
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.mappers.CategoryMapper
-import api.m2.movements.mappers.CurrencyMapper
-import api.m2.movements.mappers.MovementMapper
-import api.m2.movements.mappers.MovementMapperImpl
-import api.m2.movements.events.CategoryCorrectedEvent
-import api.m2.movements.records.categories.CategoryUpdateRecord
-import api.m2.movements.records.movements.MovementToUpdate
-import api.m2.movements.repositories.MovementRepository
-import api.m2.movements.services.movements.MovementFactory
-import api.m2.movements.services.movements.MovementItemService
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.application.category.CategoryMapper
+import api.m2.movements.application.currencies.CurrencyMapper
+import api.m2.movements.application.movements.MovementMapper
+import api.m2.movements.application.movements.MovementMapperImpl
+import api.m2.movements.event.category.CategoryCorrectedEvent
+import api.m2.movements.dto.category.CategoryUpdateRecord
+import api.m2.movements.dto.movements.MovementToUpdate
+import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.application.movements.MovementFactory
+import api.m2.movements.application.movements.MovementItemService
 import org.mapstruct.factory.Mappers
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.test.util.ReflectionTestUtils
-import api.m2.movements.services.movements.MovementUpdateService
+import api.m2.movements.application.movements.MovementUpdateService
 import spock.lang.Specification
 
 import java.time.LocalDate

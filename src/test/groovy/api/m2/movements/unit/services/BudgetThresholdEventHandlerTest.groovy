@@ -1,16 +1,16 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.Budget
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.enums.NotificationSeverity
-import api.m2.movements.records.categories.CategoryRecord
-import api.m2.movements.records.currencies.CurrencyRecord
-import api.m2.movements.records.movements.MovementRecord
-import api.m2.movements.records.workspaces.WorkspaceBaseRecord
-import api.m2.movements.repositories.BudgetRepository
-import api.m2.movements.services.budgets.BudgetThresholdEventHandler
-import api.m2.movements.services.notifications.NotificationService
+import api.m2.movements.domain.budgets.Budget
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.notifications.NotificationSeverity
+import api.m2.movements.dto.category.CategoryRecord
+import api.m2.movements.dto.currencies.CurrencyRecord
+import api.m2.movements.dto.movements.MovementRecord
+import api.m2.movements.dto.identity.WorkspaceBaseRecord
+import api.m2.movements.infrastructure.budgets.BudgetRepository
+import api.m2.movements.application.budgets.BudgetThresholdEventHandler
+import api.m2.movements.application.notifications.NotificationService
 import spock.lang.Specification
 
 import java.time.LocalDate

@@ -1,16 +1,16 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.entities.movements.Subscription
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.subscriptions.Subscription
 
-import api.m2.movements.enums.WorkspaceRole
-import api.m2.movements.mappers.SubscriptionMapper
-import api.m2.movements.records.identity.WorkspaceMemberDTO
-import api.m2.movements.repositories.SubscriptionRepository
-import api.m2.movements.services.subscriptions.SubscriptionQueryService
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceContextService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.domain.identity.WorkspaceRole
+import api.m2.movements.application.subscriptions.SubscriptionMapper
+import api.m2.movements.dto.identity.WorkspaceMemberDTO
+import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository
+import api.m2.movements.application.subscriptions.SubscriptionQueryService
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceContextService
+import api.m2.movements.application.identity.WorkspaceQueryService
 import org.mapstruct.factory.Mappers
 import spock.lang.Specification
 

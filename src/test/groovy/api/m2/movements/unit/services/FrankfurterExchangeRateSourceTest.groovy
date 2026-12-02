@@ -1,8 +1,8 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.clients.rates.FrankfurterClient
-import api.m2.movements.clients.rates.FrankfurterExchangeRateSource
-import api.m2.movements.records.currencies.ExchangeRateRecord
+import api.m2.movements.infrastructure.currencies.FrankfurterClient
+import api.m2.movements.infrastructure.currencies.FrankfurterExchangeRateSource
+import api.m2.movements.domain.currencies.ExchangeRateRecord
 import spock.lang.Specification
 
 import java.time.LocalDate

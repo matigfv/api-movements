@@ -1,13 +1,13 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Bank
+import api.m2.movements.domain.banks.Bank
 
-import api.m2.movements.entities.integrity.UserBank
-import api.m2.movements.mappers.BankMapper
-import api.m2.movements.repositories.UserBankRepository
-import api.m2.movements.services.banks.BankQueryService
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.services.user.UserService
+import api.m2.movements.domain.banks.UserBank
+import api.m2.movements.application.banks.BankMapper
+import api.m2.movements.infrastructure.banks.UserBankRepository
+import api.m2.movements.application.banks.BankQueryService
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.application.identity.UserService
 import org.mapstruct.factory.Mappers
 import spock.lang.Specification
 

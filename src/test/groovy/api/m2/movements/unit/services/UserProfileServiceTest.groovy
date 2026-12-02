@@ -1,12 +1,12 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.enums.WorkspaceRole
-import api.m2.movements.records.balance.PendingMonthlySummary
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.services.balance.MonthCloseService
-import api.m2.movements.services.settings.UserSettingService
-import api.m2.movements.services.user.UserProfileService
-import api.m2.movements.services.user.UserService
+import api.m2.movements.domain.identity.WorkspaceRole
+import api.m2.movements.dto.balance.PendingMonthlySummary
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.application.balance.MonthCloseService
+import api.m2.movements.application.settings.UserSettingService
+import api.m2.movements.application.identity.UserProfileService
+import api.m2.movements.application.identity.UserService
 import spock.lang.Specification
 
 class UserProfileServiceTest extends Specification {

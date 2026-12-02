@@ -1,7 +1,7 @@
 package api.m2.movements.integration
 
-import api.m2.movements.entities.movements.Subscription
-import api.m2.movements.repositories.SubscriptionRepository
+import api.m2.movements.domain.subscriptions.Subscription
+import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 

@@ -1,19 +1,19 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.entities.WorkspaceCategory
-import api.m2.movements.exceptions.BusinessException
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.mappers.WorkspaceCategoryMapper
-import api.m2.movements.records.categories.CategoryPatchRequest
-import api.m2.movements.records.categories.CategoryRecord
-import api.m2.movements.events.CategoryUpdatedEvent
-import api.m2.movements.repositories.CategoryRepository
-import api.m2.movements.repositories.WorkspaceCategoryRepository
-import api.m2.movements.services.category.WorkspaceCategoryAssociationService
-import api.m2.movements.services.category.WorkspaceCategoryService
-import api.m2.movements.services.workspaces.WorkspaceContextService
+import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.category.WorkspaceCategory
+import api.m2.movements.shared.exception.BusinessException
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.application.category.WorkspaceCategoryMapper
+import api.m2.movements.dto.category.CategoryPatchRequest
+import api.m2.movements.dto.category.CategoryRecord
+import api.m2.movements.event.category.CategoryUpdatedEvent
+import api.m2.movements.infrastructure.category.CategoryRepository
+import api.m2.movements.infrastructure.category.WorkspaceCategoryRepository
+import api.m2.movements.application.category.WorkspaceCategoryAssociationService
+import api.m2.movements.application.category.WorkspaceCategoryService
+import api.m2.movements.application.identity.WorkspaceContextService
 import org.springframework.context.ApplicationEventPublisher
 import spock.lang.Specification
 

@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.helpers.SingleExecution
+import api.m2.movements.shared.util.SingleExecution
 import spock.lang.Specification
 
 import java.util.concurrent.CountDownLatch

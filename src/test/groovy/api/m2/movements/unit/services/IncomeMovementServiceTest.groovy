@@ -1,21 +1,21 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Bank
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.entities.movements.Income
-import api.m2.movements.entities.movements.Movement
-import api.m2.movements.enums.MovementType
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.records.categories.CategoryUpdateRecord
-import api.m2.movements.records.currencies.CurrencyRecord
-import api.m2.movements.records.income.IncomeToAdd
-import api.m2.movements.records.movements.MovementToAdd
-import api.m2.movements.repositories.IncomeRepository
-import api.m2.movements.repositories.MovementRepository
-import api.m2.movements.services.currencies.CurrencyAddService
-import api.m2.movements.services.income.IncomeMovementService
-import api.m2.movements.services.movements.MovementAddService
-import api.m2.movements.services.movements.SystemMovementAddService
+import api.m2.movements.domain.banks.Bank
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.income.Income
+import api.m2.movements.domain.movements.Movement
+import api.m2.movements.domain.movements.MovementType
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.dto.category.CategoryUpdateRecord
+import api.m2.movements.dto.currencies.CurrencyRecord
+import api.m2.movements.dto.income.IncomeToAdd
+import api.m2.movements.dto.movements.MovementToAdd
+import api.m2.movements.infrastructure.income.IncomeRepository
+import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.application.currencies.CurrencyAddService
+import api.m2.movements.application.income.IncomeMovementService
+import api.m2.movements.application.movements.MovementAddService
+import api.m2.movements.application.movements.SystemMovementAddService
 import spock.lang.Specification
 
 import java.time.LocalDate

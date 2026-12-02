@@ -1,7 +1,7 @@
 package api.m2.movements.unit.enums
 
-import api.m2.movements.enums.CreditCycle
-import api.m2.movements.exceptions.BusinessException
+import api.m2.movements.domain.movements.CreditCycle
+import api.m2.movements.shared.exception.BusinessException
 import spock.lang.Specification
 import spock.lang.Unroll
 

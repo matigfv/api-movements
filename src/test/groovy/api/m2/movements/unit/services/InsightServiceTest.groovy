@@ -1,19 +1,19 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.entities.commons.Currency
-import api.m2.movements.enums.InsightDirection
-import api.m2.movements.mappers.CurrencyMapper
-import api.m2.movements.records.balance.CategoryAmountRecord
-import api.m2.movements.records.balance.MonthlySummaryByCurrencyRecord
-import api.m2.movements.records.balance.MonthlySummaryComparisonRecord
-import api.m2.movements.records.balance.MonthlySummaryResponse
-import api.m2.movements.records.currencies.CurrencyRecord
-import api.m2.movements.repositories.CurrencyRepository
-import api.m2.movements.services.balance.MonthlySummaryService
-import api.m2.movements.services.insights.InsightService
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.domain.currencies.Currency
+import api.m2.movements.domain.insights.InsightDirection
+import api.m2.movements.application.currencies.CurrencyMapper
+import api.m2.movements.dto.balance.CategoryAmountRecord
+import api.m2.movements.dto.balance.MonthlySummaryByCurrencyRecord
+import api.m2.movements.dto.balance.MonthlySummaryComparisonRecord
+import api.m2.movements.dto.balance.MonthlySummaryResponse
+import api.m2.movements.dto.currencies.CurrencyRecord
+import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.application.balance.MonthlySummaryService
+import api.m2.movements.application.insights.InsightService
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceQueryService
 import spock.lang.Specification
 
 import java.time.Clock

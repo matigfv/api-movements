@@ -1,14 +1,14 @@
 package api.m2.movements.unit.services
 
 
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.exceptions.EntityNotFoundException
-import api.m2.movements.services.settings.UserSettingService
-import api.m2.movements.exceptions.PermissionDeniedException
-import api.m2.movements.services.user.UserService
-import api.m2.movements.services.workspaces.WorkspaceContextService
-import api.m2.movements.services.workspaces.WorkspaceQueryService
-import api.m2.movements.exceptions.BusinessException
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.shared.exception.EntityNotFoundException
+import api.m2.movements.application.settings.UserSettingService
+import api.m2.movements.shared.exception.PermissionDeniedException
+import api.m2.movements.application.identity.UserService
+import api.m2.movements.application.identity.WorkspaceContextService
+import api.m2.movements.application.identity.WorkspaceQueryService
+import api.m2.movements.shared.exception.BusinessException
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.web.context.request.RequestContextHolder
 import org.springframework.web.context.request.ServletRequestAttributes

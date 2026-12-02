@@ -1,10 +1,10 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.commons.Category
-import api.m2.movements.events.CategoryCorrectedEvent
-import api.m2.movements.repositories.CategoryRepository
-import api.m2.movements.services.category.rules.CategoryRuleLearningHandler
-import api.m2.movements.services.category.rules.CategoryRuleService
+import api.m2.movements.domain.category.Category
+import api.m2.movements.event.category.CategoryCorrectedEvent
+import api.m2.movements.infrastructure.category.CategoryRepository
+import api.m2.movements.application.category.rules.CategoryRuleLearningHandler
+import api.m2.movements.application.category.rules.CategoryRuleService
 import spock.lang.Specification
 
 class CategoryRuleLearningHandlerTest extends Specification {

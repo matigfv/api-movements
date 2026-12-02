@@ -1,30 +1,30 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.entities.WorkspaceCurrency
-import api.m2.movements.entities.commons.Bank
-import api.m2.movements.entities.commons.Currency
+import api.m2.movements.domain.currencies.WorkspaceCurrency
+import api.m2.movements.domain.banks.Bank
+import api.m2.movements.domain.currencies.Currency
 
-import api.m2.movements.clients.identity.IdentityGateway
-import api.m2.movements.records.identity.OnboardingStartRequest
-import api.m2.movements.records.identity.UserToAdd
-import api.m2.movements.records.identity.OnboardingStartResponse
-import api.m2.movements.records.identity.UserMe
-import api.m2.movements.enums.UserSettingKey
-import api.m2.movements.records.identity.WorkspaceAdded
-import api.m2.movements.records.currencies.CurrencyToAdd
-import api.m2.movements.records.income.IncomeToAdd
-import api.m2.movements.records.onboarding.BankToAdd
-import api.m2.movements.records.onboarding.OnBoardingAmount
-import api.m2.movements.records.onboarding.OnBoardingForm
-import api.m2.movements.records.onboarding.WorkspaceToAdd
-import api.m2.movements.services.banks.BankAddService
-import api.m2.movements.services.category.WorkspaceCategoryAssociationService
-import api.m2.movements.services.currencies.CurrencyAddService
-import api.m2.movements.services.currencies.WorkspaceCurrencyService
-import api.m2.movements.services.income.IncomeAddService
-import api.m2.movements.services.onboarding.OnboardingService
-import api.m2.movements.services.settings.UserSettingService
-import api.m2.movements.services.user.UserAddService
+import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.dto.identity.OnboardingStartRequest
+import api.m2.movements.dto.identity.UserToAdd
+import api.m2.movements.dto.identity.OnboardingStartResponse
+import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.domain.settings.UserSettingKey
+import api.m2.movements.dto.identity.WorkspaceAdded
+import api.m2.movements.dto.currencies.CurrencyToAdd
+import api.m2.movements.dto.income.IncomeToAdd
+import api.m2.movements.dto.identity.BankToAdd
+import api.m2.movements.dto.identity.OnBoardingAmount
+import api.m2.movements.dto.identity.OnBoardingForm
+import api.m2.movements.dto.identity.WorkspaceToAdd
+import api.m2.movements.application.banks.BankAddService
+import api.m2.movements.application.category.WorkspaceCategoryAssociationService
+import api.m2.movements.application.currencies.CurrencyAddService
+import api.m2.movements.application.currencies.WorkspaceCurrencyService
+import api.m2.movements.application.income.IncomeAddService
+import api.m2.movements.application.identity.OnboardingService
+import api.m2.movements.application.settings.UserSettingService
+import api.m2.movements.application.identity.UserAddService
 import spock.lang.Specification
 
 class OnboardingServiceTest extends Specification {
@@ -57,7 +57,7 @@ class OnboardingServiceTest extends Specification {
 
     def userToAdd(String userType = "PERSONAL") {
         return UserToAdd.builder().email("test@test.com").userType(
-                userType == "PERSONAL" ? api.m2.movements.enums.UserType.PERSONAL : api.m2.movements.enums.UserType.ENTERPRISE
+                userType == "PERSONAL" ? api.m2.movements.domain.identity.UserType.PERSONAL : api.m2.movements.domain.identity.UserType.ENTERPRISE
         ).build()
     }
 

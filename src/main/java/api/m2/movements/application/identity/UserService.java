@@ -1,6 +1,6 @@
 package api.m2.movements.application.identity;
 
-import api.m2.movements.infrastructure.identity.IdentityGateway;
+import api.m2.movements.infrastructure.identity.IdentityClient;
 import api.m2.movements.shared.config.CacheConfiguration;
 import api.m2.movements.shared.exception.PermissionDeniedException;
 import api.m2.movements.shared.exception.ServiceException;
@@ -32,12 +32,12 @@ public class UserService {
 
     private static final String USER_NAME_KEY_PREFIX = "user:";
 
-    private final IdentityGateway identityGateway;
+    private final IdentityClient identityClient;
     private final CacheManager cacheManager;
 
     @Cacheable(cacheNames = CacheConfiguration.IDENTITY_CACHE, key = "'me:' + @userService.getAuthenticatedEmail()")
     public UserMe getMe() {
-        return identityGateway.getMe(null);
+        return identityClient.getMe(null);
     }
 
     @CacheEvict(cacheNames = CacheConfiguration.IDENTITY_CACHE, key = "'me:' + @userService.getAuthenticatedEmail()")
@@ -46,7 +46,7 @@ public class UserService {
 
     @Cacheable(cacheNames = CacheConfiguration.WORKSPACE_ROLE_CACHE, key = "'me:' + @userService.getAuthenticatedEmail() + ':' + #workspaceId")
     public UserMe getMe(Long workspaceId) {
-        return identityGateway.getMe(workspaceId);
+        return identityClient.getMe(workspaceId);
     }
 
     public Map<Long, String> getUserNamesByIds(List<Long> ids) {
@@ -70,7 +70,7 @@ public class UserService {
     private Map<Long, String> fetchUserNames(List<Long> ids, Cache cache) {
         try {
             Map<Long, String> fetched = new HashMap<>();
-            for (UserMe user : identityGateway.getUsersByIds(ids)) {
+            for (UserMe user : identityClient.getUsersByIds(ids)) {
                 if (user.givenName() == null) {
                     continue;
                 }
@@ -88,7 +88,7 @@ public class UserService {
     }
 
     public Map<Long, String> getUserDisplayNamesByIds(List<Long> ids) {
-        return identityGateway.getUsersByIds(ids).stream()
+        return identityClient.getUsersByIds(ids).stream()
                 .collect(Collectors.toMap(UserMe::id, UserService::displayName));
     }
 

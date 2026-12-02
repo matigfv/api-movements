@@ -1,6 +1,7 @@
 package api.m2.movements.application.settings;
 
-import api.m2.movements.infrastructure.identity.IdentityGateway;
+import api.m2.movements.dto.identity.SetDefaultWorkspaceRequest;
+import api.m2.movements.infrastructure.identity.IdentityClient;
 import api.m2.movements.domain.banks.Bank;
 import api.m2.movements.domain.settings.UserSetting;
 import api.m2.movements.domain.movements.CreditCycle;
@@ -29,7 +30,7 @@ public class UserSettingService {
     private final UserSettingRepository userSettingRepository;
     private final UserService userService;
     private final BankRepository bankRepository;
-    private final IdentityGateway identityGateway;
+    private final IdentityClient identityClient;
     private final CreditCycleService creditCycleService;
 
     public List<UserSettingResponse> getAll() {
@@ -65,7 +66,7 @@ public class UserSettingService {
 
     public void pushDefaultToIdentity(Long workspaceId) {
         try {
-            identityGateway.setDefaultWorkspace(workspaceId);
+            identityClient.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(workspaceId).build());
             userService.evictMe();
         } catch (RuntimeException e) {
             log.warn("No se pudo migrar el workspace default {} a api-identity: {}", workspaceId, e.getMessage());
@@ -76,7 +77,7 @@ public class UserSettingService {
     public UserSettingResponse upsert(UserSettingKey key, Long value) {
         Long userId = userService.getMe().id();
         if (key == UserSettingKey.DEFAULT_WORKSPACE) {
-            identityGateway.setDefaultWorkspace(value);
+            identityClient.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(value).build());
             userService.evictMe();
         }
         var creditCycle = key == UserSettingKey.CREDIT_STATEMENT_MODE ? CreditCycle.fromSettingValue(value) : null;

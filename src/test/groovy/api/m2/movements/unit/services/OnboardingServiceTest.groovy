@@ -4,7 +4,7 @@ import api.m2.movements.domain.currencies.WorkspaceCurrency
 import api.m2.movements.domain.banks.Bank
 import api.m2.movements.domain.currencies.Currency
 
-import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.infrastructure.identity.IdentityClient
 import api.m2.movements.dto.identity.OnboardingStartRequest
 import api.m2.movements.dto.identity.UserToAdd
 import api.m2.movements.dto.identity.OnboardingStartResponse
@@ -36,14 +36,14 @@ class OnboardingServiceTest extends Specification {
     UserSettingService userSettingService = Mock(UserSettingService)
     CurrencyAddService currencyAddService = Mock(CurrencyAddService)
     WorkspaceCurrencyService workspaceCurrencyService = Mock(WorkspaceCurrencyService)
-    IdentityGateway identityGateway = Mock(IdentityGateway)
+    IdentityClient identityClient = Mock(IdentityClient)
 
     OnboardingService service
 
     def setup() {
         service = new OnboardingService(userAddService, incomeAddService, bankAddService,
                 workspaceCategoryAssociationService, userSettingService, currencyAddService,
-                workspaceCurrencyService, identityGateway)
+                workspaceCurrencyService, identityClient)
     }
 
     def user(Long id) {
@@ -64,7 +64,7 @@ class OnboardingServiceTest extends Specification {
     def stubStartOnboarding(String userType, UserMe loggedUser, List<WorkspaceAdded> workspaces) {
         def builtUser = userToAdd(userType)
         userAddService.buildUserToAdd(userType) >> builtUser
-        identityGateway.startOnboarding(_ as OnboardingStartRequest) >> OnboardingStartResponse.builder().user(loggedUser).workspaces(workspaces).build()
+        identityClient.startOnboarding(_ as OnboardingStartRequest) >> OnboardingStartResponse.builder().user(loggedUser).workspaces(workspaces).build()
         return builtUser
     }
 
@@ -149,7 +149,7 @@ class OnboardingServiceTest extends Specification {
         service.finish(form)
 
         then:
-        1 * identityGateway.startOnboarding({ OnboardingStartRequest req ->
+        1 * identityClient.startOnboarding({ OnboardingStartRequest req ->
             req.workspaces()*.description() == ["Ahorros", "Principal"]
         }) >> OnboardingStartResponse.builder()
                 .user(loggedUser)

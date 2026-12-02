@@ -1,6 +1,6 @@
 package api.m2.movements.application.identity;
 
-import api.m2.movements.infrastructure.identity.IdentityGateway;
+import api.m2.movements.infrastructure.identity.IdentityClient;
 import api.m2.movements.dto.identity.AcceptRejectInvitationDTO;
 import api.m2.movements.dto.identity.WorkspaceSendInvitationDTO;
 import api.m2.movements.shared.config.CacheConfiguration;
@@ -25,17 +25,17 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class WorkspaceQueryService {
-    private final IdentityGateway identityGateway;
+    private final IdentityClient identityClient;
     private final UserService userService;
 
     public List<WorkspaceMemberDTO> getWorkspaces() {
-        return identityGateway.getWorkspaces();
+        return identityClient.getWorkspaces();
     }
 
     @Cacheable(cacheNames = CacheConfiguration.IDENTITY_CACHE, key = "'membership:' + #workspaceId + ':' + #userId")
     public void verifyUserIsMemberOfWorkspace(Long workspaceId, Long userId) {
         try {
-            identityGateway.verifyMembership(workspaceId, userId);
+            identityClient.verifyMembership(workspaceId, userId);
         } catch (RestClientResponseException e) {
             throw new PermissionDeniedException("No tienes permiso para operar sobre este recurso");
         }
@@ -53,13 +53,13 @@ public class WorkspaceQueryService {
     }
 
     public List<WorkspaceInvitationDTO> getMyInvitations() {
-        return identityGateway.getInvitations();
+        return identityClient.getInvitations();
     }
 
     @Cacheable(cacheNames = CacheConfiguration.NAMES_CACHE, key = "'workspace:' + #workspaceId", unless = "#result == null")
     public String findWorkspaceNameById(Long workspaceId) {
         try {
-            return identityGateway.getWorkspaces().stream()
+            return identityClient.getWorkspaces().stream()
                     .filter(workspace -> workspaceId.equals(workspace.workspaceId()))
                     .map(WorkspaceMemberDTO::workspaceName)
                     .findFirst()
@@ -72,18 +72,18 @@ public class WorkspaceQueryService {
     }
 
     public void sendInvitation(Long workspaceId, @Valid WorkspaceSendInvitationDTO body) {
-        identityGateway.sendInvitation(workspaceId, body);
+        identityClient.sendInvitation(workspaceId, body);
     }
 
     public void acceptRejectInvitation(@Valid AcceptRejectInvitationDTO body) {
-        identityGateway.acceptRejectInvitation(body);
+        identityClient.acceptRejectInvitation(body);
     }
 
     public List<WorkspaceSentInvitationDTO> getSentInvitations() {
-        return identityGateway.getSentInvitations();
+        return identityClient.getSentInvitations();
     }
 
     public void cancelInvitation(Long invitationId) {
-        identityGateway.cancelInvitation(invitationId);
+        identityClient.cancelInvitation(invitationId);
     }
 }

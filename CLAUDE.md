@@ -11,7 +11,7 @@ Backend de gestión de finanzas personales. Permite registrar movimientos, suscr
 | Área | Tecnología |
 |---|---|
 | Language | Java 25 |
-| Framework | Spring Boot 4.0.2 / Gradle 9 |
+| Framework | Spring Boot 4.2.0 / Gradle 9 |
 | Database | MySQL 8 + Liquibase (`ddl-auto: none`) |
 | ORM | Spring Data JPA / Hibernate |
 | Auth | Keycloak — OAuth2 Resource Server, JWT RS256 |
@@ -150,6 +150,7 @@ DomainException (sealed)
 | `POST` | `/v1/movement/batch` | Crear hasta 100 movimientos en una sola transacción (todo o nada, respeta `clientId`) |
 | `PATCH` | `/v1/movement/{id}` | Actualización parcial (MapStruct `IGNORE` null) |
 | `DELETE` | `/v1/movement/{id}` | Eliminar movimiento |
+| `DELETE` | `/v1/movement/all` | Eliminar todos los movimientos del usuario que llama (no toca los de otros miembros) |
 | `POST` | `/v1/movement/migrate-exchange-rate` | Solo `ADMIN` — recalcula `exchange_rate` en movimientos que lo tienen `null` |
 
 ### Balance
@@ -259,7 +260,7 @@ Todos los publishers de WS usan `@TransactionalEventListener(phase = AFTER_COMMI
 
 ## Seguridad
 
-- **Principal:** el claim `preferred_username` del JWT (email) se mapea a `Authentication.getName()`. Con ese email se busca el `User` en DB.
+- **Principal:** el claim `preferred_username` del JWT (email) se mapea a `Authentication.getName()`. El usuario se resuelve contra api-identity (`UserService.getMe()`, cacheado en Redis), no hay tabla de usuarios acá.
 - **Keycloak subject:** disponible vía `userService.getCurrentKeycloakId()`. Se usa **solo** para el topic `/topic/workspace/default/{id}`.
 - **Roles:** se leen de `realm_access.roles[]` del JWT. Requiere prefijo `ROLE_`.
 - **CSRF:** deshabilitado — correcto para APIs stateless con JWT.
@@ -287,6 +288,21 @@ Cada dominio tiene servicios separados por responsabilidad:
 
 No existe ningún servicio monolítico tipo `MovementService`.
 
+### Guardar movimientos (`MovementAddService`)
+Un único servicio y un único camino interno (`persist`: guardar → reemplazar ítems → armar el record → publicar el evento). Lo único que cambia entre variantes es el contexto con que se arma el `MovementRecord`:
+
+| Método | Quién lo usa | Contexto |
+|---|---|---|
+| `saveMovement(dto)` | controller (`POST /v1/movement`), ingresos manuales | workspace activo + identity; idempotente por `clientId` |
+| `saveMovements(list)` | `POST /v1/movement/batch` | igual que el anterior, una sola transacción |
+| `saveMovement(dto, workspaceId, ownerId)` | listeners dentro de un request (suscripciones) | identity (nombres de owner y workspace) |
+| `saveSystemMovement(dto, workspaceId, ownerId)` | jobs sin usuario logueado | **sin** llamadas a identity (`contextWithoutIdentity`) |
+
+Las cuotas de crédito del job viven aparte, en `CreditInstallmentService`, y guardan con `saveSystemMovement`.
+
+### Factory vs Assembler (movimientos)
+`MovementFactory` va **DTO de entrada → entidad** (resuelve categorías, moneda, banco, tipo de cambio, ciclo de crédito). `MovementRecordAssembler` va **entidad → `MovementRecord` de respuesta** (agrega nombres de owner/workspace, íconos por workspace, ítems y cierre del resumen); su `Context` se arma una vez por página para no repetir consultas a identity.
+
 ### Factory + Resolver
 `MovementFactory` construye la entidad `Movement` resolviendo todas las FKs (category, currency, bank, user, workspace) a través de `CategoryResolver` y `CurrencyAddService.findBySymbol` (cacheado en Redis, 5h TTL). La resolución de moneda es un único camino compartido — `CurrencyAddService.findBySymbol` normaliza el símbolo (trim + uppercase) y cachea — usado también por Income y Subscription.
 
@@ -298,9 +314,14 @@ Los publishers de WebSocket usan `@TransactionalEventListener(phase = AFTER_COMM
 **Eventos de dominio existentes:**
 | Evento | Publicado por | Escuchado por |
 |---|---|---|
+| `MovementRecord` | `MovementAddService` | `MovementPublishServiceWebSocket` (WS, AFTER_COMMIT), `BudgetThresholdEventHandler`, `InsightThresholdEventHandler`, `StreakEventHandler` |
+| `MovementDeletedEvent` | `MovementDeleteService` | `MovementPublishServiceWebSocket` |
+| `CategoryCorrectedEvent` | `MovementUpdateService` | `CategoryRuleLearningHandler` (aprende reglas de autocategorización) |
+| `CategoryUpdatedEvent` | `WorkspaceCategoryService` | `CategoryPublishServiceWebSocket` |
+| `ServiceAddedEvent` / `ServicePaidEvent` / `ServiceUpdatedEvent` / `ServiceDeletedEvent` | `SubscriptionAddService` | `ServicePublishServiceWebSocket` |
 | `SubscriptionPaidEvent` | `SubscriptionAddService` | `SubscriptionMovementHandler` → crea movimiento DEBITO |
 | `SubscriptionMovementSyncEvent` | `SubscriptionAddService` | `SubscriptionMovementHandler` → delega a `SyncMovementsService` |
-| `MovementDeletedEvent` | `MovementAddService` | `MovementPublishServiceWebSocket` |
+| `NotificationEvent` | `NotificationService` | `NotificationPublishServiceWebSocket` |
 
 ### AOP — Membership Guard (`@RequiresMembership`)
 Todo método de mutación sobre un recurso de workspace compartido **debe** anotarse con `@RequiresMembership`. El aspecto `MembershipCheckAspect` verifica membresía antes de ejecutar.

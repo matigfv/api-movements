@@ -1,6 +1,6 @@
 package api.m2.movements.application.identity;
 
-import api.m2.movements.infrastructure.identity.IdentityGateway;
+import api.m2.movements.infrastructure.identity.IdentityClient;
 import api.m2.movements.domain.settings.UserSettingKey;
 import api.m2.movements.shared.exception.BusinessException;
 import api.m2.movements.dto.identity.AddWorkspaceRecord;
@@ -19,7 +19,7 @@ import java.util.List;
 public class WorkspaceAddService {
     private final UserService userService;
     private final UserSettingService userSettingService;
-    private final IdentityGateway identityGateway;
+    private final IdentityClient identityClient;
     private final IdentityCacheInvalidator identityCacheInvalidator;
 
     @Transactional
@@ -27,14 +27,14 @@ public class WorkspaceAddService {
         if (StringUtils.isAllBlank(addWorkspaceRecord.description())) {
             throw new BusinessException("La descripción del workspace no puede estar vacía");
         }
-        identityGateway.createWorkspaces(List.of(addWorkspaceRecord));
+        identityClient.createWorkspaces(List.of(addWorkspaceRecord));
     }
 
     @Transactional
     public void leaveWorkspace(Long workspaceId) {
         Long userId = userService.getMe().id();
 
-        identityGateway.leaveWorkspace(workspaceId);
+        identityClient.leaveWorkspace(workspaceId);
         identityCacheInvalidator.invalidateAuthorization();
 
         userSettingService.getDefaultWorkspaceId(userId)
@@ -45,7 +45,7 @@ public class WorkspaceAddService {
     }
 
     public void removeMember(Long workspaceId, Long targetUserId) {
-        identityGateway.removeMember(workspaceId, targetUserId);
+        identityClient.removeMember(workspaceId, targetUserId);
         identityCacheInvalidator.invalidateAuthorization();
 
         userSettingService.getDefaultWorkspaceId(targetUserId)

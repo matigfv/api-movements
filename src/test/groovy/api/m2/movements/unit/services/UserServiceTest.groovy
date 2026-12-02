@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.infrastructure.identity.IdentityClient
 import api.m2.movements.dto.identity.UserMe
 import api.m2.movements.shared.exception.PermissionDeniedException
 import api.m2.movements.shared.exception.ServiceException
@@ -20,13 +20,13 @@ import spock.lang.Specification
 
 class UserServiceTest extends Specification {
 
-    IdentityGateway identityGateway = Mock(IdentityGateway)
+    IdentityClient identityClient = Mock(IdentityClient)
     CacheManager cacheManager = new ConcurrentMapCacheManager("names")
 
     UserService service
 
     def setup() {
-        service = new UserService(identityGateway, cacheManager)
+        service = new UserService(identityClient, cacheManager)
     }
 
     def cleanup() {
@@ -94,7 +94,7 @@ class UserServiceTest extends Specification {
     def "getUserNamesByIds - should return a map of user id to given name"() {
         given:
         def ids = [1L, 2L]
-        identityGateway.getUsersByIds(ids) >> [
+        identityClient.getUsersByIds(ids) >> [
                 UserMe.builder()
                         .id(1L)
                         .email("a@a.com")
@@ -120,7 +120,7 @@ class UserServiceTest extends Specification {
 
     def "getUserNamesByIds - should only ask api-identity for the names that are not cached"() {
         given:
-        identityGateway.getUsersByIds([1L]) >> [UserMe.builder()
+        identityClient.getUsersByIds([1L]) >> [UserMe.builder()
                 .id(1L)
                 .email("a@a.com")
                 .givenName("Matias")
@@ -133,7 +133,7 @@ class UserServiceTest extends Specification {
         def result = service.getUserNamesByIds([1L, 2L])
 
         then:
-        1 * identityGateway.getUsersByIds([2L]) >> [UserMe.builder()
+        1 * identityClient.getUsersByIds([2L]) >> [UserMe.builder()
                 .id(2L)
                 .email("b@b.com")
                 .givenName("Ana")
@@ -145,7 +145,7 @@ class UserServiceTest extends Specification {
 
     def "getUserNamesByIds - should not call api-identity at all when every name is cached"() {
         given:
-        identityGateway.getUsersByIds([1L]) >> [UserMe.builder()
+        identityClient.getUsersByIds([1L]) >> [UserMe.builder()
                 .id(1L)
                 .email("a@a.com")
                 .givenName("Matias")
@@ -158,13 +158,13 @@ class UserServiceTest extends Specification {
         def result = service.getUserNamesByIds([1L])
 
         then:
-        0 * identityGateway.getUsersByIds(_)
+        0 * identityClient.getUsersByIds(_)
         result == [1L: "Matias"]
     }
 
     def "getUserNamesByIds - should return an empty map instead of failing when api-identity is unreachable"() {
         given:
-        identityGateway.getUsersByIds(_) >> { throw new ResourceAccessException("read timed out") }
+        identityClient.getUsersByIds(_) >> { throw new ResourceAccessException("read timed out") }
 
         expect:
         service.getUserNamesByIds([1L]) == [:]
@@ -172,7 +172,7 @@ class UserServiceTest extends Specification {
 
     def "getUserNamesByIds - should return an empty map instead of failing on a server error from api-identity"() {
         given:
-        identityGateway.getUsersByIds(_) >> { throw new ServiceException("api-identity caido") }
+        identityClient.getUsersByIds(_) >> { throw new ServiceException("api-identity caido") }
 
         expect:
         service.getUserNamesByIds([1L]) == [:]
@@ -181,7 +181,7 @@ class UserServiceTest extends Specification {
     def "getUserNamesByIds - should retry on the next call after a failure, because failures are not cached"() {
         given:
         def calls = 0
-        identityGateway.getUsersByIds([1L]) >> {
+        identityClient.getUsersByIds([1L]) >> {
             if (calls++ == 0) {
                 throw new ResourceAccessException("read timed out")
             }
@@ -205,7 +205,7 @@ class UserServiceTest extends Specification {
 
     def "getUserNamesByIds - should skip users without a given name instead of failing"() {
         given:
-        identityGateway.getUsersByIds([1L, 2L]) >> [
+        identityClient.getUsersByIds([1L, 2L]) >> [
                 UserMe.builder().id(1L).email("a@a.com").userType("ADMIN").build(),
                 UserMe.builder()
                         .id(2L)

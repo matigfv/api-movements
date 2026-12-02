@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.infrastructure.identity.IdentityClient
 import api.m2.movements.dto.identity.UserMe
 import api.m2.movements.domain.identity.InvitationStatus
 import api.m2.movements.domain.identity.WorkspaceRole
@@ -19,13 +19,13 @@ import spock.lang.Specification
 
 class WorkspaceQueryServiceTest extends Specification {
 
-    IdentityGateway identityGateway = Mock(IdentityGateway)
+    IdentityClient identityClient = Mock(IdentityClient)
     UserService userService = Mock(UserService)
 
     WorkspaceQueryService service
 
     def setup() {
-        service = new WorkspaceQueryService(identityGateway, userService)
+        service = new WorkspaceQueryService(identityClient, userService)
     }
 
     def userMe(WorkspaceRole role) {
@@ -46,7 +46,7 @@ class WorkspaceQueryServiceTest extends Specification {
 
     def "findWorkspaceNameById - should return the name of the workspace"() {
         given:
-        identityGateway.getWorkspaces() >> [
+        identityClient.getWorkspaces() >> [
                 WorkspaceMemberDTO.builder()
                         .id(1L)
                         .workspaceId(20L)
@@ -75,7 +75,7 @@ class WorkspaceQueryServiceTest extends Specification {
 
     def "findWorkspaceNameById - should return null instead of failing when api-identity is unreachable"() {
         given:
-        identityGateway.getWorkspaces() >> { throw new ResourceAccessException("read timed out") }
+        identityClient.getWorkspaces() >> { throw new ResourceAccessException("read timed out") }
 
         expect:
         service.findWorkspaceNameById(10L) == null
@@ -83,7 +83,7 @@ class WorkspaceQueryServiceTest extends Specification {
 
     def "findWorkspaceNameById - should return null instead of failing on a server error from api-identity"() {
         given:
-        identityGateway.getWorkspaces() >> { throw new ServiceException("api-identity caido") }
+        identityClient.getWorkspaces() >> { throw new ServiceException("api-identity caido") }
 
         expect:
         service.findWorkspaceNameById(10L) == null
@@ -91,7 +91,7 @@ class WorkspaceQueryServiceTest extends Specification {
 
     def "findWorkspaceNameById - should still fail when the workspace is not one of the caller's"() {
         given:
-        identityGateway.getWorkspaces() >> []
+        identityClient.getWorkspaces() >> []
 
         when:
         service.findWorkspaceNameById(10L)
@@ -133,9 +133,9 @@ class WorkspaceQueryServiceTest extends Specification {
         thrown(PermissionDeniedException)
     }
 
-    def "verifyUserIsMemberOfWorkspace - should not throw when IdentityGateway confirms membership"() {
+    def "verifyUserIsMemberOfWorkspace - should not throw when IdentityClient confirms membership"() {
         given:
-        identityGateway.verifyMembership(1L, 42L) >> {}
+        identityClient.verifyMembership(1L, 42L) >> {}
 
         when:
         service.verifyUserIsMemberOfWorkspace(1L, 42L)
@@ -144,9 +144,9 @@ class WorkspaceQueryServiceTest extends Specification {
         noExceptionThrown()
     }
 
-    def "verifyUserIsMemberOfWorkspace - should throw PermissionDeniedException when IdentityGateway rejects membership"() {
+    def "verifyUserIsMemberOfWorkspace - should throw PermissionDeniedException when IdentityClient rejects membership"() {
         given:
-        identityGateway.verifyMembership(1L, 99L) >> {
+        identityClient.verifyMembership(1L, 99L) >> {
             throw HttpClientErrorException.create(HttpStatus.NOT_FOUND, "Not Found", null, null, null)
         }
 
@@ -157,7 +157,7 @@ class WorkspaceQueryServiceTest extends Specification {
         thrown(PermissionDeniedException)
     }
 
-    def "getMyInvitations - should delegate to IdentityGateway"() {
+    def "getMyInvitations - should delegate to IdentityClient"() {
         given:
         def now = java.time.LocalDateTime.now()
         def expected = [WorkspaceInvitationDTO.builder()
@@ -169,7 +169,7 @@ class WorkspaceQueryServiceTest extends Specification {
                 .role(WorkspaceRole.COLLABORATOR)
                 .createdAt(now)
                 .build()]
-        identityGateway.getInvitations() >> expected
+        identityClient.getInvitations() >> expected
 
         when:
         def result = service.getMyInvitations()
@@ -178,7 +178,7 @@ class WorkspaceQueryServiceTest extends Specification {
         result == expected
     }
 
-    def "getSentInvitations - should delegate to IdentityGateway"() {
+    def "getSentInvitations - should delegate to IdentityClient"() {
         given:
         def now = java.time.LocalDateTime.now()
         def expected = [WorkspaceSentInvitationDTO.builder()
@@ -190,7 +190,7 @@ class WorkspaceQueryServiceTest extends Specification {
                 .role(WorkspaceRole.COLLABORATOR)
                 .createdAt(now)
                 .build()]
-        identityGateway.getSentInvitations() >> expected
+        identityClient.getSentInvitations() >> expected
 
         when:
         def result = service.getSentInvitations()
@@ -199,11 +199,11 @@ class WorkspaceQueryServiceTest extends Specification {
         result == expected
     }
 
-    def "cancelInvitation - should delegate to IdentityGateway"() {
+    def "cancelInvitation - should delegate to IdentityClient"() {
         when:
         service.cancelInvitation(5L)
 
         then:
-        1 * identityGateway.cancelInvitation(5L)
+        1 * identityClient.cancelInvitation(5L)
     }
 }

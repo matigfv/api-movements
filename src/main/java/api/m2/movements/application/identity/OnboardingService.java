@@ -1,6 +1,6 @@
 package api.m2.movements.application.identity;
 
-import api.m2.movements.infrastructure.identity.IdentityGateway;
+import api.m2.movements.infrastructure.identity.IdentityClient;
 import api.m2.movements.domain.settings.UserSettingKey;
 import api.m2.movements.dto.currencies.CurrencyRecord;
 import api.m2.movements.dto.currencies.CurrencyToAdd;
@@ -37,7 +37,7 @@ public class OnboardingService {
     private final UserSettingService userSettingService;
     private final CurrencyAddService currencyAddService;
     private final WorkspaceCurrencyService workspaceCurrencyService;
-    private final IdentityGateway identityGateway;
+    private final IdentityClient identityClient;
 
     @Transactional(rollbackFor = Exception.class)
     public void finish(OnBoardingForm onBoardingForm) {
@@ -45,7 +45,7 @@ public class OnboardingService {
         var workspacesToAdd = this.buildWorkspacesToAdd(onBoardingForm.workspacesToAdd());
         var defaultWorkspaceName = this.resolveDefaultWorkspaceName(onBoardingForm.workspacesToAdd());
 
-        var onboardingResult = identityGateway.startOnboarding(OnboardingStartRequest.builder().user(userToAdd).workspaces(workspacesToAdd).build());
+        var onboardingResult = identityClient.startOnboarding(OnboardingStartRequest.builder().user(userToAdd).workspaces(workspacesToAdd).build());
         var user = onboardingResult.user();
 
         var defaultWorkspace = onboardingResult.workspaces().stream()
@@ -144,6 +144,6 @@ public class OnboardingService {
     }
 
     public void markTourAsSeen() {
-        identityGateway.markTourAsSeen();
+        identityClient.markTourAsSeen();
     }
 }

@@ -1,7 +1,7 @@
 package api.m2.movements.unit.services
 
 
-import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.infrastructure.identity.IdentityClient
 import api.m2.movements.domain.identity.UserType
 import api.m2.movements.shared.exception.PermissionDeniedException
 
@@ -15,12 +15,12 @@ import spock.lang.Specification
 
 class UserAddServiceTest extends Specification {
 
-    IdentityGateway identityGateway = Mock(IdentityGateway)
+    IdentityClient identityClient = Mock(IdentityClient)
 
     UserAddService service
 
     def setup() {
-        service = new UserAddService(identityGateway)
+        service = new UserAddService(identityClient)
     }
 
     def cleanup() {
@@ -43,7 +43,7 @@ class UserAddServiceTest extends Specification {
         result.familyName() == familyName
         result.isFirstLogin() == true
         result.userType() == UserType.PERSONAL
-        0 * identityGateway._
+        0 * identityClient._
     }
 
     def "buildUserToAdd - should build the payload with null givenName and familyName when not in JWT"() {
@@ -90,12 +90,12 @@ class UserAddServiceTest extends Specification {
         thrown(PermissionDeniedException)
     }
 
-    def "changeUserFirstLoginStatus - should delegate to IdentityGateway"() {
+    def "changeUserFirstLoginStatus - should delegate to IdentityClient"() {
         when:
         service.changeUserFirstLoginStatus(1L)
 
         then:
-        1 * identityGateway.changeUserFirstLoginStatus(1L)
+        1 * identityClient.changeUserFirstLoginStatus(1L)
     }
 
     private void setupJwtSecurityContext(String email, String givenName, String familyName) {

@@ -1,6 +1,7 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.infrastructure.identity.IdentityGateway
+import api.m2.movements.dto.identity.SetDefaultWorkspaceRequest
+import api.m2.movements.infrastructure.identity.IdentityClient
 import api.m2.movements.domain.banks.Bank
 import api.m2.movements.shared.exception.PermissionDeniedException
 import api.m2.movements.shared.exception.ServiceException
@@ -23,13 +24,13 @@ class UserSettingServiceTest extends Specification {
     UserSettingRepository userSettingRepository = Mock(UserSettingRepository)
     UserService userService = Mock(UserService)
     BankRepository bankRepository = Mock(BankRepository)
-    IdentityGateway identityGateway = Mock(IdentityGateway)
+    IdentityClient identityClient = Mock(IdentityClient)
     CreditCycleService creditCycleService = Mock(CreditCycleService)
 
     UserSettingService service
 
     def setup() {
-        service = new UserSettingService(userSettingRepository, userService, bankRepository, identityGateway, creditCycleService)
+        service = new UserSettingService(userSettingRepository, userService, bankRepository, identityClient, creditCycleService)
     }
 
     def userMeWithDefault(Long id, Long defaultWorkspaceId) {
@@ -61,7 +62,7 @@ class UserSettingServiceTest extends Specification {
         then:
         result == Optional.of(10L)
         0 * userSettingRepository._
-        0 * identityGateway._
+        0 * identityClient._
     }
 
     def "resolveDefaultWorkspaceId - should migrate the local default to identity and evict the cached me when identity has none"() {
@@ -73,14 +74,14 @@ class UserSettingServiceTest extends Specification {
 
         then:
         result == Optional.of(7L)
-        1 * identityGateway.setDefaultWorkspace(7L)
+        1 * identityClient.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(7L).build())
         1 * userService.evictMe()
     }
 
     def "resolveDefaultWorkspaceId - should fall back to the local default when the migration PUT fails"() {
         given:
         userSettingRepository.findByUserIdAndSettingKey(1L, UserSettingKey.DEFAULT_WORKSPACE) >> Optional.of(localDefault(7L))
-        identityGateway.setDefaultWorkspace(7L) >> { throw new ServiceException("identity down") }
+        identityClient.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(7L).build()) >> { throw new ServiceException("identity down") }
 
         when:
         def result = service.resolveDefaultWorkspaceId(userMeWithDefault(1L, null))
@@ -100,7 +101,7 @@ class UserSettingServiceTest extends Specification {
 
         then:
         result.isEmpty()
-        0 * identityGateway._
+        0 * identityClient._
     }
 
     def "resolveDefaultWorkspaceId - should tolerate a me without metadata"() {
@@ -137,7 +138,7 @@ class UserSettingServiceTest extends Specification {
 
         then:
         result.value() == 7L
-        1 * identityGateway.setDefaultWorkspace(7L)
+        1 * identityClient.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(7L).build())
     }
 
     def "getByKey - should throw EntityNotFoundException when DEFAULT_WORKSPACE is set nowhere"() {
@@ -157,7 +158,7 @@ class UserSettingServiceTest extends Specification {
         def calls = []
         userService.getMe() >> userMeWithDefault(1L, null)
         userSettingRepository.findByUserIdAndSettingKey(1L, UserSettingKey.DEFAULT_WORKSPACE) >> Optional.empty()
-        identityGateway.setDefaultWorkspace(20L) >> { calls << "identity" }
+        identityClient.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(20L).build()) >> { calls << "identity" }
         userService.evictMe() >> { calls << "evict" }
         userSettingRepository.saveAndFlush(_ as UserSetting) >> { calls << "save"; localDefault(20L) }
 
@@ -172,7 +173,7 @@ class UserSettingServiceTest extends Specification {
     def "upsert - should propagate identity's rejection and store nothing locally"() {
         given:
         userService.getMe() >> userMeWithDefault(1L, null)
-        identityGateway.setDefaultWorkspace(20L) >> { throw new PermissionDeniedException("not a member") }
+        identityClient.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(20L).build()) >> { throw new PermissionDeniedException("not a member") }
 
         when:
         service.upsert(UserSettingKey.DEFAULT_WORKSPACE, 20L)
@@ -196,13 +197,13 @@ class UserSettingServiceTest extends Specification {
         service.upsert(UserSettingKey.DEFAULT_BANK, 5L)
 
         then:
-        0 * identityGateway._
+        0 * identityClient._
         0 * userService.evictMe()
     }
 
     def "pushDefaultToIdentity - should swallow a failure so onboarding keeps working"() {
         given:
-        identityGateway.setDefaultWorkspace(7L) >> { throw new ServiceException("identity down") }
+        identityClient.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(7L).build()) >> { throw new ServiceException("identity down") }
 
         when:
         service.pushDefaultToIdentity(7L)

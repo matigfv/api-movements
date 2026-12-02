@@ -20,7 +20,6 @@ import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.movements.MovementAddService
 import api.m2.movements.application.movements.MovementFactory
 import api.m2.movements.application.movements.MovementItemService
-import api.m2.movements.application.movements.MovementPersister
 import api.m2.movements.application.movements.MovementRecordAssembler
 import api.m2.movements.application.identity.UserService
 import api.m2.movements.application.identity.WorkspaceQueryService
@@ -52,8 +51,8 @@ class MovementAddServiceTest extends Specification {
         service = new MovementAddService(
                 movementRepository,
                 movementFactory,
+                movementItemService,
                 eventPublisher,
-                new MovementPersister(movementRepository, movementItemService, eventPublisher),
                 new MovementRecordAssembler(movementMapper, Mappers.getMapper(CategoryMapper),
                         workspaceCategoryRepository, workspaceQueryService, userService)
         )
@@ -258,6 +257,55 @@ class MovementAddServiceTest extends Specification {
         then:
         thrown(PermissionDeniedException)
         0 * movementRepository.save(_ as Movement)
+    }
+
+    def "saveSystemMovement - should save and publish the movement without identity metadata"() {
+        given:
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Ingreso recurrente")
+                .categories(["HOGAR"])
+                .type("INGRESO")
+                .currency("ARS")
+                .build()
+        def movement = buildMovementWithCategory(1L)
+        movementFactory.create(dto, 1L, 10L) >> movement
+        movementRepository.save(movement) >> movement
+
+        when:
+        def result = service.saveSystemMovement(dto, 1L, 10L)
+
+        then:
+        1 * eventPublisher.publishEvent(_ as MovementRecord)
+        0 * workspaceQueryService.findWorkspaceNameById(_ as Long)
+        0 * userService.getUserNamesByIds(_ as List<Long>)
+        result.metadata().workspace() == WorkspaceBaseRecord.builder().id(1L).build()
+        result.metadata().owner().id() == 10L
+        result.metadata().owner().givenName() == null
+    }
+
+    def "saveSystemMovement - should publish MovementRecord with the workspace's category icons"() {
+        given:
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Cuota")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .build()
+        def movement = buildMovementWithCategory(1L)
+        movementFactory.create(dto, 1L, 10L) >> movement
+        movementRepository.save(movement) >> movement
+
+        when:
+        def result = service.saveSystemMovement(dto, 1L, 10L)
+
+        then:
+        1 * workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> [workspaceCategoryFor(movement)]
+        result.categories().first().iconName() == "ShoppingCartOutlined"
+        result.categories().first().iconColor() == "#ff0000"
     }
 
     def "saveMovements - should save every movement and return one record per item in order"() {

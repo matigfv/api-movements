@@ -16,7 +16,7 @@ public class CreditInstallmentJob {
 
     private final SingleExecution execution = new SingleExecution();
 
-    private final SystemMovementAddService systemMovementAddService;
+    private final CreditInstallmentService creditInstallmentService;
 
     @Scheduled(cron = "0 30 6 1 * *")
     public void generateNextInstallments() {
@@ -27,7 +27,7 @@ public class CreditInstallmentJob {
 
     private void generate() {
         var previousMonth = YearMonth.now(ZoneOffset.UTC).minusMonths(1);
-        int count = systemMovementAddService.generateNextCreditInstallments(previousMonth);
+        int count = creditInstallmentService.generateNextCreditInstallments(previousMonth);
         log.info("Cuotas de crédito generadas: {} (a partir de movimientos de {})", count, previousMonth);
     }
 }

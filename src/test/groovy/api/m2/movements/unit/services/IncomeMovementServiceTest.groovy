@@ -15,7 +15,6 @@ import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.application.currencies.CurrencyAddService
 import api.m2.movements.application.income.IncomeMovementService
 import api.m2.movements.application.movements.MovementAddService
-import api.m2.movements.application.movements.SystemMovementAddService
 import spock.lang.Specification
 
 import java.time.LocalDate
@@ -27,7 +26,6 @@ class IncomeMovementServiceTest extends Specification {
     MovementRepository movementRepository = Mock(MovementRepository)
     CurrencyAddService currencyAddService = Mock(CurrencyAddService)
     MovementAddService movementAddService = Mock(MovementAddService)
-    SystemMovementAddService systemMovementAddService = Mock(SystemMovementAddService)
 
     IncomeMovementService service
 
@@ -38,8 +36,7 @@ class IncomeMovementServiceTest extends Specification {
                 incomeRepository,
                 movementRepository,
                 currencyAddService,
-                movementAddService,
-                systemMovementAddService
+                movementAddService
         )
         movementRepository.findIncomesByOwnerAndDescriptionBetween(
                 _ as Long, _ as String, _ as LocalDate, _ as LocalDate) >> { storedRecurring }
@@ -167,7 +164,7 @@ class IncomeMovementServiceTest extends Specification {
 
         then:
         count == 2
-        2 * systemMovementAddService.saveMovement(_ as MovementToAdd, 10L, 1L)
+        2 * movementAddService.saveSystemMovement(_ as MovementToAdd, 10L, 1L)
     }
 
     def existingRecurring(Long workspaceId, String amount, String symbol, String bank) {
@@ -200,7 +197,7 @@ class IncomeMovementServiceTest extends Specification {
         1 * movementRepository.findIncomesByOwnerAndDescriptionBetween(
                 1L, "Ingreso recurrente", _ as LocalDate, _ as LocalDate) >> [existingRecurring(10L, "100000", "ARS", "GALICIA")]
         count == 0
-        0 * systemMovementAddService.saveMovement(_, _, _)
+        0 * movementAddService.saveSystemMovement(_, _, _)
     }
 
     def "generateRecurringIncomeForUser - should generate only the incomes missing this month"() {
@@ -232,7 +229,7 @@ class IncomeMovementServiceTest extends Specification {
         1 * movementRepository.findIncomesByOwnerAndDescriptionBetween(
                 1L, "Ingreso recurrente", _ as LocalDate, _ as LocalDate) >> [existingRecurring(10L, "100000", "ARS", "GALICIA")]
         count == 1
-        1 * systemMovementAddService.saveMovement({ it.amount() == new BigDecimal("50000.00") }, 10L, 1L)
+        1 * movementAddService.saveSystemMovement({ it.amount() == new BigDecimal("50000.00") }, 10L, 1L)
     }
 
     def "generateRecurringIncomeForUser - should keep two identical incomes distinct when only one was generated"() {
@@ -264,7 +261,7 @@ class IncomeMovementServiceTest extends Specification {
         1 * movementRepository.findIncomesByOwnerAndDescriptionBetween(
                 1L, "Ingreso recurrente", _ as LocalDate, _ as LocalDate) >> [existingRecurring(10L, "100", "ARS", "GALICIA")]
         count == 1
-        1 * systemMovementAddService.saveMovement(_ as MovementToAdd, 10L, 1L)
+        1 * movementAddService.saveSystemMovement(_ as MovementToAdd, 10L, 1L)
     }
 
     def "generateRecurringIncomeForUser - running it twice generates the incomes only once"() {
@@ -280,7 +277,7 @@ class IncomeMovementServiceTest extends Specification {
                 .userId(1L)
                 .build()
         incomeRepository.findAllByUserId(1L) >> [income]
-        systemMovementAddService.saveMovement(_ as MovementToAdd, _ as Long, _ as Long) >> { args ->
+        movementAddService.saveSystemMovement(_ as MovementToAdd, _ as Long, _ as Long) >> { args ->
             storedRecurring << existingRecurring(10L, "100", "ARS", "GALICIA")
             null
         }
@@ -303,7 +300,7 @@ class IncomeMovementServiceTest extends Specification {
 
         then:
         count == 0
-        0 * systemMovementAddService.saveMovement(_ as MovementToAdd, _ as Long, _ as Long)
+        0 * movementAddService.saveSystemMovement(_ as MovementToAdd, _ as Long, _ as Long)
     }
 
     def "generateRecurringIncomeForUser - should create movement with correct data"() {
@@ -325,7 +322,7 @@ class IncomeMovementServiceTest extends Specification {
         service.generateRecurringIncomeForUser(1L)
 
         then:
-        1 * systemMovementAddService.saveMovement(_ as MovementToAdd, 5L, 1L) >> { List args ->
+        1 * movementAddService.saveSystemMovement(_ as MovementToAdd, 5L, 1L) >> { List args ->
             def m = args[0] as MovementToAdd
             assert m.amount() == new BigDecimal("2500.00")
             assert m.date() == LocalDate.now(ZoneOffset.UTC)
@@ -366,7 +363,7 @@ class IncomeMovementServiceTest extends Specification {
 
         then:
         count == 2
-        1 * systemMovementAddService.saveMovement({ MovementToAdd m -> m.amount() == new BigDecimal("80000.00") }, 10L, 1L)
-        1 * systemMovementAddService.saveMovement({ MovementToAdd m -> m.amount() == new BigDecimal("20000.00") }, 20L, 1L)
+        1 * movementAddService.saveSystemMovement({ MovementToAdd m -> m.amount() == new BigDecimal("80000.00") }, 10L, 1L)
+        1 * movementAddService.saveSystemMovement({ MovementToAdd m -> m.amount() == new BigDecimal("20000.00") }, 20L, 1L)
     }
 }

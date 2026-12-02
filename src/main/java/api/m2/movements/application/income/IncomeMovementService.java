@@ -14,7 +14,6 @@ import api.m2.movements.domain.income.IncomeRepository;
 import api.m2.movements.domain.movements.MovementRepository;
 import api.m2.movements.application.currencies.CurrencyAddService;
 import api.m2.movements.application.movements.MovementAddService;
-import api.m2.movements.application.movements.SystemMovementAddService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,7 +36,6 @@ public class IncomeMovementService {
     private final MovementRepository movementRepository;
     private final CurrencyAddService currencyAddService;
     private final MovementAddService movementAddService;
-    private final SystemMovementAddService systemMovementAddService;
 
     public void addIngreso(@Valid IncomeToAdd incomeToAdd) {
         var currency = currencyAddService.findBySymbol(incomeToAdd.currency().symbol());
@@ -75,7 +73,7 @@ public class IncomeMovementService {
             if (alreadyGenerated.consume(key)) {
                 continue;
             }
-            systemMovementAddService.saveMovement(
+            movementAddService.saveSystemMovement(
                     this.buildIncomeMovement(income.getAmount(), income.getCurrency().getSymbol(),
                             income.getBank().getDescription(), RECURRING_INCOME_DESCRIPTION),
                     income.getWorkspaceId(),

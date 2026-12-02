@@ -6,7 +6,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 @Slf4j
 @RequiredArgsConstructor
-public abstract class WebSocketMessageService implements MessageInterface {
+public abstract class WebSocketMessageService {
     private final SimpMessagingTemplate messagingTemplate;
 
     public void publish(Object result, String topic, EventType eventType) {

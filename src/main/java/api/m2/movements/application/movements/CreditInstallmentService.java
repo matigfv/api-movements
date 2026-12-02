@@ -4,8 +4,6 @@ import lombok.Builder;
 import api.m2.movements.domain.movements.Movement;
 import api.m2.movements.shared.util.GeneratedLedger;
 import api.m2.movements.dto.category.CategoryUpdateRecord;
-import api.m2.movements.dto.movements.MovementItemDto;
-import api.m2.movements.dto.movements.MovementRecord;
 import api.m2.movements.dto.movements.MovementToAdd;
 import api.m2.movements.domain.movements.MovementRepository;
 import lombok.RequiredArgsConstructor;
@@ -21,26 +19,10 @@ import java.util.List;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class SystemMovementAddService {
+public class CreditInstallmentService {
 
     private final MovementRepository movementRepository;
-    private final MovementFactory movementFactory;
-    private final MovementPersister movementPersister;
-    private final MovementRecordAssembler assembler;
-
-    @Transactional
-    public MovementRecord saveMovement(MovementToAdd dto, Long workspaceId, Long ownerId) {
-        var movementRecord = movementPersister.persistAndPublish(
-                movementFactory.create(dto, workspaceId, ownerId), dto, this::enrich);
-
-        log.info("Movimiento de sistema guardado: id={}, type={}", movementRecord.id(), dto.type());
-        return movementRecord;
-    }
-
-    private MovementRecord enrich(Movement movement, List<MovementItemDto> items) {
-        var context = assembler.contextWithoutIdentity(movement.getWorkspaceId());
-        return assembler.assemble(movement, context, items);
-    }
+    private final MovementAddService movementAddService;
 
     @Transactional
     public int generateNextCreditInstallments(YearMonth statementMonth) {
@@ -53,7 +35,7 @@ public class SystemMovementAddService {
             if (alreadyGenerated.consume(this.installmentKey(previous, previous.getCuotaActual() + 1))) {
                 continue;
             }
-            this.saveMovement(this.buildNextInstallment(previous, targetMonth),
+            movementAddService.saveSystemMovement(this.buildNextInstallment(previous, targetMonth),
                     previous.getWorkspaceId(), previous.getOwnerId());
             generated++;
         }

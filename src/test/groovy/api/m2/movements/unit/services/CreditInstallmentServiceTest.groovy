@@ -1,6 +1,5 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.banks.Bank
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
@@ -13,14 +12,13 @@ import api.m2.movements.application.movements.MovementMapperImpl
 import api.m2.movements.dto.category.CategoryUpdateRecord
 import api.m2.movements.dto.movements.MovementRecord
 import api.m2.movements.dto.movements.MovementToAdd
-import api.m2.movements.dto.identity.WorkspaceBaseRecord
 import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.movements.MovementFactory
 import api.m2.movements.application.movements.MovementItemService
-import api.m2.movements.application.movements.MovementPersister
+import api.m2.movements.application.movements.MovementAddService
 import api.m2.movements.application.movements.MovementRecordAssembler
-import api.m2.movements.application.movements.SystemMovementAddService
+import api.m2.movements.application.movements.CreditInstallmentService
 import api.m2.movements.application.identity.UserService
 import api.m2.movements.application.identity.WorkspaceQueryService
 import org.mapstruct.factory.Mappers
@@ -31,7 +29,7 @@ import spock.lang.Specification
 import java.time.LocalDate
 import java.time.YearMonth
 
-class SystemMovementAddServiceTest extends Specification {
+class CreditInstallmentServiceTest extends Specification {
 
     MovementRepository movementRepository = Mock(MovementRepository)
     MovementFactory movementFactory = Mock(MovementFactory)
@@ -41,7 +39,7 @@ class SystemMovementAddServiceTest extends Specification {
     WorkspaceQueryService workspaceQueryService = Mock(WorkspaceQueryService)
     UserService userService = Mock(UserService)
 
-    SystemMovementAddService service
+    CreditInstallmentService service
 
     def storedInstallments = []
 
@@ -50,12 +48,15 @@ class SystemMovementAddServiceTest extends Specification {
         ReflectionTestUtils.setField(movementMapper, "categoryMapper", Mappers.getMapper(CategoryMapper))
         ReflectionTestUtils.setField(movementMapper, "currencyMapper", Mappers.getMapper(CurrencyMapper))
 
-        service = new SystemMovementAddService(
+        service = new CreditInstallmentService(
                 movementRepository,
-                movementFactory,
-                new MovementPersister(movementRepository, movementItemService, eventPublisher),
-                new MovementRecordAssembler(movementMapper, Mappers.getMapper(CategoryMapper),
-                        workspaceCategoryRepository, workspaceQueryService, userService)
+                new MovementAddService(
+                        movementRepository,
+                        movementFactory,
+                        movementItemService,
+                        eventPublisher,
+                        new MovementRecordAssembler(movementMapper, Mappers.getMapper(CategoryMapper),
+                                workspaceCategoryRepository, workspaceQueryService, userService))
         )
         workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(_ as Long) >> []
         movementItemService.getItems(_ as Long) >> []
@@ -76,65 +77,6 @@ class SystemMovementAddServiceTest extends Specification {
                 .currency(Currency.builder().id(1L).symbol("ARS").build())
                 .ownerId(10L)
                 .build()
-    }
-
-    def workspaceCategoryFor(Movement movement) {
-        return WorkspaceCategory.builder()
-                .workspaceId(movement.workspaceId)
-                .category(movement.categories.first())
-                .iconName("ShoppingCartOutlined")
-                .iconColor("#ff0000")
-                .build()
-    }
-
-    def "saveMovement - should save and publish the movement without identity metadata"() {
-        given:
-        def dto = MovementToAdd.builder()
-                .amount(new BigDecimal("500.00"))
-                .date(LocalDate.now())
-                .description("Ingreso recurrente")
-                .categories(["HOGAR"])
-                .type("INGRESO")
-                .currency("ARS")
-                .build()
-        def movement = buildMovement(1L)
-
-        movementFactory.create(dto, 1L, 10L) >> movement
-        movementRepository.save(movement) >> movement
-
-        when:
-        def result = service.saveMovement(dto, 1L, 10L)
-
-        then:
-        1 * eventPublisher.publishEvent(_ as MovementRecord)
-        0 * workspaceQueryService.findWorkspaceNameById(_ as Long)
-        0 * userService.getUserNamesByIds(_ as List<Long>)
-        result.metadata().workspace() == WorkspaceBaseRecord.builder().id(1L).build()
-        result.metadata().owner().id() == 10L
-        result.metadata().owner().givenName() == null
-    }
-
-    def "saveMovement - should publish MovementRecord with the workspace's category icons"() {
-        given:
-        def dto = MovementToAdd.builder()
-                .amount(new BigDecimal("500.00"))
-                .date(LocalDate.now())
-                .description("Cuota")
-                .categories(["HOGAR"])
-                .type("GASTO")
-                .currency("ARS")
-                .build()
-        def movement = buildMovement(1L)
-        movementFactory.create(dto, 1L, 10L) >> movement
-        movementRepository.save(movement) >> movement
-
-        when:
-        def result = service.saveMovement(dto, 1L, 10L)
-
-        then:
-        1 * workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> [workspaceCategoryFor(movement)]
-        result.categories().first().iconName() == "ShoppingCartOutlined"
-        result.categories().first().iconColor() == "#ff0000"
     }
 
     def buildCreditoMovement(Integer cuotaActual, Integer cuotasTotales, LocalDate lastCreditPayment) {

@@ -1,5 +1,8 @@
 package api.m2.movements.shared.config;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CachingConfigurer;
+import org.springframework.cache.interceptor.CacheErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -15,7 +18,8 @@ import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import java.time.Duration;
 
 @Configuration
-public class CacheConfiguration {
+@RequiredArgsConstructor
+public class CacheConfiguration implements CachingConfigurer {
 
     public static final String CURRENCY_CACHE = "currency";
     public static final String NAMES_CACHE = "names";
@@ -27,6 +31,13 @@ public class CacheConfiguration {
     private static final Duration IDENTITY_TTL = Duration.ofHours(5);
     private static final Duration WORKSPACE_ROLE_TTL = Duration.ofMinutes(2);
     private static final Duration NAMES_TTL = Duration.ofMinutes(10);
+
+    private final EvictingCacheErrorHandler errorHandler;
+
+    @Override
+    public CacheErrorHandler errorHandler() {
+        return this.errorHandler;
+    }
 
     @Bean
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {

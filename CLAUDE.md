@@ -1,6 +1,6 @@
-# api-movements — AGENTS.md
+# api-movements
 
-Backend de gestión de finanzas personales. Permite registrar movimientos, suscripciones, ingresos, inversiones y cuentas compartidas con actualizaciones en tiempo real vía WebSocket.
+Backend de gestión de finanzas personales. Permite registrar movimientos, suscripciones, ingresos, presupuestos, metas y cuentas compartidas con actualizaciones en tiempo real vía WebSocket.
 
 > **Producción:** `https://movement.eva-core.com`
 
@@ -15,10 +15,10 @@ Backend de gestión de finanzas personales. Permite registrar movimientos, suscr
 | Database | MySQL 8 + Liquibase (`ddl-auto: none`) |
 | ORM | Spring Data JPA / Hibernate |
 | Auth | Keycloak — OAuth2 Resource Server, JWT RS256 |
-| Messaging | WebSocket STOMP/SockJS + RabbitMQ/AMQP (`RabbitConfig`: consume `identity.topic`/`identity.invitation.sent` de api-identity y reenvía por WebSocket a `/topic/invitations/{email}/new`) |
+| Messaging | WebSocket STOMP/SockJS + RabbitMQ/AMQP (`RabbitConfig`: consume eventos de `identity.topic` publicados por api-identity — invitación recibida/aceptada, miembro removido — y los reenvía por WebSocket) |
 | Mapping | MapStruct 1.6.3 (`componentModel = "spring"`) |
 | Boilerplate | Lombok (`@Data`, `@Builder`, `@RequiredArgsConstructor`) |
-| Cache | Caffeine (in-memory, 5h TTL currency / 1h Yahoo Finance prices) |
+| Cache | Redis (`RedisCacheManager`): `currency` 5h, `identity` 5h, `workspace-role` 2m, `names` 10m. `EvictingCacheErrorHandler` descarta entradas ilegibles (p. ej. tras mover una clase de paquete) en vez de fallar |
 | PDF parsing | Apache PDFBox 3.0.6 |
 | API docs | SpringDoc OpenAPI 3 (`/docs`) |
 | Testing | Spock 2.4 + Testcontainers (MySQL) + Mockito |
@@ -96,22 +96,24 @@ infrastructure/movements/datasource/jpa/MovementJpaRepository  ← Spring Data (
 
 ## Entidades y Relaciones Clave
 
-| Entity | Campos relevantes | Relaciones |
-|---|---|---|
-| `User` | `id: Long` (PK auto-increment), `email`, `isFirstLogin`, `userType`, `givenName`, `familyName` | base de todo |
-| `Workspace` | `id`, `name` | `owner → User`, `members → WorkspaceMember[]` |
-| `WorkspaceMember` | `role: WorkspaceRole` | `user → User`, `workspace → Workspace` |
-| `WorkspaceInvitation` | `status: InvitationStatus` | `user → User` (invitado), `invitedBy → User`, `workspace → Workspace` |
-| `Movement` | `amount`, `date`, `type`, `description`, `cuotaActual/Total` | `owner → User`, `workspace → Workspace`, `category`, `currency`, `bank` |
-| `Income` | `amount` | `user → User`, `bank → Bank`, `currency`, `workspace → Workspace` |
-| `Subscription` | `description`, `amount`, `lastPayment`, `@Transient isPaid()` | `owner → User`, `workspace → Workspace`, `currency` |
-| `Budget` | `amount`, `month`, `year` | `workspace → Workspace`, `category` |
-| `Investment` | `amount`, `startDate`, `endDate`, `symbol`, `tna` | `investmentType → InvestmentType`, `currency`, `workspace`, `owner → User` |
-| `InvestmentType` | `name`, `iconName`, `iconColor`, `category: InvestmentCategory` | `workspace → Workspace` |
-| `UserBank` | `createdAt` | `user → User`, `bank → Bank` |
-| `UserSetting` | `settingKey: UserSettingKey`, `settingValue: Long` | `user → User` |
+`User` y `Workspace` ya **no** son entidades de este servicio: viven en `api-identity` y se acceden por `IdentityClient` (`infrastructure/identity`). Acá se guardan solo sus ids (`ownerId`, `userId`, `workspaceId`: `Long`).
 
-> **IMPORTANTE:** `User.id` es un `Long` auto-incremental de DB. El Keycloak subject (`sub` del JWT) es un UUID `String` separado. **No son intercambiables.**
+| Entity | Campos relevantes | Relaciones / notas |
+|---|---|---|
+| `Movement` | `amount`, `date`, `type`, `description`, `cuotaActual/Total`, `creditCycle`, `cashDate` (columna generada) | `ownerId`, `workspaceId`, `categories`, `currency`, `bank` |
+| `MovementItem` | desglose de un movimiento (descripción, cantidad, unidad, precio por línea) | `movementId` |
+| `Income` | `amount` (ingreso recurrente fijo) | `userId`, `workspaceId`, `bank`, `currency` |
+| `Subscription` | `description`, `amount`, `lastPayment`, `@Transient isPaid()` | `ownerId`, `workspaceId`, `currency` |
+| `Budget` | `amount`, `month`, `year` (nulos = recurrente / anual) | `workspaceId`, `category`, `currency` |
+| `Goal` | meta de ahorro con aportes | `workspaceId` |
+| `Badge`, `UserStreak` | gamificación | `userId`, `workspaceId` |
+| `Category`, `CategoryRule`, `WorkspaceCategory` | catálogo global + reglas de autocategorización + activación/ícono por workspace | |
+| `Currency`, `WorkspaceCurrency` | catálogo global + monedas habilitadas por workspace | |
+| `Bank`, `UserBank` | catálogo + bancos del usuario | |
+| `UserSetting` | `settingKey: UserSettingKey`, `settingValue: Long` | `userId` |
+| `MonthlySummarySeen` | resumen mensual ya visto por el usuario | `userId`, `workspaceId` |
+
+> **IMPORTANTE:** el `id` de usuario es un `Long` auto-incremental de `api-identity`. El Keycloak subject (`sub` del JWT) es un UUID `String` separado. **No son intercambiables.**
 
 ---
 
@@ -214,18 +216,17 @@ DomainException (sealed)
 | `POST` | `/v1/banks` | Agregar banco al usuario (idempotente) |
 | `DELETE` | `/v1/banks/{id}` | Quitar banco de la lista del usuario |
 
-### Inversiones
+### Metas, gamificación, insights y proyección
 | Método | Endpoint | Descripción |
 |---|---|---|
-| `GET` | `/v1/investments` | Listar inversiones del workspace activo |
-| `GET` | `/v1/investments/valuation` | Valuación actual de inversiones (Yahoo Finance + PF calculator) |
-| `POST` | `/v1/investments` | Crear inversión |
-| `PATCH` | `/v1/investments/{id}` | Actualizar inversión |
-| `DELETE` | `/v1/investments/{id}` | Eliminar inversión |
-| `GET` | `/v1/workspace/investment-types` | Listar tipos de inversión del workspace |
-| `POST` | `/v1/workspace/investment-types` | Crear tipo de inversión |
-| `PATCH` | `/v1/workspace/investment-types/{id}` | Actualizar tipo |
-| `DELETE` | `/v1/workspace/investment-types/{id}` | Eliminar tipo |
+| `GET/POST` | `/v1/goals` | Listar / crear meta |
+| `PATCH/DELETE` | `/v1/goals/{id}` | Actualizar / eliminar meta |
+| `PATCH` | `/v1/goals/{id}/contribute` | Aportar a una meta |
+| `GET` | `/v1/gamification/badges`, `/v1/gamification/streak` | Insignias y racha |
+| `GET` | `/v1/insights` | Insights del workspace |
+| `GET` | `/v1/projection` | Proyección de balance |
+| `GET` | `/v1/expenses/items/descriptions`, `/v1/expenses/items/price-history` | Autocompletado e historial de precios del desglose |
+| `POST` | `/v1/admin/crons/{budget-badges,credit-installments,recurring-income,subscription-overdue}` | Solo `ADMIN` — dispara un job a mano |
 
 ---
 
@@ -234,27 +235,24 @@ DomainException (sealed)
 **Endpoint SockJS:** `/ws`  
 Todos los mensajes se envuelven en `EventWrapper<T> { eventType: EventType, message: T }`.
 
-> **CRÍTICO — tipos de ID usados en los topics:**
-> - **Movimientos / servicios / inversiones / workspaces:** usan `workspaceId` (`Long`, PK de `Workspace`)
-> - **Invitaciones:** usan `userId` (`Long`, PK de `User` en DB — **no** el Keycloak subject)
+> **CRÍTICO — tipos de ID usados en los topics** (whitelist en `shared/websocket/WebSocketTopics`):
+> - **Por workspace** (`movimientos`, `servicios`, `categories`, `notifications`, `workspace/.../members`): `workspaceId` (`Long`)
+> - **Por email**: `invitations` y `membership` usan el **email** del usuario
 > - **Default workspace:** usa el Keycloak `sub` UUID (`String`) — único caso que usa el subject
 
-| Topic | EventType | Payload | Cuándo |
-|---|---|---|---|
-| `/topic/movimientos/{workspaceId}/new` | `MOVEMENT_ADDED` | `MovementRecord` | Movimiento creado o importado |
-| `/topic/movimientos/{workspaceId}/delete` | `MOVEMENT_DELETED` | `Long` (movementId) | Movimiento eliminado |
-| `/topic/servicios/{workspaceId}/new` | `SERVICE_PAID` | `SubscriptionRecord` | Suscripción creada |
-| `/topic/servicios/{workspaceId}/update` | `SERVICE_PAID / SERVICE_UPDATED` | `SubscriptionRecord` | Suscripción pagada o actualizada |
-| `/topic/servicios/{workspaceId}/remove` | `SERVICE_DELETED` | `SubscriptionRecord` | Suscripción eliminada |
-| `/topic/inversiones/{workspaceId}/new` | `INVESTMENT_ADDED` | `InvestmentRecord` | Inversión creada |
-| `/topic/inversiones/{workspaceId}/update` | `INVESTMENT_UPDATED` | `InvestmentRecord` | Inversión actualizada |
-| `/topic/inversiones/{workspaceId}/delete` | `INVESTMENT_DELETED` | `InvestmentRecord` | Inversión eliminada |
-| `/topic/invitation/{userId}/new` | `INVITATION_ADDED` | `InvitationToWorkspaceRecord` | Invitación enviada |
-| `/topic/invitation/{userId}/update` | `INVITATION_CONFIRMED_REJECTED` | `InvitationToWorkspaceRecord` | Invitación aceptada/rechazada |
-| `/topic/workspace/{ownerId}/new` | `WORKSPACE_CREATED` | `WorkspaceRecord` | Workspace creado |
-| `/topic/workspace/{workspaceId}/leave` | `WORKSPACE_LEFT` | `WorkspaceRecord` | Miembro salió del workspace |
-| `/topic/workspace/{workspaceId}/members/update` | `MEMBERSHIP_UPDATED` | `WorkspaceDetail` | Miembro agregado al workspace |
-| `/topic/workspace/default/{keycloakSubject}` | `MEMBERSHIP_UPDATED` | `WorkspaceDetail` | Workspace por defecto cambiado |
+| Topic | EventType | Cuándo |
+|---|---|---|
+| `/topic/movimientos/{workspaceId}/new` | `MOVEMENT_ADDED` | Movimiento creado o importado |
+| `/topic/movimientos/{workspaceId}/delete` | `MOVEMENT_DELETED` | Movimiento eliminado |
+| `/topic/servicios/{workspaceId}/new` | `SERVICE_PAID` | Suscripción creada |
+| `/topic/servicios/{workspaceId}/update` | `SERVICE_PAID` / `SERVICE_UPDATED` | Suscripción pagada o actualizada |
+| `/topic/servicios/{workspaceId}/remove` | `SERVICE_DELETED` | Suscripción eliminada |
+| `/topic/categories/{workspaceId}/update` | `CATEGORY_UPDATED` | Categoría modificada |
+| `/topic/notifications/{workspaceId}/new` | `NOTIFICATION_NEW` | Notificación nueva |
+| `/topic/invitations/{email}/new` | `INVITATION_ADDED` | Invitación recibida (vía RabbitMQ) |
+| `/topic/membership/{email}/remove` | `WORKSPACE_LEFT` | Miembro removido (vía RabbitMQ) |
+| `/topic/workspace/{workspaceId}/members/update` | `MEMBERSHIP_UPDATED` | Cambió la membresía |
+| `/topic/workspace/default/{keycloakSubject}` | `MEMBERSHIP_UPDATED` | Workspace por defecto cambiado |
 
 Todos los publishers de WS usan `@TransactionalEventListener(phase = AFTER_COMMIT)` — el push WS solo ocurre si el commit fue exitoso.
 
@@ -291,7 +289,7 @@ Cada dominio tiene servicios separados por responsabilidad:
 No existe ningún servicio monolítico tipo `MovementService`.
 
 ### Factory + Resolver
-`MovementFactory` construye la entidad `Movement` resolviendo todas las FKs (category, currency, bank, user, workspace) a través de `CategoryResolver` y `CurrencyAddService.findBySymbol` (usa cache Caffeine, 5h TTL). La resolución de moneda es un único camino compartido — `CurrencyAddService.findBySymbol` normaliza el símbolo (trim + uppercase) y cachea — usado también por Income y Subscription.
+`MovementFactory` construye la entidad `Movement` resolviendo todas las FKs (category, currency, bank, user, workspace) a través de `CategoryResolver` y `CurrencyAddService.findBySymbol` (cacheado en Redis, 5h TTL). La resolución de moneda es un único camino compartido — `CurrencyAddService.findBySymbol` normaliza el símbolo (trim + uppercase) y cachea — usado también por Income y Subscription.
 
 ### Strategy (File Import)
 `ExpenseFileStrategy` es clase abstracta. Hoy la única implementación es `SantanderImportService` (BBVA y Galicia se eliminaron porque sus formatos cambiaron). `MovementImportFileService` despacha por `match(bank)`. Cada parser devuelve `ParsedExpense` con el tipo ya resuelto por línea (DEBITO/INGRESO/CREDITO/REINTEGRO) y el monto en positivo.
@@ -321,7 +319,7 @@ public void deleteIncome(Long id) { ... }
 public void updateMovement(@Valid ExpenseToUpdate dto, Long id) { ... }
 ```
 
-**Dominios disponibles:** `MOVEMENT`, `INCOME`, `SUBSCRIPTION`, `BUDGET`, `INVESTMENT`.  
+**Dominios disponibles:** `MOVEMENT`, `INCOME`, `SUBSCRIPTION`, `BUDGET`.  
 Para agregar un nuevo dominio: extender `MembershipDomain` y crear un bean que implemente `WorkspaceIdResolver`.
 
 ---
@@ -330,8 +328,12 @@ Para agregar un nuevo dominio: extender `MembershipDomain` y crear un bean que i
 
 | Job | Cron | Descripción |
 |-----|------|-------------|
-| `MonthlySummaryJob` | `0 0 23 L * *` (último día del mes, 23:00) | Genera un snapshot mensual por cada workspace con movimientos (sin opt-in) |
-| `RecurringIncomeJob` | `0 0 6 1 * *` (día 1 de cada mes, 06:00) | Genera movimientos de ingreso automáticos para usuarios con `AUTO_INCOME_ENABLED` |
+| `SubscriptionOverdueJob` | `0 0 9 * * *` (todos los días, 09:00) | Notifica suscripciones vencidas y no pagadas |
+| `RecurringIncomeJob` | `0 0 6 1 * *` (día 1, 06:00) | Genera movimientos de ingreso para usuarios con `AUTO_INCOME_ENABLED` |
+| `CreditInstallmentJob` | `0 30 6 1 * *` (día 1, 06:30) | Genera las cuotas pendientes de movimientos de crédito |
+| `BudgetBadgeJob` | `0 0 23 L * *` (último día del mes, 23:00) | Otorga insignias según el cumplimiento de presupuestos |
+
+Todos se pueden disparar a mano (rol `ADMIN`) con `POST /v1/admin/crons/...`.
 
 ### UserSettingKey para Jobs
 
@@ -358,7 +360,7 @@ Para agregar un nuevo dominio: extender `MembershipDomain` y crear un bean que i
 
 | Convención | Detalle |
 |---|---|
-| **DTOs como Java records** | Nunca clases para request/response. Organizados en `records/` por subpaquete. |
+| **DTOs como Java records** | Nunca clases para request/response. Viven en `dto/<feature>/`. |
 | **Dominio en español** | Enums, campos y comentarios en español: `INGRESO`, `GASTO`, `HOGAR`, etc. |
 | **Liquibase es dueño del schema** | `ddl-auto: none`. Nunca modificar el schema sin un changeset nuevo. |
 | **Sin prefix global en controllers** | Cada controller declara su propio `/v1/*` en `@RequestMapping`. |
@@ -448,26 +450,21 @@ ApplicationEventPublisher eventPublisher = Mock(ApplicationEventPublisher)
 ### Ejemplo canónico
 
 ```groovy
-class InvestmentAddServiceTest extends Specification {
+class EvictingCacheErrorHandlerTest extends Specification {
 
-    InvestmentRepository investmentRepository = Mock(InvestmentRepository)
-    InvestmentPublishServiceWebSocket investmentPublishService = Mock(InvestmentPublishServiceWebSocket)
-    InvestmentAddService service
+    EvictingCacheErrorHandler handler = new EvictingCacheErrorHandler()
+    Cache cache = Mock(Cache)
 
-    def setup() {
-        service = new InvestmentAddService(investmentRepository, ..., investmentPublishService)
-    }
-
-    def "add - should save investment and publish event"() {
+    def "handleCacheGetError - should evict the unreadable entry instead of failing"() {
         given:
-        def dto = new InvestmentToAdd(...)
-        investmentRepository.save(_ as Investment) >> buildInvestment()
+        cache.getName() >> "identity"
 
         when:
-        service.add(dto)
+        handler.handleCacheGetError(new RuntimeException("Cannot locate class"), cache, "user@mail.com")
 
         then:
-        1 * investmentPublishService.publishInvestmentAdded(_ as InvestmentRecord)
+        1 * cache.evict("user@mail.com")
+        noExceptionThrown()
     }
 }
 ```

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `POST /v1/movement/batch`: crea hasta 100 movimientos en una sola transacción (si uno falla no se
+  guarda ninguno). Respeta `clientId` e ítems, y devuelve un registro por cada movimiento, en orden.
+
 ### Changed
 - **Breaking:** la API de movimientos pasa de `/v1/expenses` a `/v1/movement` (incluye `/import-file`,
   `/all`, `/migrate-exchange-rate` y `/items/*`). No hay alias del path viejo: backend y clientes

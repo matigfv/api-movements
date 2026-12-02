@@ -148,6 +148,7 @@ DomainException (sealed)
 |---|---|---|
 | `GET` | `/v1/movement` | Movimientos paginados con filtros (`type`, `bank`, `categories`, `currency`, `description`, `dateFrom`/`dateTo`, `isLive`) |
 | `POST` | `/v1/movement` | Crear movimiento |
+| `POST` | `/v1/movement/batch` | Crear hasta 100 movimientos en una sola transacción (todo o nada, respeta `clientId`) |
 | `POST` | `/v1/movement/import-file` | Importar movimientos desde PDF bancario (multipart) |
 | `PATCH` | `/v1/movement/{id}` | Actualización parcial (MapStruct `IGNORE` null) |
 | `DELETE` | `/v1/movement/{id}` | Eliminar movimiento |

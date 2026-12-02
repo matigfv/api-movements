@@ -21,14 +21,13 @@ import java.util.List;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class SystemMovementAddService implements MovementSaver {
+public class SystemMovementAddService {
 
     private final MovementRepository movementRepository;
     private final MovementFactory movementFactory;
     private final MovementPersister movementPersister;
     private final MovementRecordAssembler assembler;
 
-    @Override
     @Transactional
     public MovementRecord saveMovement(MovementToAdd dto, Long workspaceId, Long ownerId) {
         var movementRecord = movementPersister.persistAndPublish(

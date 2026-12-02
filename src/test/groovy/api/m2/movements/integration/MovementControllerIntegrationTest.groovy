@@ -113,6 +113,57 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         result.andExpect(status().isBadRequest())
     }
 
+    def "POST /v1/movement/batch - should create every movement in one request and return 201"() {
+        given:
+        getOrCreateCategory("COMIDA")
+        bankRepository.findByDescription("GALICIA")
+                .orElseGet { bankRepository.save(Bank.builder().description("GALICIA").build()) }
+        def request = ["Pan", "Leche"].collect { name ->
+            [
+                    amount     : 10.00,
+                    date       : LocalDate.now().toString(),
+                    description: name,
+                    categories : [[description: "COMIDA"]],
+                    type       : "DEBITO",
+                    currency   : "ARS",
+                    bank       : "GALICIA"
+            ]
+        }
+
+        when:
+        def result = mockMvc.perform(post("/v1/movement/batch")
+                .with(jwtAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+
+        then:
+        result.andExpect(status().isCreated())
+                .andExpect(jsonPath('$.length()').value(2))
+                .andExpect(jsonPath('$[0].description').value("Pan"))
+                .andExpect(jsonPath('$[1].description').value("Leche"))
+    }
+
+    def "POST /v1/movement/batch - should return 400 and save nothing when one item is invalid"() {
+        given:
+        def request = [
+                [amount: 10.00, date: LocalDate.now().toString(), description: "Pan", type: "DEBITO",
+                 currency: "ARS", bank: "GALICIA"],
+                [amount: null, date: LocalDate.now().toString(), description: "", type: "DEBITO",
+                 currency: "ARS", bank: "GALICIA"]
+        ]
+        def before = movementRepository.count()
+
+        when:
+        def result = mockMvc.perform(post("/v1/movement/batch")
+                .with(jwtAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+
+        then:
+        result.andExpect(status().isBadRequest())
+        movementRepository.count() == before
+    }
+
     def "PATCH /v1/movement/{id} - should update movement"() {
         given:
         def category = getOrCreateCategory("SIN_CATEGORIA")

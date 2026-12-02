@@ -264,6 +264,39 @@ class MovementAddServiceTest extends Specification {
         0 * movementRepository.save(_ as Movement)
     }
 
+    def "saveMovements - should save every movement and return one record per item in order"() {
+        given:
+        def first = MovementToAdd.builder().amount(new BigDecimal("10.00")).date(LocalDate.now())
+                .description("Pan").type("GASTO").currency("ARS").bank("Santander").build()
+        def second = MovementToAdd.builder().amount(new BigDecimal("20.00")).date(LocalDate.now())
+                .description("Leche").type("GASTO").currency("ARS").bank("Santander").build()
+        def savedFirst = buildMovement(1L)
+        savedFirst.id = 1L
+        def savedSecond = buildMovement(1L)
+        savedSecond.id = 2L
+        movementFactory.create(first) >> savedFirst
+        movementFactory.create(second) >> savedSecond
+
+        when:
+        def result = service.saveMovements([first, second])
+
+        then:
+        1 * movementRepository.save(savedFirst) >> savedFirst
+        1 * movementRepository.save(savedSecond) >> savedSecond
+        2 * eventPublisher.publishEvent(_ as MovementRecord)
+        result*.id() == [1L, 2L]
+    }
+
+    def "saveMovements - should return an empty list and save nothing when the list is empty"() {
+        when:
+        def result = service.saveMovements([])
+
+        then:
+        0 * movementRepository.save(_)
+        0 * eventPublisher.publishEvent(_)
+        result == []
+    }
+
     def "saveExpenseAll - should save only new movements and report duplicates"() {
         given:
         def dto = MovementToAdd.builder()

@@ -18,7 +18,7 @@ import java.util.List;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class MovementAddService implements MovementSaver {
+public class MovementAddService {
 
     private final MovementRepository movementRepository;
     private final MovementFactory movementFactory;
@@ -41,7 +41,11 @@ public class MovementAddService implements MovementSaver {
         return this.saveAndLog(movement, dto);
     }
 
-    @Override
+    @Transactional
+    public List<MovementRecord> saveMovements(List<@Valid MovementToAdd> list) {
+        return list.stream().map(this::saveMovement).toList();
+    }
+
     @Transactional
     public MovementRecord saveMovement(MovementToAdd dto, Long workspaceId, Long ownerId) {
         return this.saveAndLog(movementFactory.create(dto, workspaceId, ownerId), dto);

@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
@@ -39,6 +40,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -88,6 +91,24 @@ public class MovementController {
             @Parameter(description = "Datos del gasto a crear", required = true)
             @Valid @RequestBody MovementToAdd movementToAdd) {
         return movementAddService.saveMovement(movementToAdd);
+    }
+
+    @Operation(
+            summary = "Crear varios movimientos",
+            description = "Crea una lista de movimientos en una sola transacción: si uno falla no se guarda ninguno. "
+                    + "Respeta el clientId (reintentos idempotentes) y devuelve un registro por cada item, en el mismo orden.",
+            responses = {
+                    @ApiResponse(responseCode = "201", description = "Creados correctamente"),
+                    @ApiResponse(responseCode = "400", description = "Datos inválidos o más de 100 movimientos")
+            }
+    )
+    @PostMapping("/batch")
+    @ResponseStatus(HttpStatus.CREATED)
+    public List<MovementRecord> saveMovements(
+            @Parameter(description = "Movimientos a crear (máximo 100)", required = true)
+            @RequestBody @Size(max = 100, message = "No se pueden crear más de 100 movimientos por request")
+            List<@Valid MovementToAdd> movements) {
+        return movementAddService.saveMovements(movements);
     }
 
     @Operation(

@@ -1,6 +1,5 @@
 package api.m2.movements.api.movements;
 
-import api.m2.movements.dto.movements.ImportResultRecord;
 import api.m2.movements.dto.movements.MovementToUpdate;
 import api.m2.movements.dto.movements.MovementRecord;
 import api.m2.movements.dto.movements.MovementSearchFilterRecord;
@@ -10,7 +9,6 @@ import api.m2.movements.application.movements.MovementAddService;
 import api.m2.movements.application.movements.MovementDeleteService;
 import api.m2.movements.application.movements.MovementGetService;
 import api.m2.movements.application.movements.MovementUpdateService;
-import api.m2.movements.application.movements.files.MovementImportFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -27,7 +25,6 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -35,11 +32,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -52,7 +47,6 @@ public class MovementController {
     private final MovementAddService movementAddService;
     private final MovementUpdateService movementUpdateService;
     private final MovementDeleteService movementDeleteService;
-    private final MovementImportFileService movementImportFileService;
     private final MovementGetService movementGetService;
     private final MigrateExchangeRateService migrateExchangeRateService;
 
@@ -109,25 +103,6 @@ public class MovementController {
             @RequestBody @Size(max = 100, message = "No se pueden crear más de 100 movimientos por request")
             List<@Valid MovementToAdd> movements) {
         return movementAddService.saveMovements(movements);
-    }
-
-    @Operation(
-            summary = "Importar movimientos desde archivo",
-            description = "Importa múltiples movimientos desde un archivo bancario.",
-            responses = {
-                    @ApiResponse(responseCode = "200", description = "Archivo procesado correctamente"),
-                    @ApiResponse(responseCode = "400", description = "Formato de archivo inválido")
-            }
-    )
-    @PostMapping(value = "/import-file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @ResponseStatus(HttpStatus.CREATED)
-    public ImportResultRecord saveExpenseByFile(
-            @Parameter(description = "Archivo bancario", required = true)
-            @RequestParam("file") MultipartFile file,
-
-            @Parameter(description = "Banco del cual proviene el archivo", required = true)
-            @RequestParam("bank") String bank) {
-        return movementImportFileService.importMovementsByFile(file, bank);
     }
 
     @Operation(

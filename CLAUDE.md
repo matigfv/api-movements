@@ -19,7 +19,6 @@ Backend de gestión de finanzas personales. Permite registrar movimientos, suscr
 | Mapping | MapStruct 1.6.3 (`componentModel = "spring"`) |
 | Boilerplate | Lombok (`@Data`, `@Builder`, `@RequiredArgsConstructor`) |
 | Cache | Redis (`RedisCacheManager`): `currency` 5h, `identity` 5h, `workspace-role` 2m, `names` 10m. `EvictingCacheErrorHandler` descarta entradas ilegibles (p. ej. tras mover una clase de paquete) en vez de fallar |
-| PDF parsing | Apache PDFBox 3.0.6 |
 | API docs | SpringDoc OpenAPI 3 (`/docs`) |
 | Testing | Spock 2.4 + Testcontainers (MySQL) + Mockito |
 | CI/CD | GitHub Actions → Docker Hub `mferrerovilas/api-movements` (ARM64) |
@@ -64,7 +63,7 @@ api.m2.movements
                                security, websocket, util, demo
 ```
 
-Subpaquetes de feature se conservan: `application/movements/files/strategies`, `application/category/rules`, `infrastructure/movements/pdf`.
+Subpaquetes de feature se conservan: `application/category/rules`.
 
 ### Reglas de dependencia
 
@@ -149,7 +148,6 @@ DomainException (sealed)
 | `GET` | `/v1/movement` | Movimientos paginados con filtros (`type`, `bank`, `categories`, `currency`, `description`, `dateFrom`/`dateTo`, `isLive`) |
 | `POST` | `/v1/movement` | Crear movimiento |
 | `POST` | `/v1/movement/batch` | Crear hasta 100 movimientos en una sola transacción (todo o nada, respeta `clientId`) |
-| `POST` | `/v1/movement/import-file` | Importar movimientos desde PDF bancario (multipart) |
 | `PATCH` | `/v1/movement/{id}` | Actualización parcial (MapStruct `IGNORE` null) |
 | `DELETE` | `/v1/movement/{id}` | Eliminar movimiento |
 | `POST` | `/v1/movement/migrate-exchange-rate` | Solo `ADMIN` — recalcula `exchange_rate` en movimientos que lo tienen `null` |
@@ -291,9 +289,6 @@ No existe ningún servicio monolítico tipo `MovementService`.
 
 ### Factory + Resolver
 `MovementFactory` construye la entidad `Movement` resolviendo todas las FKs (category, currency, bank, user, workspace) a través de `CategoryResolver` y `CurrencyAddService.findBySymbol` (cacheado en Redis, 5h TTL). La resolución de moneda es un único camino compartido — `CurrencyAddService.findBySymbol` normaliza el símbolo (trim + uppercase) y cachea — usado también por Income y Subscription.
-
-### Strategy (File Import)
-`ExpenseFileStrategy` es clase abstracta. Hoy la única implementación es `SantanderImportService` (BBVA y Galicia se eliminaron porque sus formatos cambiaron). `MovementImportFileService` despacha por `match(bank)`. Cada parser devuelve `ParsedExpense` con el tipo ya resuelto por línea (DEBITO/INGRESO/CREDITO/REINTEGRO) y el monto en positivo.
 
 ### Event-Driven (ApplicationEvents)
 Los servicios de escritura publican Spring `ApplicationEvent`s para coordinar efectos secundarios dentro de la misma transacción. Los listeners usan `@EventListener` + `@Transactional`.

@@ -88,8 +88,6 @@ dependencies {
     implementation 'io.micrometer:micrometer-registry-prometheus'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
-    // PDF
-    implementation 'org.apache.pdfbox:pdfbox:3.0.6'
 
     // Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'

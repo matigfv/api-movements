@@ -33,7 +33,7 @@ public class OpenApiConfig {
                                 API para la gestión de finanzas personales.
 
                                 **Funcionalidades:**
-                                • Movimientos (ingresos/gastos) con importación desde PDF bancario
+                                • Movimientos (ingresos/gastos)
                                 • Presupuestos con alertas por umbral
                                 • Inversiones con valuación en vivo
                                 • Control de suscripciones y servicios recurrentes

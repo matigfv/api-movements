@@ -21,7 +21,6 @@ Registrá movimientos, servicios, ingresos, presupuestos y metas de ahorro, solo
 | Área | Para qué sirve |
 | --- | --- |
 | **Movimientos** | Débitos, créditos, ingresos y reintegros con categorías, cuotas, bancos y varias monedas. |
-| **Importar extractos** | Subí el PDF de Santander (cuenta o tarjeta) y la API detecta los movimientos y avisa cuáles ya estaban cargados. |
 | **Servicios e ingresos** | Pagos recurrentes con seguimiento de pago e ingresos fijos que se cargan solos cada mes. |
 | **Presupuestos** | Un monto por categoría y moneda (mensual, anual o único) con alertas al cruzar el umbral. |
 | **Cierre de mes** | Resumen del mes anterior (gastado, ahorrado, categoría top, aporte de cada miembro), disponible en `/v1/users/me`. |
@@ -95,8 +94,6 @@ curl -H "Authorization: Bearer $TOKEN" http://localhost:8081/v1/users/me
 # Movimientos del workspace (paginado, con filtros)
 curl -H "Authorization: Bearer $TOKEN" "http://localhost:8081/v1/movement?type=GASTO&size=20"
 
-# Importar el PDF de un banco
-curl -H "Authorization: Bearer $TOKEN" -F "file=@extracto.pdf" http://localhost:8081/v1/movement/import-file
 ```
 
 La lista completa de endpoints está en Swagger.

@@ -17,9 +17,7 @@ import api.m2.movements.dto.movements.MovementToAdd
 import api.m2.movements.dto.identity.WorkspaceBaseRecord
 import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.domain.category.WorkspaceCategoryRepository
-import api.m2.movements.dto.movements.ImportResultRecord
 import api.m2.movements.application.movements.MovementAddService
-import api.m2.movements.application.movements.MovementDuplicateFilter
 import api.m2.movements.application.movements.MovementFactory
 import api.m2.movements.application.movements.MovementItemService
 import api.m2.movements.application.movements.MovementPersister
@@ -42,7 +40,6 @@ class MovementAddServiceTest extends Specification {
     ApplicationEventPublisher eventPublisher = Mock(ApplicationEventPublisher)
     WorkspaceQueryService workspaceQueryService = Mock(WorkspaceQueryService)
     UserService userService = Mock(UserService)
-    MovementDuplicateFilter movementDuplicateFilter = Mock(MovementDuplicateFilter)
     WorkspaceCategoryRepository workspaceCategoryRepository = Mock(WorkspaceCategoryRepository)
 
     MovementAddService service
@@ -56,7 +53,6 @@ class MovementAddServiceTest extends Specification {
                 movementRepository,
                 movementFactory,
                 eventPublisher,
-                movementDuplicateFilter,
                 new MovementPersister(movementRepository, movementItemService, eventPublisher),
                 new MovementRecordAssembler(movementMapper, Mappers.getMapper(CategoryMapper),
                         workspaceCategoryRepository, workspaceQueryService, userService)
@@ -295,87 +291,5 @@ class MovementAddServiceTest extends Specification {
         0 * movementRepository.save(_)
         0 * eventPublisher.publishEvent(_)
         result == []
-    }
-
-    def "saveExpenseAll - should save only new movements and report duplicates"() {
-        given:
-        def dto = MovementToAdd.builder()
-                .amount(new BigDecimal("500.00"))
-                .date(LocalDate.now())
-                .description("Supermercado")
-                .categories([])
-                .type("DEBITO")
-                .currency("EUR")
-                .cuotaActual(0)
-                .cuotasTotales(0)
-                .bank("SANTANDER")
-                .build()
-        def existing = buildMovement(1L)
-        def fresh = buildMovement(1L)
-        movementFactory.create(_ as MovementToAdd) >>> [existing, fresh]
-        movementDuplicateFilter.filterNew([existing, fresh], 1L) >> [fresh]
-
-        when:
-        def result = service.saveExpenseAll([dto, dto])
-
-        then:
-        1 * movementRepository.saveAll({ it.size() == 1 && it[0].is(fresh) }) >> [fresh]
-        1 * eventPublisher.publishEvent(_ as MovementRecord)
-        result == ImportResultRecord.builder().imported(1).duplicated(1).build()
-    }
-
-    def "saveExpenseAll - should load the workspace icons once and publish every record with them"() {
-        given:
-        def dto = MovementToAdd.builder()
-                .amount(new BigDecimal("500.00"))
-                .date(LocalDate.now())
-                .description("Supermercado")
-                .categories([])
-                .type("DEBITO")
-                .currency("EUR")
-                .cuotaActual(0)
-                .cuotasTotales(0)
-                .bank("SANTANDER")
-                .build()
-        def first = buildMovementWithCategory(1L)
-        def second = buildMovementWithCategory(1L)
-        movementFactory.create(_ as MovementToAdd) >>> [first, second]
-        movementDuplicateFilter.filterNew([first, second], 1L) >> [first, second]
-        movementRepository.saveAll(_ as List<Movement>) >> [first, second]
-
-        when:
-        service.saveExpenseAll([dto, dto])
-
-        then:
-        1 * workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> [workspaceCategoryFor(first)]
-        2 * eventPublisher.publishEvent({
-            it.categories().first().iconName() == "ShoppingCartOutlined"
-        })
-    }
-
-    def "saveExpenseAll - should not save anything when every movement is a duplicate"() {
-        given:
-        def dto = MovementToAdd.builder()
-                .amount(new BigDecimal("500.00"))
-                .date(LocalDate.now())
-                .description("Supermercado")
-                .categories([])
-                .type("DEBITO")
-                .currency("EUR")
-                .cuotaActual(0)
-                .cuotasTotales(0)
-                .bank("SANTANDER")
-                .build()
-        def existing = buildMovement(1L)
-        movementFactory.create(_ as MovementToAdd) >> existing
-        movementDuplicateFilter.filterNew([existing], 1L) >> []
-
-        when:
-        def result = service.saveExpenseAll([dto])
-
-        then:
-        0 * movementRepository.saveAll(_ as List<Movement>)
-        0 * eventPublisher.publishEvent(_ as MovementRecord)
-        result == ImportResultRecord.builder().imported(0).duplicated(1).build()
     }
 }

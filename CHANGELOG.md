@@ -11,8 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `POST /v1/movement/batch`: crea hasta 100 movimientos en una sola transacción (si uno falla no se
   guarda ninguno). Respeta `clientId` e ítems, y devuelve un registro por cada movimiento, en orden.
 
+### Removed
+- **Breaking:** se elimina la importación de extractos PDF (`POST /v1/movement/import-file`) con todo lo que
+  existía solo para ella: parsers de Santander, `ParserRegistry`, la dependencia PDFBox, el filtro de
+  duplicados por contenido y el guardado masivo `saveExpenseAll`. Para cargar varios movimientos usar
+  `POST /v1/movement/batch`.
+
 ### Changed
-- **Breaking:** la API de movimientos pasa de `/v1/expenses` a `/v1/movement` (incluye `/import-file`,
+- **Breaking:** la API de movimientos pasa de `/v1/expenses` a `/v1/movement` (incluye
   `/all`, `/migrate-exchange-rate` y `/items/*`). No hay alias del path viejo: backend y clientes
   (fe-movements, movements-mobile, mcp-eva) tienen que desplegarse juntos.
 

@@ -103,11 +103,6 @@ public class JpaMovementRepository implements MovementRepository {
     }
 
     @Override
-    public List<Movement> findByWorkspaceIdAndDateBetween(Long workspaceId, LocalDate from, LocalDate to) {
-        return this.jpa.findByWorkspaceIdAndDateBetween(workspaceId, from, to);
-    }
-
-    @Override
     public List<Movement> findByWorkspaceIdAndCategoryDescription(Long workspaceId, String categoryDescription) {
         return this.jpa.findByWorkspaceIdAndCategoryDescription(workspaceId, categoryDescription);
     }

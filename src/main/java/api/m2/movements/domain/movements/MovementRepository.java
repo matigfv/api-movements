@@ -41,8 +41,6 @@ public interface MovementRepository {
 
     List<Movement> findIncomesByOwnerAndDescriptionBetween(Long ownerId, String description, LocalDate from, LocalDate to);
 
-    List<Movement> findByWorkspaceIdAndDateBetween(Long workspaceId, LocalDate from, LocalDate to);
-
     List<Movement> findByWorkspaceIdAndCategoryDescription(Long workspaceId, String categoryDescription);
 
     List<Movement> findByWorkspaceIdWithCategories(Long workspaceId);

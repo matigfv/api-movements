@@ -123,8 +123,6 @@ public interface MovementJpaRepository extends JpaRepository<Movement, Long> {
                                                            @Param("from") LocalDate from,
                                                            @Param("to") LocalDate to);
 
-    List<Movement> findByWorkspaceIdAndDateBetween(Long workspaceId, LocalDate from, LocalDate to);
-
     @Query("""
     SELECT DISTINCT m FROM Movement m JOIN m.categories c
     WHERE m.workspaceId = :workspaceId AND c.description = :categoryDescription

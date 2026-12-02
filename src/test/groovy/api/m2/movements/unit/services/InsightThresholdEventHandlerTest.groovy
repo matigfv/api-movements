@@ -7,7 +7,7 @@ import api.m2.movements.dto.currencies.CurrencyRecord
 import api.m2.movements.dto.insights.CategoryInsightRecord
 import api.m2.movements.dto.movements.MovementRecord
 import api.m2.movements.dto.identity.WorkspaceBaseRecord
-import api.m2.movements.infrastructure.budgets.BudgetRepository
+import api.m2.movements.domain.budgets.BudgetRepository
 import api.m2.movements.application.insights.InsightService
 import api.m2.movements.application.insights.InsightThresholdEventHandler
 import api.m2.movements.application.notifications.NotificationService

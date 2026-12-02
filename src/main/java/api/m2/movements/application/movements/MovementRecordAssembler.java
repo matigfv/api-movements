@@ -9,7 +9,7 @@ import api.m2.movements.application.category.CategoryMapper;
 import api.m2.movements.dto.movements.MovementItemDto;
 import api.m2.movements.dto.movements.MovementRecord;
 import api.m2.movements.dto.identity.WorkspaceBaseRecord;
-import api.m2.movements.infrastructure.category.WorkspaceCategoryRepository;
+import api.m2.movements.domain.category.WorkspaceCategoryRepository;
 import api.m2.movements.application.identity.UserService;
 import api.m2.movements.application.identity.WorkspaceQueryService;
 import lombok.RequiredArgsConstructor;

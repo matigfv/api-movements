@@ -3,7 +3,7 @@ package api.m2.movements.unit.services
 import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.category.DefaultCategory
-import api.m2.movements.infrastructure.category.WorkspaceCategoryRepository
+import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.category.CategoryAddService
 import api.m2.movements.application.category.WorkspaceCategoryAssociationService
 import spock.lang.Specification

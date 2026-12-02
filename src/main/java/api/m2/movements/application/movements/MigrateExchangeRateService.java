@@ -1,7 +1,7 @@
 package api.m2.movements.application.movements;
 
 import api.m2.movements.shared.exception.ExchangeRateNotFoundException;
-import api.m2.movements.infrastructure.movements.MovementRepository;
+import api.m2.movements.domain.movements.MovementRepository;
 import api.m2.movements.application.currencies.ExchangeRateResolver;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -2,8 +2,8 @@ package api.m2.movements.application.movements;
 
 import api.m2.movements.domain.movements.CreditCycle;
 import api.m2.movements.domain.settings.UserSettingKey;
-import api.m2.movements.infrastructure.movements.MovementRepository;
-import api.m2.movements.infrastructure.settings.UserSettingRepository;
+import api.m2.movements.domain.movements.MovementRepository;
+import api.m2.movements.domain.settings.UserSettingRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

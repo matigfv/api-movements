@@ -4,7 +4,7 @@ import api.m2.movements.domain.category.Category
 import api.m2.movements.shared.exception.EntityNotFoundException
 import api.m2.movements.application.category.CategoryMapper
 import api.m2.movements.dto.category.CategoryRecord
-import api.m2.movements.infrastructure.category.CategoryRepository
+import api.m2.movements.domain.category.CategoryRepository
 import api.m2.movements.application.category.CategoryAddService
 import spock.lang.Specification
 

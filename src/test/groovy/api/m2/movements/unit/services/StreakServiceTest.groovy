@@ -2,7 +2,7 @@ package api.m2.movements.unit.services
 
 import api.m2.movements.dto.identity.UserMe
 import api.m2.movements.domain.gamification.UserStreak
-import api.m2.movements.infrastructure.gamification.UserStreakRepository
+import api.m2.movements.domain.gamification.UserStreakRepository
 import api.m2.movements.application.gamification.StreakService
 import api.m2.movements.application.identity.UserService
 import api.m2.movements.application.identity.WorkspaceContextService

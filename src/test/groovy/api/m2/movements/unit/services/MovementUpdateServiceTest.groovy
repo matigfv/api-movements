@@ -13,7 +13,7 @@ import api.m2.movements.application.movements.MovementMapperImpl
 import api.m2.movements.event.category.CategoryCorrectedEvent
 import api.m2.movements.dto.category.CategoryUpdateRecord
 import api.m2.movements.dto.movements.MovementToUpdate
-import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.application.movements.MovementFactory
 import api.m2.movements.application.movements.MovementItemService
 import org.mapstruct.factory.Mappers

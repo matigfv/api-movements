@@ -3,8 +3,8 @@ package api.m2.movements.unit.services
 import api.m2.movements.domain.settings.UserSetting
 import api.m2.movements.domain.movements.CreditCycle
 import api.m2.movements.domain.settings.UserSettingKey
-import api.m2.movements.infrastructure.movements.MovementRepository
-import api.m2.movements.infrastructure.settings.UserSettingRepository
+import api.m2.movements.domain.movements.MovementRepository
+import api.m2.movements.domain.settings.UserSettingRepository
 import api.m2.movements.application.movements.CreditCycleService
 import spock.lang.Specification
 

@@ -5,7 +5,7 @@ import api.m2.movements.domain.movements.Movement;
 import api.m2.movements.shared.membership.MembershipDomain;
 import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.event.movements.MovementDeletedEvent;
-import api.m2.movements.infrastructure.movements.MovementRepository;
+import api.m2.movements.domain.movements.MovementRepository;
 import api.m2.movements.application.identity.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

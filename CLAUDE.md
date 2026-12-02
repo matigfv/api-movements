@@ -49,79 +49,50 @@ Backend de gestión de finanzas personales. Permite registrar movimientos, suscr
 
 ## Package Structure
 
+Raíz `api.m2.movements`. **Layer-first**: la capa es la raíz y adentro van las features (`balance`, `banks`, `budgets`, `category`, `currencies`, `gamification`, `goals`, `identity`, `income`, `insights`, `movements`, `notifications`, `settings`, `subscriptions`).
+
 ```
 api.m2.movements
-├── annotations/        @RequiresMembership
-├── aspect/
-│   └── membership/     MembershipCheckAspect, WorkspaceIdResolver (interface), WorkspaceIdResolverRegistry
-├── configuration/      ErrorHandler, CacheConfiguration, RabbitConfig, WebSocketConfig, etc.
-├── constants/          WebSocketTopics
-├── controller/         REST controllers — uno por dominio, todos bajo /v1/*
-├── entities/
-│   ├── commons/        Currency, Bank
-│   ├── integrity/      User, Workspace, WorkspaceMember, WorkspaceInvitation
-│   └── movements/      Movement, Income, Subscription, Budget, MonthlySummarySnapshot
-├── enums/              WorkspaceRole, CategoryEnum, EventType, MembershipDomain, MovementType, etc.
-├── exceptions/         DomainException (sealed), BusinessException, EntityNotFoundException,
-│                       PermissionDeniedException, ServiceException, ExchangeRateNotFoundException
-├── helpers/            PdfExtractorHelper (abstract), SantanderPdfExtractorHelper, ParserRegistry, PdfReaderService
-├── investment/         → Paquete separado (ver sección)
-├── mappers/            MapStruct interfaces — organizados por dominio
-├── projections/        JPA interface projections (read-only)
-├── records/            DTOs como Java records
-│   ├── balance/
-│   ├── categories/
-│   ├── currencies/
-│   ├── income/
-│   ├── invite/
-│   ├── movements/      MovementToAdd, MovementRecord, SubscriptionPaidEvent, SubscriptionMovementSyncEvent
-│   ├── services/
-│   ├── subscriptions/  SubscriptionPaidEvent, SubscriptionMovementSyncEvent
-│   ├── users/
-│   └── workspaces/
-├── repositories/       Spring Data JPA — todos extienden JpaRepository
-├── security/           JwtAuthenticationConverter + SecurityConfiguration
-└── services/
-    ├── balance/
-    ├── budgets/        BudgetAddService, BudgetQueryService
-    ├── category/       CategoryAddService, WorkspaceCategoryService, CategoryMigrateService
-    ├── currencies/     CurrencyAddService, ExchangeRateResolver
-    ├── income/         IncomeAddService, IncomeQueryService
-    ├── movements/      MovementAddService, MovementGetService, MovementFactory, SyncMovementsService
-    │   ├── files/      MovementImportFileService, ExpenseFileStrategy (abstract), SantanderImportService
-    │   └── resolvers/  CategoryResolver
-    ├── publishing/
-    │   └── websockets/ WebSocketMessageService (base), Movement/Workspace/Service/CategoryPublishServiceWebSocket
-    ├── settings/       UserSettingService
-    ├── subscriptions/  SubscriptionAddService, SubscriptionQueryService, SubscriptionMovementHandler
-    ├── user/           UserService, UserAddService
-    └── workspaces/     WorkspaceAddService, WorkspaceQueryService, WorkspaceContextService, MembershipService
+├── api/<feature>/             Controllers REST (sin lógica) — /v1/*
+├── application/<feature>/     Services, mappers MapStruct, jobs, listeners
+├── domain/<feature>/          Entidades JPA, enums, value objects y PUERTOS (interfaces XRepository)
+├── dto/<feature>/             Records de entrada/salida (@Builder)
+├── event/<feature>/           Eventos de aplicación (ApplicationEvent)
+├── infrastructure/<feature>/  Adaptadores (JpaXRepository), publishers WebSocket, clientes HTTP
+│   └── datasource/jpa/        Interfaces Spring Data (XJpaRepository)
+└── shared/                    config, exception, membership (@RequiresMembership), ratelimit,
+                               security, websocket, util, demo
 ```
 
-### Módulo `investment/`
+Subpaquetes de feature se conservan: `application/movements/files/strategies`, `application/category/rules`, `infrastructure/movements/pdf`.
+
+### Reglas de dependencia
+
+Verificadas por `unit/architecture/PackageDependencyRulesTest`:
+
+| Capa | No puede importar |
+|---|---|
+| `domain` | `dto`, `api`, `application`, `infrastructure` |
+| `dto` | `api`, `application`, `infrastructure` |
+| `application` | `api` |
+| `infrastructure` | `api` |
+
+Las entidades JPA son el dominio (no hay modelo paralelo). Los DTOs se arman dentro de la transacción en los query services.
+
+### Persistencia: puerto + adaptador
 
 ```
-investment/
-├── aspect/             InvestmentWorkspaceResolver
-├── controller/         InvestmentController, InvestmentTypeController
-├── entities/           Investment, InvestmentType
-├── enums/              InvestmentCategory (STOCK_ETF, PLAZO_FIJO, FCI)
-├── mappers/            InvestmentMapper, InvestmentTypeMapper
-├── records/            InvestmentRecord, InvestmentToAdd, InvestmentToUpdate,
-│                       InvestmentTypeRecord, InvestmentTypeToAdd, InvestmentTypeToUpdate,
-│                       InvestmentValuationRecord
-├── repositories/       InvestmentRepository, InvestmentTypeRepository
-└── services/
-    ├── InvestmentAddService
-    ├── InvestmentQueryService
-    ├── InvestmentTypeService
-    ├── InvestmentPublishServiceWebSocket
-    └── valuation/      InvestmentValuationService, YahooFinanceClient, PlazaFijoValueCalculator
+domain/movements/MovementRepository                      ← puerto (interfaz, solo los métodos que usa main)
+infrastructure/movements/JpaMovementRepository           ← adaptador @Repository, delega en el Spring Data
+infrastructure/movements/datasource/jpa/MovementJpaRepository  ← Spring Data (@Query, derived queries)
 ```
 
-El módulo `investment` es el único separado en su propio paquete. Depende de infraestructura compartida (`CurrencyRepository`, `WorkspaceContextService`, `UserService`) pero **ningún otro módulo depende de él**.
-
----
+- Los services inyectan **siempre el puerto** (`MovementRepository`), nunca `XJpaRepository`.
+- El puerto expone únicamente los métodos que `main` usa; para agregar uno, se declara en el puerto, en el adaptador y (si es nuevo) en `XJpaRepository`.
+- El puerto no puede devolver ni recibir tipos de `dto` o `infrastructure`: los criterios de búsqueda son objetos de dominio (`MovementSearchCriteria`, mapeado desde el DTO con `MovementSearchMapper`) y las proyecciones de lectura usadas por un puerto viven en `domain` (`ItemPriceRowProjection`).
+- Tests unitarios: `Mock(XRepository)` sobre el puerto. Tests de integración que necesiten `saveAndFlush`, `findAll`, etc. inyectan `XJpaRepository`.
+- Cuidado en Groovy: llamar a un método que no está en el puerto no falla al compilar (se resuelve dinámicamente); ante la duda usar `XJpaRepository` en el test.
+- `MovementReportRepository` (balance, proyecciones/consultas nativas de reportes) todavía no tiene puerto; vive en `infrastructure/balance/datasource/jpa/`.
 
 ## Entidades y Relaciones Clave
 

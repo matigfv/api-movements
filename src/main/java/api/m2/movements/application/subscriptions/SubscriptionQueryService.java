@@ -2,7 +2,7 @@ package api.m2.movements.application.subscriptions;
 
 import api.m2.movements.domain.subscriptions.Subscription;
 import api.m2.movements.dto.subscriptions.SubscriptionRecord;
-import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository;
+import api.m2.movements.domain.subscriptions.SubscriptionRepository;
 import api.m2.movements.application.identity.UserService;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import api.m2.movements.application.identity.WorkspaceQueryService;

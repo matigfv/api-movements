@@ -6,7 +6,7 @@ import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.dto.currencies.CurrencyRecord;
 import api.m2.movements.dto.goals.GoalRecord;
 import api.m2.movements.dto.goals.GoalToAdd;
-import api.m2.movements.infrastructure.currencies.CurrencyRepository;
+import api.m2.movements.domain.currencies.CurrencyRepository;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

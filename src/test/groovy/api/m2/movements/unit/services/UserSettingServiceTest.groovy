@@ -10,8 +10,8 @@ import api.m2.movements.domain.movements.CreditCycle
 import api.m2.movements.shared.exception.BusinessException
 import api.m2.movements.domain.settings.UserSettingKey
 import api.m2.movements.shared.exception.EntityNotFoundException
-import api.m2.movements.infrastructure.banks.BankRepository
-import api.m2.movements.infrastructure.settings.UserSettingRepository
+import api.m2.movements.domain.banks.BankRepository
+import api.m2.movements.domain.settings.UserSettingRepository
 import api.m2.movements.application.movements.CreditCycleService
 import api.m2.movements.application.settings.UserSettingService
 import api.m2.movements.dto.identity.UserMe

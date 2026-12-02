@@ -10,8 +10,8 @@ import api.m2.movements.dto.category.CategoryUpdateRecord
 import api.m2.movements.dto.currencies.CurrencyRecord
 import api.m2.movements.dto.income.IncomeToAdd
 import api.m2.movements.dto.movements.MovementToAdd
-import api.m2.movements.infrastructure.income.IncomeRepository
-import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.domain.income.IncomeRepository
+import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.application.currencies.CurrencyAddService
 import api.m2.movements.application.income.IncomeMovementService
 import api.m2.movements.application.movements.MovementAddService

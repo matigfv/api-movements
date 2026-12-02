@@ -9,7 +9,7 @@ import api.m2.movements.dto.balance.MonthlySummaryByCurrencyRecord
 import api.m2.movements.dto.balance.MonthlySummaryComparisonRecord
 import api.m2.movements.dto.balance.MonthlySummaryResponse
 import api.m2.movements.dto.currencies.CurrencyRecord
-import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.domain.currencies.CurrencyRepository
 import api.m2.movements.application.balance.MonthlySummaryService
 import api.m2.movements.application.insights.InsightService
 import api.m2.movements.application.identity.UserService

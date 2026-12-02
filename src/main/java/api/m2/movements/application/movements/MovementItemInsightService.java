@@ -1,8 +1,8 @@
 package api.m2.movements.application.movements;
 
-import api.m2.movements.infrastructure.movements.ItemPriceRowProjection;
+import api.m2.movements.domain.movements.ItemPriceRowProjection;
 import api.m2.movements.dto.movements.ItemPriceSeriesRecord;
-import api.m2.movements.infrastructure.movements.MovementItemRepository;
+import api.m2.movements.domain.movements.MovementItemRepository;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;

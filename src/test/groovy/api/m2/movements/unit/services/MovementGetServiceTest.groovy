@@ -5,11 +5,14 @@ import api.m2.movements.domain.movements.Movement
 import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.application.category.CategoryMapper
 import api.m2.movements.application.movements.MovementMapper
+import api.m2.movements.application.movements.MovementSearchMapper
+import api.m2.movements.domain.movements.MovementSearchCriteria
+import org.mapstruct.factory.Mappers
 import api.m2.movements.dto.category.CategoryRecord
 import api.m2.movements.dto.movements.MovementRecord
 import api.m2.movements.dto.movements.MovementSearchFilterRecord
-import api.m2.movements.infrastructure.movements.MovementRepository
-import api.m2.movements.infrastructure.category.WorkspaceCategoryRepository
+import api.m2.movements.domain.movements.MovementRepository
+import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.movements.MovementGetService
 import api.m2.movements.application.movements.MovementRecordAssembler
 import api.m2.movements.application.movements.MovementItemService
@@ -38,6 +41,7 @@ class MovementGetServiceTest extends Specification {
         service = new MovementGetService(
                 movementRepository,
                 movementMapper,
+                Mappers.getMapper(MovementSearchMapper),
                 workspaceContextService,
                 movementItemService,
                 new MovementRecordAssembler(movementMapper, categoryMapper, workspaceCategoryRepository,
@@ -83,7 +87,7 @@ class MovementGetServiceTest extends Specification {
         }
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
-        movementRepository.getExpenseBy([1L], filter, pageable) >> new PageImpl([movement1, movement2])
+        movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement1, movement2])
         workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> [workspaceCategory1, workspaceCategory2]
 
         movementMapper.toRecord(movement1) >> baseRecord1
@@ -113,7 +117,7 @@ class MovementGetServiceTest extends Specification {
         def baseRecord = Stub(MovementRecord) { id() >> 1L }
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
-        movementRepository.getExpenseBy([1L], filter, pageable) >> new PageImpl([movement])
+        movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement])
         workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
         movementMapper.toRecord(movement) >> baseRecord
         workspaceQueryService.findWorkspaceNameById(1L) >> "Familia"
@@ -141,7 +145,7 @@ class MovementGetServiceTest extends Specification {
         def baseRecord2 = Stub(MovementRecord) { id() >> 2L }
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
-        movementRepository.getExpenseBy([1L], filter, pageable) >> new PageImpl([movement1, movement2])
+        movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement1, movement2])
         workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
         movementMapper.toRecord(movement1) >> baseRecord1
         movementMapper.toRecord(movement2) >> baseRecord2
@@ -159,7 +163,7 @@ class MovementGetServiceTest extends Specification {
         def pageable = PageRequest.of(0, 10)
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
-        movementRepository.getExpenseBy([1L], filter, pageable) >> new PageImpl([])
+        movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([])
         workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
 
         when:
@@ -178,7 +182,7 @@ class MovementGetServiceTest extends Specification {
         def baseRecord = Stub(MovementRecord) { id() >> 1L }
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
-        movementRepository.getExpenseBy([1L], filter, pageable) >> new PageImpl([movement])
+        movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement])
         workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
         movementMapper.toRecord(movement) >> baseRecord
 
@@ -207,7 +211,7 @@ class MovementGetServiceTest extends Specification {
         }
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
-        movementRepository.getExpenseBy([1L], filter, pageable) >> new PageImpl([movement])
+        movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement])
         workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
         movementMapper.toRecord(movement) >> baseRecord
 

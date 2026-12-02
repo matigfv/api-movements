@@ -5,7 +5,7 @@ import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.shared.exception.EntityNotFoundException
 import api.m2.movements.shared.exception.PermissionDeniedException
 import api.m2.movements.dto.currencies.CurrencyToAdd
-import api.m2.movements.infrastructure.currencies.WorkspaceCurrencyRepository
+import api.m2.movements.domain.currencies.WorkspaceCurrencyRepository
 import api.m2.movements.application.currencies.CurrencyAddService
 import api.m2.movements.application.currencies.WorkspaceCurrencyService
 import api.m2.movements.application.identity.WorkspaceContextService

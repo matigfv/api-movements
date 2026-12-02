@@ -5,7 +5,7 @@ import api.m2.movements.dto.movements.ImportResultRecord;
 import api.m2.movements.dto.movements.MovementItemDto;
 import api.m2.movements.dto.movements.MovementRecord;
 import api.m2.movements.dto.movements.MovementToAdd;
-import api.m2.movements.infrastructure.movements.MovementRepository;
+import api.m2.movements.domain.movements.MovementRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

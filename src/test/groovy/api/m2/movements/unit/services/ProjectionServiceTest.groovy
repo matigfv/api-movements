@@ -8,8 +8,8 @@ import api.m2.movements.domain.settings.UserSettingKey
 import api.m2.movements.shared.exception.EntityNotFoundException
 import api.m2.movements.shared.exception.ExchangeRateNotFoundException
 import api.m2.movements.dto.settings.UserSettingResponse
-import api.m2.movements.infrastructure.balance.MovementReportRepository
-import api.m2.movements.infrastructure.currencies.WorkspaceCurrencyRepository
+import api.m2.movements.infrastructure.balance.datasource.jpa.MovementReportRepository
+import api.m2.movements.domain.currencies.WorkspaceCurrencyRepository
 import api.m2.movements.application.currencies.ExchangeRateResolver
 import api.m2.movements.application.balance.ProjectionService
 import api.m2.movements.application.settings.UserSettingService

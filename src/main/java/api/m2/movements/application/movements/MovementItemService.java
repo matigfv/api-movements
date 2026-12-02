@@ -3,7 +3,7 @@ package api.m2.movements.application.movements;
 import api.m2.movements.domain.movements.MovementItem;
 import api.m2.movements.domain.movements.MovementItemUnit;
 import api.m2.movements.dto.movements.MovementItemDto;
-import api.m2.movements.infrastructure.movements.MovementItemRepository;
+import api.m2.movements.domain.movements.MovementItemRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

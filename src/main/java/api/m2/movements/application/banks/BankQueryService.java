@@ -2,7 +2,7 @@ package api.m2.movements.application.banks;
 
 import api.m2.movements.domain.banks.UserBank;
 import api.m2.movements.dto.banks.BankRecord;
-import api.m2.movements.infrastructure.banks.UserBankRepository;
+import api.m2.movements.domain.banks.UserBankRepository;
 import api.m2.movements.application.identity.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

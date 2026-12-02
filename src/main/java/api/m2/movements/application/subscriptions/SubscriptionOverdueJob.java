@@ -1,7 +1,7 @@
 package api.m2.movements.application.subscriptions;
 
 import api.m2.movements.domain.notifications.NotificationSeverity;
-import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository;
+import api.m2.movements.domain.subscriptions.SubscriptionRepository;
 import api.m2.movements.application.notifications.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

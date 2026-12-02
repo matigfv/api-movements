@@ -3,7 +3,7 @@ package api.m2.movements.application.category;
 import api.m2.movements.domain.category.WorkspaceCategory;
 import api.m2.movements.domain.category.Category;
 import api.m2.movements.domain.category.DefaultCategory;
-import api.m2.movements.infrastructure.category.WorkspaceCategoryRepository;
+import api.m2.movements.domain.category.WorkspaceCategoryRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

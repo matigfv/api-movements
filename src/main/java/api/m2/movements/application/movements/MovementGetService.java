@@ -3,7 +3,7 @@ package api.m2.movements.application.movements;
 import api.m2.movements.domain.movements.Movement;
 import api.m2.movements.dto.movements.MovementRecord;
 import api.m2.movements.dto.movements.MovementSearchFilterRecord;
-import api.m2.movements.infrastructure.movements.MovementRepository;
+import api.m2.movements.domain.movements.MovementRepository;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +21,7 @@ import java.util.List;
 public class MovementGetService {
     private final MovementRepository movementRepository;
     private final MovementMapper movementMapper;
+    private final MovementSearchMapper movementSearchMapper;
     private final WorkspaceContextService workspaceContextService;
     private final MovementItemService movementItemService;
     private final MovementRecordAssembler assembler;
@@ -29,7 +30,7 @@ public class MovementGetService {
     public Page<@NonNull MovementRecord> getExpensesBy(MovementSearchFilterRecord filter, Pageable page) {
         var workspaceId = workspaceContextService.getActiveWorkspaceId();
 
-        Page<Movement> movements = movementRepository.getExpenseBy(List.of(workspaceId), filter, page);
+        Page<Movement> movements = movementRepository.getExpenseBy(List.of(workspaceId), movementSearchMapper.toCriteria(filter), page);
 
         if (movements.isEmpty()) {
             return movements.map(movementMapper::toRecord);

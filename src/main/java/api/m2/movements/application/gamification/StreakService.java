@@ -2,7 +2,7 @@ package api.m2.movements.application.gamification;
 
 import api.m2.movements.domain.gamification.UserStreak;
 import api.m2.movements.dto.gamification.StreakRecord;
-import api.m2.movements.infrastructure.gamification.UserStreakRepository;
+import api.m2.movements.domain.gamification.UserStreakRepository;
 import api.m2.movements.application.identity.UserService;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;

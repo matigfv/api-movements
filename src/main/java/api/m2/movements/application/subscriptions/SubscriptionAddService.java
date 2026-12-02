@@ -14,7 +14,7 @@ import api.m2.movements.dto.subscriptions.SubscriptionToAdd;
 import api.m2.movements.dto.subscriptions.UpdateSubscriptionRecord;
 import api.m2.movements.event.subscriptions.SubscriptionMovementSyncEvent;
 import api.m2.movements.event.subscriptions.SubscriptionPaidEvent;
-import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository;
+import api.m2.movements.domain.subscriptions.SubscriptionRepository;
 import api.m2.movements.application.currencies.CurrencyAddService;
 import api.m2.movements.application.currencies.WorkspaceCurrencyService;
 import api.m2.movements.application.notifications.NotificationService;

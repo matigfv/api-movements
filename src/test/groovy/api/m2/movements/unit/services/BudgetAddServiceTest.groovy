@@ -8,9 +8,9 @@ import api.m2.movements.shared.exception.PermissionDeniedException
 import api.m2.movements.application.budgets.BudgetMapper
 import api.m2.movements.dto.budgets.BudgetToAdd
 import api.m2.movements.dto.budgets.BudgetToUpdate
-import api.m2.movements.infrastructure.budgets.BudgetRepository
-import api.m2.movements.infrastructure.category.CategoryRepository
-import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.domain.budgets.BudgetRepository
+import api.m2.movements.domain.category.CategoryRepository
+import api.m2.movements.domain.currencies.CurrencyRepository
 import api.m2.movements.application.budgets.BudgetAddService
 import api.m2.movements.application.currencies.WorkspaceCurrencyService
 import api.m2.movements.application.identity.WorkspaceContextService

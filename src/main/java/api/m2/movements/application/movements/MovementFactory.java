@@ -6,7 +6,7 @@ import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.shared.exception.ExchangeRateNotFoundException;
 import api.m2.movements.dto.movements.MovementToUpdate;
 import api.m2.movements.dto.movements.MovementToAdd;
-import api.m2.movements.infrastructure.banks.BankRepository;
+import api.m2.movements.domain.banks.BankRepository;
 import api.m2.movements.application.currencies.ExchangeRateResolver;
 import api.m2.movements.application.category.CategoryResolver;
 import api.m2.movements.application.currencies.CurrencyResolver;

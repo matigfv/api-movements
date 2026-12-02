@@ -4,7 +4,7 @@ import api.m2.movements.domain.banks.Bank
 
 import api.m2.movements.domain.banks.UserBank
 import api.m2.movements.application.banks.BankMapper
-import api.m2.movements.infrastructure.banks.UserBankRepository
+import api.m2.movements.domain.banks.UserBankRepository
 import api.m2.movements.application.banks.BankQueryService
 import api.m2.movements.dto.identity.UserMe
 import api.m2.movements.application.identity.UserService

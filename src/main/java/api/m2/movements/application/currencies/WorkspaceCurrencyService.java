@@ -6,7 +6,7 @@ import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.shared.exception.PermissionDeniedException;
 import api.m2.movements.dto.currencies.CurrencyToAdd;
 import api.m2.movements.dto.currencies.WorkspaceCurrencyRecord;
-import api.m2.movements.infrastructure.currencies.WorkspaceCurrencyRepository;
+import api.m2.movements.domain.currencies.WorkspaceCurrencyRepository;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -9,8 +9,8 @@ import api.m2.movements.application.category.WorkspaceCategoryMapper
 import api.m2.movements.dto.category.CategoryPatchRequest
 import api.m2.movements.dto.category.CategoryRecord
 import api.m2.movements.event.category.CategoryUpdatedEvent
-import api.m2.movements.infrastructure.category.CategoryRepository
-import api.m2.movements.infrastructure.category.WorkspaceCategoryRepository
+import api.m2.movements.domain.category.CategoryRepository
+import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.category.WorkspaceCategoryAssociationService
 import api.m2.movements.application.category.WorkspaceCategoryService
 import api.m2.movements.application.identity.WorkspaceContextService

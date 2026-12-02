@@ -8,7 +8,7 @@ import api.m2.movements.dto.category.CategoryRecord
 import api.m2.movements.dto.currencies.CurrencyRecord
 import api.m2.movements.dto.movements.MovementRecord
 import api.m2.movements.dto.identity.WorkspaceBaseRecord
-import api.m2.movements.infrastructure.budgets.BudgetRepository
+import api.m2.movements.domain.budgets.BudgetRepository
 import api.m2.movements.application.budgets.BudgetThresholdEventHandler
 import api.m2.movements.application.notifications.NotificationService
 import spock.lang.Specification

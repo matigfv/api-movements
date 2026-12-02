@@ -8,7 +8,7 @@ import api.m2.movements.shared.membership.MembershipDomain;
 import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.event.category.CategoryCorrectedEvent;
 import api.m2.movements.dto.movements.MovementToUpdate;
-import api.m2.movements.infrastructure.movements.MovementRepository;
+import api.m2.movements.domain.movements.MovementRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

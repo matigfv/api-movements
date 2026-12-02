@@ -1,7 +1,7 @@
 package api.m2.movements.application.income;
 
 import api.m2.movements.dto.income.IncomeRecord;
-import api.m2.movements.infrastructure.income.IncomeRepository;
+import api.m2.movements.domain.income.IncomeRepository;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

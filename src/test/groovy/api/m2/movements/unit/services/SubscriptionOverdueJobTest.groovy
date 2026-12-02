@@ -2,7 +2,7 @@ package api.m2.movements.unit.services
 
 import api.m2.movements.domain.subscriptions.Subscription
 import api.m2.movements.domain.notifications.NotificationSeverity
-import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository
+import api.m2.movements.domain.subscriptions.SubscriptionRepository
 import api.m2.movements.application.notifications.NotificationService
 import api.m2.movements.application.subscriptions.SubscriptionOverdueJob
 import spock.lang.Requires

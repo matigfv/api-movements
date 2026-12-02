@@ -12,7 +12,7 @@ import api.m2.movements.application.movements.MovementMapper
 import api.m2.movements.dto.category.CategoryUpdateRecord
 import api.m2.movements.dto.movements.MovementToAdd
 import api.m2.movements.dto.movements.MovementToUpdate
-import api.m2.movements.infrastructure.banks.BankRepository
+import api.m2.movements.domain.banks.BankRepository
 import api.m2.movements.application.category.CategoryResolver
 import api.m2.movements.application.currencies.CurrencyResolver
 import api.m2.movements.application.currencies.ExchangeRateResolver

@@ -4,7 +4,7 @@ import api.m2.movements.dto.identity.UserMe
 import api.m2.movements.domain.goals.Goal
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.application.goals.GoalMapper
-import api.m2.movements.infrastructure.goals.GoalRepository
+import api.m2.movements.domain.goals.GoalRepository
 import api.m2.movements.application.goals.GoalQueryService
 import api.m2.movements.application.identity.UserService
 import api.m2.movements.application.identity.WorkspaceQueryService

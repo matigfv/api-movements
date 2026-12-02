@@ -3,7 +3,7 @@ package api.m2.movements.unit.services
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.domain.movements.Movement
 import api.m2.movements.shared.exception.ExchangeRateNotFoundException
-import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.application.currencies.ExchangeRateResolver
 import api.m2.movements.application.movements.MigrateExchangeRateService
 import spock.lang.Specification

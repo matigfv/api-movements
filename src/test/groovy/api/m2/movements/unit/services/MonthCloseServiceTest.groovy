@@ -1,8 +1,8 @@
 package api.m2.movements.unit.services
 
 import api.m2.movements.domain.balance.MonthlySummarySeen
-import api.m2.movements.infrastructure.balance.MonthlySummarySeenRepository
-import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.domain.balance.MonthlySummarySeenRepository
+import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.application.balance.MonthCloseService
 import api.m2.movements.application.identity.WorkspaceQueryService
 import spock.lang.Specification

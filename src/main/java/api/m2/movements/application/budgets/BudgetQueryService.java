@@ -2,7 +2,7 @@ package api.m2.movements.application.budgets;
 
 import api.m2.movements.domain.budgets.Budget;
 import api.m2.movements.dto.budgets.BudgetRecord;
-import api.m2.movements.infrastructure.budgets.BudgetRepository;
+import api.m2.movements.domain.budgets.BudgetRepository;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -4,7 +4,7 @@ import api.m2.movements.domain.movements.Movement;
 import api.m2.movements.dto.movements.MovementItemDto;
 import api.m2.movements.dto.movements.MovementRecord;
 import api.m2.movements.dto.movements.MovementToAdd;
-import api.m2.movements.infrastructure.movements.MovementRepository;
+import api.m2.movements.domain.movements.MovementRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;

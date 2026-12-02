@@ -6,8 +6,8 @@ import api.m2.movements.domain.banks.UserBank
 import api.m2.movements.domain.settings.UserSettingKey
 import api.m2.movements.shared.exception.EntityNotFoundException
 import api.m2.movements.application.banks.BankMapper
-import api.m2.movements.infrastructure.banks.BankRepository
-import api.m2.movements.infrastructure.banks.UserBankRepository
+import api.m2.movements.domain.banks.BankRepository
+import api.m2.movements.domain.banks.UserBankRepository
 import api.m2.movements.application.banks.BankAddService
 import api.m2.movements.application.settings.UserSettingService
 import api.m2.movements.dto.identity.UserMe

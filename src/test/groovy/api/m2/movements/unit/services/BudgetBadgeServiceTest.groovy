@@ -6,8 +6,8 @@ import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.domain.gamification.BadgeType
 import api.m2.movements.domain.notifications.NotificationSeverity
-import api.m2.movements.infrastructure.gamification.BadgeRepository
-import api.m2.movements.infrastructure.budgets.BudgetRepository
+import api.m2.movements.domain.gamification.BadgeRepository
+import api.m2.movements.domain.budgets.BudgetRepository
 import api.m2.movements.application.gamification.BudgetBadgeService
 import api.m2.movements.application.notifications.NotificationService
 import api.m2.movements.application.identity.WorkspaceContextService

@@ -6,7 +6,7 @@ import api.m2.movements.domain.subscriptions.Subscription
 import api.m2.movements.domain.identity.WorkspaceRole
 import api.m2.movements.application.subscriptions.SubscriptionMapper
 import api.m2.movements.dto.identity.WorkspaceMemberDTO
-import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository
+import api.m2.movements.domain.subscriptions.SubscriptionRepository
 import api.m2.movements.application.subscriptions.SubscriptionQueryService
 import api.m2.movements.application.identity.UserService
 import api.m2.movements.application.identity.WorkspaceContextService

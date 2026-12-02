@@ -5,8 +5,8 @@ import api.m2.movements.domain.movements.Movement
 import api.m2.movements.shared.exception.BusinessException
 import api.m2.movements.shared.exception.EntityNotFoundException
 import api.m2.movements.dto.category.CategoryMigrateRequest
-import api.m2.movements.infrastructure.category.CategoryRepository
-import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.domain.category.CategoryRepository
+import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.application.category.CategoryMigrateService
 import api.m2.movements.application.identity.WorkspaceContextService
 import spock.lang.Specification

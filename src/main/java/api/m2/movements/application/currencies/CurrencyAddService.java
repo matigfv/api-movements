@@ -3,7 +3,7 @@ package api.m2.movements.application.currencies;
 import api.m2.movements.shared.config.CacheConfiguration;
 import api.m2.movements.domain.currencies.Currency;
 import api.m2.movements.shared.exception.BusinessException;
-import api.m2.movements.infrastructure.currencies.CurrencyRepository;
+import api.m2.movements.domain.currencies.CurrencyRepository;
 import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.shared.exception.ServiceException;
 import jakarta.validation.constraints.NotNull;

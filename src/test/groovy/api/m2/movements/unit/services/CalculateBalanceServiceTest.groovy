@@ -8,8 +8,8 @@ import api.m2.movements.shared.exception.EntityNotFoundException
 import api.m2.movements.application.balance.BalanceEvolutionMapper
 import api.m2.movements.infrastructure.balance.MonthlyEvolutionProjection
 import api.m2.movements.dto.balance.*
-import api.m2.movements.infrastructure.currencies.CurrencyRepository
-import api.m2.movements.infrastructure.balance.MovementReportRepository
+import api.m2.movements.domain.currencies.CurrencyRepository
+import api.m2.movements.infrastructure.balance.datasource.jpa.MovementReportRepository
 import api.m2.movements.application.balance.CalculateBalanceService
 import api.m2.movements.dto.identity.UserMe
 import api.m2.movements.application.identity.UserService

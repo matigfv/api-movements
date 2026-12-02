@@ -7,7 +7,7 @@ import api.m2.movements.dto.balance.MonthlySummaryByCurrencyRecord;
 import api.m2.movements.dto.balance.MonthlySummaryResponse;
 import api.m2.movements.dto.currencies.CurrencyRecord;
 import api.m2.movements.dto.insights.CategoryInsightRecord;
-import api.m2.movements.infrastructure.currencies.CurrencyRepository;
+import api.m2.movements.domain.currencies.CurrencyRepository;
 import api.m2.movements.application.balance.MonthlySummaryService;
 import api.m2.movements.application.identity.UserService;
 import api.m2.movements.application.identity.WorkspaceQueryService;

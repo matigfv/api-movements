@@ -2,8 +2,8 @@ package api.m2.movements.application.balance;
 
 import api.m2.movements.domain.balance.MonthlySummarySeen;
 import api.m2.movements.dto.balance.PendingMonthlySummary;
-import api.m2.movements.infrastructure.balance.MonthlySummarySeenRepository;
-import api.m2.movements.infrastructure.movements.MovementRepository;
+import api.m2.movements.domain.balance.MonthlySummarySeenRepository;
+import api.m2.movements.domain.movements.MovementRepository;
 import api.m2.movements.application.identity.WorkspaceQueryService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

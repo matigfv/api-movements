@@ -2,7 +2,7 @@ package api.m2.movements.application.movements;
 
 import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.event.subscriptions.SubscriptionMovementSyncEvent;
-import api.m2.movements.infrastructure.movements.MovementRepository;
+import api.m2.movements.domain.movements.MovementRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

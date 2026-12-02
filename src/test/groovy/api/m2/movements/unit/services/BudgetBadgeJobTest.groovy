@@ -1,6 +1,6 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.domain.movements.MovementRepository
 import api.m2.movements.application.gamification.BudgetBadgeJob
 import api.m2.movements.application.gamification.BudgetBadgeService
 import spock.lang.Specification

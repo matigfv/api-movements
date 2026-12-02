@@ -1,7 +1,7 @@
 package api.m2.movements.application.category.rules;
 
 import api.m2.movements.event.category.CategoryCorrectedEvent;
-import api.m2.movements.infrastructure.category.CategoryRepository;
+import api.m2.movements.domain.category.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

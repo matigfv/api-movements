@@ -5,8 +5,8 @@ import api.m2.movements.domain.currencies.WorkspaceCurrency
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.domain.movements.MovementType
 import api.m2.movements.dto.balance.MonthlySummaryResponse
-import api.m2.movements.infrastructure.balance.MovementReportRepository
-import api.m2.movements.infrastructure.currencies.WorkspaceCurrencyRepository
+import api.m2.movements.infrastructure.balance.datasource.jpa.MovementReportRepository
+import api.m2.movements.domain.currencies.WorkspaceCurrencyRepository
 import api.m2.movements.application.balance.MonthlySummaryService
 import api.m2.movements.dto.identity.UserMe
 import api.m2.movements.application.identity.UserService

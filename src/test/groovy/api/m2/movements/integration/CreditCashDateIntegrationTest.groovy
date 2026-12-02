@@ -3,7 +3,7 @@ package api.m2.movements.integration
 import api.m2.movements.domain.movements.Movement
 import api.m2.movements.domain.movements.CreditCycle
 import api.m2.movements.domain.movements.MovementType
-import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.infrastructure.movements.datasource.jpa.MovementJpaRepository
 import jakarta.persistence.EntityManager
 import org.springframework.beans.factory.annotation.Autowired
 import spock.lang.Unroll
@@ -13,13 +13,12 @@ import java.time.LocalDate
 class CreditCashDateIntegrationTest extends BaseControllerIntegrationTest {
 
     @Autowired
-    MovementRepository movementRepository
+    MovementJpaRepository movementRepository
 
     @Autowired
     EntityManager entityManager
 
     private LocalDate cashDateOf(MovementType type, String date, CreditCycle cycle = CreditCycle.CLOSING) {
-        testCurrency = currencyRepository.findAll().first()
         def saved = movementRepository.saveAndFlush(Movement.builder()
                 .amount(new BigDecimal("10.00"))
                 .description("probe")

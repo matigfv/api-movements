@@ -1,7 +1,7 @@
 package api.m2.movements.application.goals;
 
 import api.m2.movements.dto.goals.GoalRecord;
-import api.m2.movements.infrastructure.goals.GoalRepository;
+import api.m2.movements.domain.goals.GoalRepository;
 import api.m2.movements.application.identity.UserService;
 import api.m2.movements.application.identity.WorkspaceQueryService;
 import lombok.RequiredArgsConstructor;

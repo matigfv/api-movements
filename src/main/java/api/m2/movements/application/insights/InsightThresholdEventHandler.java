@@ -4,7 +4,7 @@ import api.m2.movements.domain.insights.InsightDirection;
 import api.m2.movements.domain.movements.MovementType;
 import api.m2.movements.domain.notifications.NotificationSeverity;
 import api.m2.movements.dto.movements.MovementRecord;
-import api.m2.movements.infrastructure.budgets.BudgetRepository;
+import api.m2.movements.domain.budgets.BudgetRepository;
 import api.m2.movements.application.notifications.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;

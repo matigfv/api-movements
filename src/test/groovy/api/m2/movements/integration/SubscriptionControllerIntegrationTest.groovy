@@ -1,7 +1,7 @@
 package api.m2.movements.integration
 
 import api.m2.movements.domain.subscriptions.Subscription
-import api.m2.movements.infrastructure.subscriptions.SubscriptionRepository
+import api.m2.movements.infrastructure.subscriptions.datasource.jpa.SubscriptionJpaRepository
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 
@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SubscriptionControllerIntegrationTest extends BaseControllerIntegrationTest {
 
     @Autowired
-    SubscriptionRepository subscriptionRepository
+    SubscriptionJpaRepository subscriptionRepository
 
     def "GET /v1/subscriptions - should return subscriptions"() {
         given:

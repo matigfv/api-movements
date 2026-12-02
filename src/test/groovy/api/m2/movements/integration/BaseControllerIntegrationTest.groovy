@@ -5,10 +5,10 @@ import api.m2.movements.domain.currencies.Currency
 
 import api.m2.movements.domain.settings.UserSetting
 import api.m2.movements.domain.settings.UserSettingKey
-import api.m2.movements.infrastructure.category.CategoryRepository
-import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.domain.category.CategoryRepository
+import api.m2.movements.domain.currencies.CurrencyRepository
 
-import api.m2.movements.infrastructure.settings.UserSettingRepository
+import api.m2.movements.infrastructure.settings.datasource.jpa.UserSettingJpaRepository
 import api.m2.movements.application.currencies.ExchangeRateResolver
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
@@ -131,7 +131,7 @@ abstract class BaseControllerIntegrationTest extends Specification {
     protected CurrencyRepository currencyRepository
 
     @Autowired
-    protected UserSettingRepository userSettingRepository
+    protected UserSettingJpaRepository userSettingRepository
 
     @Autowired
     protected org.springframework.cache.CacheManager cacheManager

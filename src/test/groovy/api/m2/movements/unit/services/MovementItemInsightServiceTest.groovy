@@ -1,8 +1,8 @@
 package api.m2.movements.unit.services
 
 import api.m2.movements.domain.movements.MovementItemUnit
-import api.m2.movements.infrastructure.movements.ItemPriceRowProjection
-import api.m2.movements.infrastructure.movements.MovementItemRepository
+import api.m2.movements.domain.movements.ItemPriceRowProjection
+import api.m2.movements.domain.movements.MovementItemRepository
 import api.m2.movements.application.movements.MovementItemInsightService
 import api.m2.movements.application.identity.WorkspaceContextService
 import org.springframework.data.domain.Pageable

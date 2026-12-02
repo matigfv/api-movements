@@ -2,7 +2,7 @@ package api.m2.movements.unit.services
 
 import api.m2.movements.application.currencies.CurrencyAddService
 import api.m2.movements.domain.currencies.Currency
-import api.m2.movements.infrastructure.currencies.CurrencyRepository
+import api.m2.movements.domain.currencies.CurrencyRepository
 import api.m2.movements.shared.exception.BusinessException
 import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.shared.exception.ServiceException

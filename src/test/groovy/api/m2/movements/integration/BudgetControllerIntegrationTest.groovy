@@ -3,7 +3,7 @@ package api.m2.movements.integration
 import api.m2.movements.domain.movements.Movement
 import api.m2.movements.domain.movements.MovementType
 import api.m2.movements.dto.budgets.BudgetToAdd
-import api.m2.movements.infrastructure.movements.MovementRepository
+import api.m2.movements.infrastructure.movements.datasource.jpa.MovementJpaRepository
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.MediaType
 
@@ -15,7 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class BudgetControllerIntegrationTest extends BaseControllerIntegrationTest {
 
     @Autowired
-    MovementRepository movementRepository
+    MovementJpaRepository movementRepository
 
     def "GET /v1/budgets - should return budget with spent amount calculated from movements"() {
         given:

@@ -1,5 +1,6 @@
 package api.m2.movements.services.income;
 
+import lombok.Builder;
 import api.m2.movements.annotations.RequiresMembership;
 import api.m2.movements.enums.DefaultCategory;
 import api.m2.movements.enums.MembershipDomain;
@@ -65,8 +66,12 @@ public class IncomeMovementService {
 
         int generated = 0;
         for (var income : incomes) {
-            var key = new RecurringIncomeKey(income.getWorkspaceId(), income.getAmount().stripTrailingZeros(),
-                    income.getCurrency().getSymbol(), income.getBank().getDescription());
+            var key = RecurringIncomeKey.builder()
+                    .workspaceId(income.getWorkspaceId())
+                    .amount(income.getAmount().stripTrailingZeros())
+                    .currency(income.getCurrency().getSymbol())
+                    .bank(income.getBank().getDescription())
+                    .build();
             if (alreadyGenerated.consume(key)) {
                 continue;
             }
@@ -87,28 +92,29 @@ public class IncomeMovementService {
         var existing = movementRepository.findIncomesByOwnerAndDescriptionBetween(
                 userId, RECURRING_INCOME_DESCRIPTION, month.atDay(1), month.plusMonths(1).atDay(1));
         return new GeneratedLedger<>(existing.stream()
-                .map(movement -> new RecurringIncomeKey(movement.getWorkspaceId(),
-                        movement.getAmount().stripTrailingZeros(), movement.getCurrency().getSymbol(),
-                        movement.getBank() != null ? movement.getBank().getDescription() : null))
+                .map(movement -> RecurringIncomeKey.builder()
+                        .workspaceId(movement.getWorkspaceId())
+                        .amount(movement.getAmount().stripTrailingZeros())
+                        .currency(movement.getCurrency().getSymbol())
+                        .bank(movement.getBank() != null ? movement.getBank().getDescription() : null)
+                        .build())
                 .toList());
     }
 
+    @Builder
     private record RecurringIncomeKey(Long workspaceId, BigDecimal amount, String currency, String bank) {
     }
 
     private MovementToAdd buildIncomeMovement(BigDecimal amount, String currencySymbol,
                                               String bankDescription, String description) {
-        return new MovementToAdd(
-                amount,
-                LocalDate.now(ZoneOffset.UTC),
-                description,
-                List.of(new CategoryUpdateRecord(null, DefaultCategory.HOGAR.getDescription())),
-                MovementType.INGRESO.name(),
-                currencySymbol,
-                null,
-                null,
-                bankDescription,
-                null,
-                null);
+        return MovementToAdd.builder()
+                .amount(amount)
+                .date(LocalDate.now(ZoneOffset.UTC))
+                .description(description)
+                .categories(List.of(CategoryUpdateRecord.builder().description(DefaultCategory.HOGAR.getDescription()).build()))
+                .type(MovementType.INGRESO.name())
+                .currency(currencySymbol)
+                .bank(bankDescription)
+                .build();
     }
 }

@@ -32,7 +32,7 @@ class SantanderImportServiceTest extends Specification {
         service = new SantanderImportService(movementAddService, parserRegistry, categoryAddService, categoryRuleService)
         parserRegistry.getParser("SANTANDER") >> parser
         categoryRuleService.matcherFor(1L) >> new CategoryMatcher(new MerchantKeyNormalizer(), ["MERCADONA": "SUPERMERCADO"], [:])
-        categoryAddService.resolveDefaultCategory(_ as String) >> new CategoryRecord(1L, "SIN_CATEGORIA", true, false, null, null)
+        categoryAddService.resolveDefaultCategory(_ as String) >> CategoryRecord.builder().id(1L).description("SIN_CATEGORIA").isActive(true).isDeletable(false).build()
     }
 
     def "match - should match SANTANDER case insensitively and not SANTANDER RIO"() {
@@ -45,13 +45,31 @@ class SantanderImportServiceTest extends Specification {
     def "process - should map parsed lines to movements keeping the per-line type"() {
         given:
         parser.parse("texto") >> [
-                new ParsedExpense(LocalDate.of(2026, 10, 8), "Mercadona", eur, new BigDecimal("2.50"), MovementType.DEBITO),
-                new ParsedExpense(LocalDate.of(2026, 10, 7), "Bizum De Ana", eur, new BigDecimal("111.72"), MovementType.INGRESO),
-                new ParsedExpense(LocalDate.of(2026, 9, 26), "VENPAY IVS", eur, new BigDecimal("3.00"), MovementType.REINTEGRO)
+                ParsedExpense.builder()
+                        .date(LocalDate.of(2026, 10, 8))
+                        .reference("Mercadona")
+                        .currencySymbol(eur)
+                        .amount(new BigDecimal("2.50"))
+                        .type(MovementType.DEBITO)
+                        .build(),
+                ParsedExpense.builder()
+                        .date(LocalDate.of(2026, 10, 7))
+                        .reference("Bizum De Ana")
+                        .currencySymbol(eur)
+                        .amount(new BigDecimal("111.72"))
+                        .type(MovementType.INGRESO)
+                        .build(),
+                ParsedExpense.builder()
+                        .date(LocalDate.of(2026, 9, 26))
+                        .reference("VENPAY IVS")
+                        .currencySymbol(eur)
+                        .amount(new BigDecimal("3.00"))
+                        .type(MovementType.REINTEGRO)
+                        .build()
         ]
 
         when:
-        service.process(new MovementFileToAdd("texto", 1L))
+        service.process(MovementFileToAdd.builder().file("texto").workspaceId(1L).build())
 
         then:
         1 * movementAddService.saveExpenseAll(_ as List<MovementToAdd>) >> { List args ->
@@ -67,12 +85,24 @@ class SantanderImportServiceTest extends Specification {
         given:
         def longConcept = "Transferencia Inmediata A Favor De Fulano De Tal Concepto Alquiler Octubre"
         parser.parse("texto") >> [
-                new ParsedExpense(LocalDate.of(2026, 10, 8), longConcept, eur, new BigDecimal("700.00"), MovementType.DEBITO),
-                new ParsedExpense(LocalDate.of(2026, 10, 8), "Mercadona", eur, new BigDecimal("2.50"), MovementType.DEBITO)
+                ParsedExpense.builder()
+                        .date(LocalDate.of(2026, 10, 8))
+                        .reference(longConcept)
+                        .currencySymbol(eur)
+                        .amount(new BigDecimal("700.00"))
+                        .type(MovementType.DEBITO)
+                        .build(),
+                ParsedExpense.builder()
+                        .date(LocalDate.of(2026, 10, 8))
+                        .reference("Mercadona")
+                        .currencySymbol(eur)
+                        .amount(new BigDecimal("2.50"))
+                        .type(MovementType.DEBITO)
+                        .build()
         ]
 
         when:
-        service.process(new MovementFileToAdd("texto", 1L))
+        service.process(MovementFileToAdd.builder().file("texto").workspaceId(1L).build())
 
         then:
         1 * movementAddService.saveExpenseAll(_ as List<MovementToAdd>) >> { List args ->
@@ -86,12 +116,24 @@ class SantanderImportServiceTest extends Specification {
     def "process - should use the learned rule category and fall back to the default one"() {
         given:
         parser.parse("texto") >> [
-                new ParsedExpense(LocalDate.of(2026, 10, 8), "Mercadona", eur, new BigDecimal("2.50"), MovementType.DEBITO),
-                new ParsedExpense(LocalDate.of(2026, 10, 8), "Kiosko Nuevo", eur, new BigDecimal("1.00"), MovementType.DEBITO)
+                ParsedExpense.builder()
+                        .date(LocalDate.of(2026, 10, 8))
+                        .reference("Mercadona")
+                        .currencySymbol(eur)
+                        .amount(new BigDecimal("2.50"))
+                        .type(MovementType.DEBITO)
+                        .build(),
+                ParsedExpense.builder()
+                        .date(LocalDate.of(2026, 10, 8))
+                        .reference("Kiosko Nuevo")
+                        .currencySymbol(eur)
+                        .amount(new BigDecimal("1.00"))
+                        .type(MovementType.DEBITO)
+                        .build()
         ]
 
         when:
-        service.process(new MovementFileToAdd("texto", 1L))
+        service.process(MovementFileToAdd.builder().file("texto").workspaceId(1L).build())
 
         then:
         1 * movementAddService.saveExpenseAll(_ as List<MovementToAdd>) >> { List args ->

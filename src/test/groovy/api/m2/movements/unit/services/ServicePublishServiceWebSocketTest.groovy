@@ -26,7 +26,7 @@ class ServicePublishServiceWebSocketTest extends Specification {
         }
 
         when:
-        service.publishServicePaid(new ServicePaidEvent(subscription))
+        service.publishServicePaid(ServicePaidEvent.builder().subscription(subscription).build())
 
         then:
         1 * messagingTemplate.convertAndSend("/topic/servicios/1/update", { wrapper ->
@@ -41,7 +41,7 @@ class ServicePublishServiceWebSocketTest extends Specification {
         }
 
         when:
-        service.publishUpdateService(new ServiceUpdatedEvent(subscription))
+        service.publishUpdateService(ServiceUpdatedEvent.builder().subscription(subscription).build())
 
         then:
         1 * messagingTemplate.convertAndSend("/topic/servicios/2/update", { wrapper ->
@@ -56,7 +56,7 @@ class ServicePublishServiceWebSocketTest extends Specification {
         }
 
         when:
-        service.publishNewService(new ServiceAddedEvent(subscription))
+        service.publishNewService(ServiceAddedEvent.builder().subscription(subscription).build())
 
         then:
         1 * messagingTemplate.convertAndSend("/topic/servicios/3/new", { wrapper ->
@@ -71,7 +71,7 @@ class ServicePublishServiceWebSocketTest extends Specification {
         }
 
         when:
-        service.publishDeleteService(new ServiceDeletedEvent(subscription))
+        service.publishDeleteService(ServiceDeletedEvent.builder().subscription(subscription).build())
 
         then:
         1 * messagingTemplate.convertAndSend("/topic/servicios/4/remove", { wrapper ->

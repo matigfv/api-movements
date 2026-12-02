@@ -34,7 +34,7 @@ class ProjectionServiceTest extends Specification {
 
     ProjectionService service
 
-    def user = new UserMe(1L, "user@test.com", "User", null, "PERSONAL", null)
+    def user = UserMe.builder().id(1L).email("user@test.com").givenName("User").userType("PERSONAL").build()
     def workspaceId = 10L
 
     def setup() {
@@ -192,7 +192,7 @@ class ProjectionServiceTest extends Specification {
 
     def "getProjection - movements already in the user's default currency are summed natively, without any FX conversion"() {
         given: "el usuario tiene EUR como moneda por defecto (workspaceCurrencyId=2), y TODOS sus movimientos ya están en EUR"
-        userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> new UserSettingResponse(UserSettingKey.DEFAULT_CURRENCY, 2L)
+        userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> UserSettingResponse.builder().key(UserSettingKey.DEFAULT_CURRENCY).value(2L).build()
         workspaceCurrencyRepository.findByIdFetchCurrency(2L) >> Optional.of(workspaceCurrencyOf(2L, "EUR"))
         exchangeRateResolver.resolveRate("EUR", _) >> new BigDecimal("999")
 
@@ -214,7 +214,7 @@ class ProjectionServiceTest extends Specification {
 
     def "getProjection - movements in a foreign currency are converted through the USD pivot into the target currency"() {
         given: "el usuario tiene EUR por defecto (workspaceCurrencyId=2), pero sus movimientos están en ARS; hoy 1 USD = 0.90 EUR"
-        userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> new UserSettingResponse(UserSettingKey.DEFAULT_CURRENCY, 2L)
+        userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> UserSettingResponse.builder().key(UserSettingKey.DEFAULT_CURRENCY).value(2L).build()
         workspaceCurrencyRepository.findByIdFetchCurrency(2L) >> Optional.of(workspaceCurrencyOf(2L, "EUR"))
         exchangeRateResolver.resolveRate("EUR", _) >> new BigDecimal("0.90")
 
@@ -235,7 +235,7 @@ class ProjectionServiceTest extends Specification {
 
     def "getProjection - falls back to USD when the exchange rate for the user's default currency is unavailable"() {
         given: "workspaceCurrencyId=3 apunta a GBP"
-        userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> new UserSettingResponse(UserSettingKey.DEFAULT_CURRENCY, 3L)
+        userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> UserSettingResponse.builder().key(UserSettingKey.DEFAULT_CURRENCY).value(3L).build()
         workspaceCurrencyRepository.findByIdFetchCurrency(3L) >> Optional.of(workspaceCurrencyOf(3L, "GBP"))
         exchangeRateResolver.resolveRate("GBP", _) >> { throw new ExchangeRateNotFoundException("no rate for GBP") }
 
@@ -252,7 +252,7 @@ class ProjectionServiceTest extends Specification {
 
     def "getProjection - falls back to USD when the DEFAULT_CURRENCY setting points to a WorkspaceCurrency that no longer exists"() {
         given: "el valor guardado es un id de WorkspaceCurrency huérfano (por ejemplo, se eliminó esa moneda del workspace)"
-        userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> new UserSettingResponse(UserSettingKey.DEFAULT_CURRENCY, 404L)
+        userSettingService.getByKey(UserSettingKey.DEFAULT_CURRENCY) >> UserSettingResponse.builder().key(UserSettingKey.DEFAULT_CURRENCY).value(404L).build()
         workspaceCurrencyRepository.findByIdFetchCurrency(404L) >> Optional.empty()
 
         movementRepository.getTotalInUsdByTypes(workspaceId, _ as List) >> BigDecimal.ZERO

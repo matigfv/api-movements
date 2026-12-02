@@ -51,7 +51,7 @@ public class MovementAddService implements MovementSaver {
     public ImportResultRecord saveExpenseAll(List<@Valid MovementToAdd> list) {
         if (list == null || list.isEmpty()) {
             log.warn("Intento de guardar lista vacía de movimientos");
-            return new ImportResultRecord(0, 0);
+            return ImportResultRecord.builder().imported(0).duplicated(0).build();
         }
 
         var entities = list.stream()
@@ -63,7 +63,7 @@ public class MovementAddService implements MovementSaver {
         var duplicated = entities.size() - newEntities.size();
         if (newEntities.isEmpty()) {
             log.info("Import sin movimientos nuevos: duplicados={}", duplicated);
-            return new ImportResultRecord(0, duplicated);
+            return ImportResultRecord.builder().imported(0).duplicated(duplicated).build();
         }
 
         var saved = movementRepository.saveAll(newEntities);
@@ -73,7 +73,7 @@ public class MovementAddService implements MovementSaver {
                 eventPublisher.publishEvent(assembler.assemble(movement, context, List.of())));
 
         log.info("Movimientos guardados en batch: total={}, duplicados={}", saved.size(), duplicated);
-        return new ImportResultRecord(saved.size(), duplicated);
+        return ImportResultRecord.builder().imported(saved.size()).duplicated(duplicated).build();
     }
 
     private MovementRecord saveAndLog(Movement movement, MovementToAdd dto) {

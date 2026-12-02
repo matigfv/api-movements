@@ -15,7 +15,7 @@ class FrankfurterExchangeRateSourceTest extends Specification {
     def "onDate - should query the provider with the same day as from and to"() {
         given:
         def date = LocalDate.of(2024, 6, 15)
-        def rate = new ExchangeRateRecord(date, "USD", "ARS", new BigDecimal("900"))
+        def rate = ExchangeRateRecord.builder().date(date).base("USD").quote("ARS").rate(new BigDecimal("900")).build()
 
         when:
         def result = source.onDate("USD", "ARS", date)

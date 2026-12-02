@@ -27,18 +27,36 @@ class BudgetThresholdEventHandlerTest extends Specification {
     }
 
     def buildMovementRecord(BigDecimal amount, String type = "DEBITO", LocalDate date = LocalDate.of(2026, 8, 15)) {
-        def category = new CategoryRecord(1L, "Comida", true, true, null, null)
-        def currency = new CurrencyRecord("ARS", 1L)
-        def metadata = new MovementRecord.Metadata(null, new WorkspaceBaseRecord(1L, "Familia"), null, null)
-        return new MovementRecord(1L, amount, "Super", date, null, null,
-                [category], currency, null, type, null, null, null, metadata, [])
+        def category = CategoryRecord.builder().id(1L).description("Comida").isActive(true).isDeletable(true).build()
+        def currency = CurrencyRecord.builder().symbol("ARS").id(1L).build()
+        def metadata = MovementRecord.Metadata.builder()
+                .workspace(WorkspaceBaseRecord.builder().id(1L).name("Familia").build())
+                .build()
+        return MovementRecord.builder()
+                .id(1L)
+                .amount(amount)
+                .description("Super")
+                .date(date)
+                .categories([category])
+                .currency(currency)
+                .type(type)
+                .metadata(metadata)
+                .items([])
+                .build()
     }
 
     def buildBudget(BigDecimal amount, Integer year = null, Integer month = null) {
         def category = Stub(Category) { getDescription() >> "Comida" }
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
-        return new Budget(id: 10L, workspaceId: 1L, category: category, currency: currency,
-                amount: amount, year: year, month: month)
+        return Budget.builder()
+                .id(10L)
+                .workspaceId(1L)
+                .category(category)
+                .currency(currency)
+                .amount(amount)
+                .year(year)
+                .month(month)
+                .build()
     }
 
     def "onMovementAdded - should notify when the movement makes spending cross the budget limit"() {

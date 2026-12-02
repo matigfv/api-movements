@@ -50,7 +50,7 @@ class MovementGetServiceTest extends Specification {
 
     def "getExpensesBy - should enrich movements with icons from workspace categories"() {
         given:
-        def filter = new MovementSearchFilterRecord(null, null, null, null, null, null, null, null)
+        def filter = MovementSearchFilterRecord.builder().build()
         def pageable = PageRequest.of(0, 10)
 
         def category1 = Stub(Category) { getId() >> 1L }
@@ -102,7 +102,7 @@ class MovementGetServiceTest extends Specification {
 
     def "getExpensesBy - should enrich movement with owner and workspace metadata"() {
         given:
-        def filter = new MovementSearchFilterRecord(null, null, null, null, null, null, null, null)
+        def filter = MovementSearchFilterRecord.builder().build()
         def pageable = PageRequest.of(0, 10)
 
         def movement = Stub(Movement) {
@@ -124,7 +124,7 @@ class MovementGetServiceTest extends Specification {
         then:
         1 * userService.getUserNamesByIds([7L]) >> [7L: "Matias"]
         def metadata = result.content[0].metadata()
-        metadata.workspace() == new WorkspaceBaseRecord(1L, "Familia")
+        metadata.workspace() == WorkspaceBaseRecord.builder().id(1L).name("Familia").build()
         metadata.owner().givenName() == "Matias"
         metadata.owner().id() == 7L
         metadata.exchangeRate() == new BigDecimal("1.5")
@@ -132,7 +132,7 @@ class MovementGetServiceTest extends Specification {
 
     def "getExpensesBy - batches the categories fetch for the whole page instead of one query per movement"() {
         given:
-        def filter = new MovementSearchFilterRecord(null, null, null, null, null, null, null, null)
+        def filter = MovementSearchFilterRecord.builder().build()
         def pageable = PageRequest.of(0, 10)
 
         def movement1 = Stub(Movement) { getId() >> 1L; getCategories() >> ([] as Set) }
@@ -155,7 +155,7 @@ class MovementGetServiceTest extends Specification {
 
     def "getExpensesBy - should return empty page when user has no workspaces"() {
         given:
-        def filter = new MovementSearchFilterRecord(null, null, null, null, null, null, null, null)
+        def filter = MovementSearchFilterRecord.builder().build()
         def pageable = PageRequest.of(0, 10)
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
@@ -171,7 +171,7 @@ class MovementGetServiceTest extends Specification {
 
     def "getExpensesBy - should handle movements with no categories"() {
         given:
-        def filter = new MovementSearchFilterRecord(null, null, null, null, null, null, null, null)
+        def filter = MovementSearchFilterRecord.builder().build()
         def pageable = PageRequest.of(0, 10)
 
         def movement = Stub(Movement) { getCategories() >> ([] as Set) }
@@ -193,7 +193,7 @@ class MovementGetServiceTest extends Specification {
 
     def "getExpensesBy - should use default icons when category not in workspace"() {
         given:
-        def filter = new MovementSearchFilterRecord(null, null, null, null, null, null, null, null)
+        def filter = MovementSearchFilterRecord.builder().build()
         def pageable = PageRequest.of(0, 10)
 
         def category = Stub(Category) { getId() >> 99L }

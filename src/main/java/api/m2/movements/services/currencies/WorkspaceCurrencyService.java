@@ -73,11 +73,11 @@ public class WorkspaceCurrencyService {
 
     private WorkspaceCurrencyRecord toRecord(WorkspaceCurrency workspaceCurrency) {
         var currency = workspaceCurrency.getCurrency();
-        return new WorkspaceCurrencyRecord(
-                workspaceCurrency.getId(),
-                currency.getSymbol(),
-                currency.getDescription(),
-                true
-        );
+        return WorkspaceCurrencyRecord.builder()
+                .id(workspaceCurrency.getId())
+                .symbol(currency.getSymbol())
+                .description(currency.getDescription())
+                .isDeletable(true)
+                .build();
     }
 }

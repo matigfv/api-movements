@@ -34,7 +34,7 @@ class SubscriptionOverdueJobTest extends Specification {
     def "notifyOverdueSubscriptions - should publish an ERROR notification and mark the subscription notified"() {
         given:
         def today = LocalDate.now()
-        def subscription = new Subscription(id: 1L, description: "Alquiler", workspaceId: 5L)
+        def subscription = Subscription.builder().id(1L).description("Alquiler").workspaceId(5L).build()
         subscriptionRepository.findOverdueUnpaidAndUnnotified(today.year, today.monthValue) >> [subscription]
 
         when:

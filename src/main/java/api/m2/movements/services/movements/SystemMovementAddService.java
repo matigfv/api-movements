@@ -1,5 +1,6 @@
 package api.m2.movements.services.movements;
 
+import lombok.Builder;
 import api.m2.movements.entities.movements.Movement;
 import api.m2.movements.helpers.GeneratedLedger;
 import api.m2.movements.records.categories.CategoryUpdateRecord;
@@ -13,9 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -44,59 +44,81 @@ public class SystemMovementAddService implements MovementSaver {
     }
 
     @Transactional
-    public int generateNextCreditInstallments(YearMonth previousMonth) {
-        var pending = movementRepository.findCreditoMovementsWithPendingInstallments(
-                previousMonth.getYear(), previousMonth.getMonthValue());
-        var alreadyGenerated = this.alreadyGeneratedInstallments(previousMonth.plusMonths(1));
+    public int generateNextCreditInstallments(YearMonth statementMonth) {
+        var targetMonth = statementMonth.plusMonths(1);
+        var pending = this.inStatement(statementMonth, statementMonth.minusMonths(1), statementMonth);
+        var alreadyGenerated = this.alreadyGeneratedInstallments(statementMonth, targetMonth);
 
         int generated = 0;
         for (var previous : pending) {
             if (alreadyGenerated.consume(this.installmentKey(previous, previous.getCuotaActual() + 1))) {
                 continue;
             }
-            this.saveMovement(this.buildNextInstallment(previous), previous.getWorkspaceId(), previous.getOwnerId());
+            this.saveMovement(this.buildNextInstallment(previous, targetMonth),
+                    previous.getWorkspaceId(), previous.getOwnerId());
             generated++;
         }
 
-        log.info("Cuotas de crédito (mes anterior: {}): {} generadas, {} ya existían",
-                previousMonth, generated, pending.size() - generated);
+        log.info("Cuotas de crédito (resumen de {}): {} generadas, {} ya existían",
+                statementMonth, generated, pending.size() - generated);
         return generated;
     }
 
-    private GeneratedLedger<InstallmentKey> alreadyGeneratedInstallments(YearMonth month) {
+    private List<Movement> inStatement(YearMonth statementMonth, YearMonth... queryMonths) {
+        return Arrays.stream(queryMonths)
+                .flatMap(month -> movementRepository.findCreditoMovementsWithPendingInstallments(
+                        month.getYear(), month.getMonthValue()).stream())
+                .filter(movement -> this.statementOf(movement).equals(statementMonth))
+                .toList();
+    }
+
+    private YearMonth statementOf(Movement movement) {
+        return movement.getCreditCycle().statementMonth(movement.getDate());
+    }
+
+    private GeneratedLedger<InstallmentKey> alreadyGeneratedInstallments(YearMonth statementMonth,
+                                                                          YearMonth targetMonth) {
         var existing = movementRepository.findCreditoInstallmentsBetween(
-                month.atDay(1), month.plusMonths(1).atDay(1));
+                statementMonth.atDay(1), targetMonth.plusMonths(1).atDay(1));
         return new GeneratedLedger<>(existing.stream()
+                .filter(movement -> this.statementOf(movement).equals(targetMonth))
                 .map(movement -> this.installmentKey(movement, movement.getCuotaActual()))
                 .toList());
     }
 
     private InstallmentKey installmentKey(Movement movement, Integer cuotaActual) {
-        return new InstallmentKey(movement.getWorkspaceId(), movement.getOwnerId(), movement.getDescription(),
-                movement.getAmount().stripTrailingZeros(), movement.getCurrency().getSymbol(),
-                cuotaActual, movement.getCuotasTotales());
+        return InstallmentKey.builder()
+                .workspaceId(movement.getWorkspaceId())
+                .ownerId(movement.getOwnerId())
+                .description(movement.getDescription())
+                .amount(movement.getAmount().stripTrailingZeros())
+                .currency(movement.getCurrency().getSymbol())
+                .cuotaActual(cuotaActual)
+                .cuotasTotales(movement.getCuotasTotales())
+                .build();
     }
 
+    @Builder
     private record InstallmentKey(Long workspaceId, Long ownerId, String description, BigDecimal amount,
                                   String currency, Integer cuotaActual, Integer cuotasTotales) {
     }
 
-    private MovementToAdd buildNextInstallment(Movement previous) {
+    private MovementToAdd buildNextInstallment(Movement previous, YearMonth targetMonth) {
         var categories = previous.getCategories().stream()
-                .map(c -> new CategoryUpdateRecord(null, c.getDescription()))
+                .map(c -> CategoryUpdateRecord.builder().description(c.getDescription()).build())
                 .toList();
 
-        return new MovementToAdd(
-                previous.getAmount(),
-                LocalDate.now(ZoneOffset.UTC),
-                previous.getDescription(),
-                categories,
-                previous.getType().name(),
-                previous.getCurrency().getSymbol(),
-                previous.getCuotaActual() + 1,
-                previous.getCuotasTotales(),
-                previous.getBank() != null ? previous.getBank().getDescription() : null,
-                previous.getLastCreditPayment(),
-                null);
+        return MovementToAdd.builder()
+                .amount(previous.getAmount())
+                .date(targetMonth.atDay(1))
+                .description(previous.getDescription())
+                .categories(categories)
+                .type(previous.getType().name())
+                .currency(previous.getCurrency().getSymbol())
+                .cuotaActual(previous.getCuotaActual() + 1)
+                .cuotasTotales(previous.getCuotasTotales())
+                .bank(previous.getBank() != null ? previous.getBank().getDescription() : null)
+                .lastCreditPayment(previous.getLastCreditPayment())
+                .build();
     }
 }

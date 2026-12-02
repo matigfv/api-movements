@@ -1,10 +1,7 @@
 package api.m2.movements.controller;
 
 import api.m2.movements.records.identity.UserMe;
-import api.m2.movements.records.balance.PendingMonthlySummary;
-import api.m2.movements.services.balance.MonthCloseService;
-import api.m2.movements.services.settings.UserSettingService;
-import api.m2.movements.services.user.UserService;
+import api.m2.movements.services.user.UserProfileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,9 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Users", description = "API de usuarios")
 @RequiredArgsConstructor
 public class UserController {
-    private final UserService userService;
-    private final UserSettingService userSettingService;
-    private final MonthCloseService monthCloseService;
+    private final UserProfileService userProfileService;
 
     @Operation(
             summary = "Obtener datos del usuario autenticado",
@@ -43,23 +38,6 @@ public class UserController {
     )
     @GetMapping("/me")
     public UserMe getMe() {
-        UserMe me = userService.getMe();
-        return userSettingService.resolveDefaultWorkspaceId(me)
-                .map(workspaceId -> this.withPendingSummary(userService.getMe(workspaceId), workspaceId, me.id()))
-                .orElse(me);
-    }
-
-    private UserMe withPendingSummary(UserMe me, Long workspaceId, Long userId) {
-        PendingMonthlySummary pending = monthCloseService.pendingFor(workspaceId, userId).orElse(null);
-        UserMe.Metadata metadata = me.metadata();
-        return new UserMe(
-                me.id(), me.email(), me.givenName(), me.familyName(), me.userType(),
-                new UserMe.Metadata(
-                        metadata.isFirstLogin(),
-                        metadata.hasSeenTour(),
-                        metadata.userRole(),
-                        metadata.workspaceRole(),
-                        pending,
-                        workspaceId));
+        return userProfileService.getMe();
     }
 }

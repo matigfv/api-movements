@@ -26,7 +26,7 @@ class CategoryMigrateServiceTest extends Specification {
     def "migrateCategory - should replace fromCategory with toCategory on all matching workspace movements"() {
         given:
         def workspaceId = 10L
-        def request = new CategoryMigrateRequest(1L, 2L)
+        def request = CategoryMigrateRequest.builder().fromCategoryId(1L).toCategoryId(2L).build()
         def fromCategory = Stub(Category) { getId() >> 1L }
         def toCategory = Stub(Category) { getId() >> 2L }
         def movement1 = Movement.builder().categories([fromCategory] as Set).build()
@@ -49,7 +49,7 @@ class CategoryMigrateServiceTest extends Specification {
     def "migrateCategory - should keep other categories untouched on the movement"() {
         given:
         def workspaceId = 10L
-        def request = new CategoryMigrateRequest(1L, 2L)
+        def request = CategoryMigrateRequest.builder().fromCategoryId(1L).toCategoryId(2L).build()
         def fromCategory = Stub(Category) { getId() >> 1L }
         def toCategory = Stub(Category) { getId() >> 2L }
         def otherCategory = Stub(Category) { getId() >> 3L }
@@ -69,7 +69,7 @@ class CategoryMigrateServiceTest extends Specification {
 
     def "migrateCategory - should throw BusinessException when fromId equals toId"() {
         given:
-        def request = new CategoryMigrateRequest(5L, 5L)
+        def request = CategoryMigrateRequest.builder().fromCategoryId(5L).toCategoryId(5L).build()
 
         when:
         service.migrateCategory(request)
@@ -82,7 +82,7 @@ class CategoryMigrateServiceTest extends Specification {
     def "migrateCategory - should throw EntityNotFoundException when toCategoryId does not exist"() {
         given:
         def workspaceId = 10L
-        def request = new CategoryMigrateRequest(1L, 99L)
+        def request = CategoryMigrateRequest.builder().fromCategoryId(1L).toCategoryId(99L).build()
 
         workspaceContextService.getActiveWorkspaceId() >> workspaceId
         categoryRepository.findById(99L) >> Optional.empty()
@@ -98,7 +98,7 @@ class CategoryMigrateServiceTest extends Specification {
     def "migrateCategory - should throw EntityNotFoundException when fromCategoryId does not exist"() {
         given:
         def workspaceId = 10L
-        def request = new CategoryMigrateRequest(99L, 1L)
+        def request = CategoryMigrateRequest.builder().fromCategoryId(99L).toCategoryId(1L).build()
         def toCategory = Stub(Category) { getId() >> 1L }
 
         workspaceContextService.getActiveWorkspaceId() >> workspaceId
@@ -116,7 +116,7 @@ class CategoryMigrateServiceTest extends Specification {
     def "migrateCategory - should do nothing when no movements match fromCategoryId"() {
         given:
         def workspaceId = 10L
-        def request = new CategoryMigrateRequest(1L, 2L)
+        def request = CategoryMigrateRequest.builder().fromCategoryId(1L).toCategoryId(2L).build()
         def fromCategory = Stub(Category) { getId() >> 1L }
         def toCategory = Stub(Category) { getId() >> 2L }
 

@@ -49,7 +49,13 @@ class IncomeMovementServiceTest extends Specification {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         def bank = Stub(Bank) { getDescription() >> "GALICIA" }
-        def income = new Income(id: 20L, amount: new BigDecimal("100000.00"), workspaceId: 2L, currency: currency, bank: bank)
+        def income = Income.builder()
+                .id(20L)
+                .amount(new BigDecimal("100000.00"))
+                .workspaceId(2L)
+                .currency(currency)
+                .bank(bank)
+                .build()
         incomeRepository.findById(20L) >> Optional.of(income)
 
         when:
@@ -73,7 +79,11 @@ class IncomeMovementServiceTest extends Specification {
 
     def "addIngreso - should save movement with correct parameters"() {
         given:
-        def incomeToAdd = new IncomeToAdd("GALICIA", new CurrencyRecord("EUR", null), new BigDecimal("1000.00"))
+        def incomeToAdd = IncomeToAdd.builder()
+                .bank("GALICIA")
+                .currency(CurrencyRecord.builder().symbol("EUR").build())
+                .amount(new BigDecimal("1000.00"))
+                .build()
         def currency = Stub(Currency) { getSymbol() >> "EUR" }
 
         currencyAddService.findBySymbol("EUR") >> currency
@@ -87,7 +97,7 @@ class IncomeMovementServiceTest extends Specification {
             assert m.amount()        == new BigDecimal("1000.00")
             assert m.date()          == LocalDate.now(ZoneOffset.UTC)
             assert m.description()   == "Sueldo Recibido"
-            assert m.categories() == [new CategoryUpdateRecord(null, "HOGAR")]
+            assert m.categories() == [CategoryUpdateRecord.builder().description("HOGAR").build()]
             assert m.type()          == MovementType.INGRESO.name()
             assert m.currency()      == "EUR"
             assert m.cuotaActual()   == null
@@ -98,19 +108,27 @@ class IncomeMovementServiceTest extends Specification {
 
     def "addIngreso - should always use HOGAR category"() {
         given:
-        def incomeToAdd = new IncomeToAdd("BBVA", new CurrencyRecord("USD", null), new BigDecimal("500.00"))
+        def incomeToAdd = IncomeToAdd.builder()
+                .bank("BBVA")
+                .currency(CurrencyRecord.builder().symbol("USD").build())
+                .amount(new BigDecimal("500.00"))
+                .build()
         currencyAddService.findBySymbol("USD") >> Stub(Currency) { getSymbol() >> "USD" }
 
         when:
         service.addIngreso(incomeToAdd)
 
         then:
-        1 * movementAddService.saveMovement({ MovementToAdd m -> m.categories() == [new CategoryUpdateRecord(null, "HOGAR")] })
+        1 * movementAddService.saveMovement({ MovementToAdd m -> m.categories() == [CategoryUpdateRecord.builder().description("HOGAR").build()] })
     }
 
     def "addIngreso - should use today date in UTC"() {
         given:
-        def incomeToAdd = new IncomeToAdd("BANCO_CIUDAD", new CurrencyRecord("ARS", null), new BigDecimal("200.00"))
+        def incomeToAdd = IncomeToAdd.builder()
+                .bank("BANCO_CIUDAD")
+                .currency(CurrencyRecord.builder().symbol("ARS").build())
+                .amount(new BigDecimal("200.00"))
+                .build()
         currencyAddService.findBySymbol(_) >> Stub(Currency) { getSymbol() >> "ARS" }
 
         when:
@@ -125,8 +143,22 @@ class IncomeMovementServiceTest extends Specification {
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         def bank = Stub(Bank) { getDescription() >> "GALICIA" }
 
-        def income1 = new Income(id: 1L, amount: new BigDecimal("100000.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
-        def income2 = new Income(id: 2L, amount: new BigDecimal("50000.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
+        def income1 = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("100000.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
+        def income2 = Income.builder()
+                .id(2L)
+                .amount(new BigDecimal("50000.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
 
         incomeRepository.findAllByUserId(1L) >> [income1, income2]
 
@@ -139,16 +171,26 @@ class IncomeMovementServiceTest extends Specification {
     }
 
     def existingRecurring(Long workspaceId, String amount, String symbol, String bank) {
-        return new Movement(workspaceId: workspaceId, amount: new BigDecimal(amount),
-                currency: Stub(Currency) { getSymbol() >> symbol },
-                bank: Stub(Bank) { getDescription() >> bank })
+        return Movement.builder()
+                .workspaceId(workspaceId)
+                .amount(new BigDecimal(amount))
+                .currency(Stub(Currency) { getSymbol() >> symbol })
+                .bank(Stub(Bank) { getDescription() >> bank })
+                .build()
     }
 
     def "generateRecurringIncomeForUser - should not duplicate an income already generated this month"() {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         def bank = Stub(Bank) { getDescription() >> "GALICIA" }
-        def income = new Income(id: 1L, amount: new BigDecimal("100000.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
+        def income = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("100000.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
         incomeRepository.findAllByUserId(1L) >> [income]
 
         when:
@@ -165,8 +207,22 @@ class IncomeMovementServiceTest extends Specification {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         def bank = Stub(Bank) { getDescription() >> "GALICIA" }
-        def salary = new Income(id: 1L, amount: new BigDecimal("100000.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
-        def rent = new Income(id: 2L, amount: new BigDecimal("50000.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
+        def salary = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("100000.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
+        def rent = Income.builder()
+                .id(2L)
+                .amount(new BigDecimal("50000.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
         incomeRepository.findAllByUserId(1L) >> [salary, rent]
 
         when:
@@ -183,8 +239,22 @@ class IncomeMovementServiceTest extends Specification {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         def bank = Stub(Bank) { getDescription() >> "GALICIA" }
-        def first = new Income(id: 1L, amount: new BigDecimal("100.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
-        def second = new Income(id: 2L, amount: new BigDecimal("100.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
+        def first = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("100.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
+        def second = Income.builder()
+                .id(2L)
+                .amount(new BigDecimal("100.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
         incomeRepository.findAllByUserId(1L) >> [first, second]
 
         when:
@@ -201,7 +271,14 @@ class IncomeMovementServiceTest extends Specification {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         def bank = Stub(Bank) { getDescription() >> "GALICIA" }
-        def income = new Income(id: 1L, amount: new BigDecimal("100.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
+        def income = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("100.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
         incomeRepository.findAllByUserId(1L) >> [income]
         systemMovementAddService.saveMovement(_ as MovementToAdd, _ as Long, _ as Long) >> { args ->
             storedRecurring << existingRecurring(10L, "100", "ARS", "GALICIA")
@@ -234,7 +311,14 @@ class IncomeMovementServiceTest extends Specification {
         def currency = Stub(Currency) { getSymbol() >> "USD" }
         def bank = Stub(Bank) { getDescription() >> "BBVA" }
 
-        def income = new Income(id: 1L, amount: new BigDecimal("2500.00"), workspaceId: 5L, currency: currency, bank: bank, userId: 1L)
+        def income = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("2500.00"))
+                .workspaceId(5L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
         incomeRepository.findAllByUserId(1L) >> [income]
 
         when:
@@ -246,7 +330,7 @@ class IncomeMovementServiceTest extends Specification {
             assert m.amount() == new BigDecimal("2500.00")
             assert m.date() == LocalDate.now(ZoneOffset.UTC)
             assert m.description() == "Ingreso recurrente"
-            assert m.categories() == [new CategoryUpdateRecord(null, "HOGAR")]
+            assert m.categories() == [CategoryUpdateRecord.builder().description("HOGAR").build()]
             assert m.type() == MovementType.INGRESO.name()
             assert m.currency() == "USD"
             assert m.bank() == "BBVA"
@@ -258,8 +342,22 @@ class IncomeMovementServiceTest extends Specification {
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         def bank = Stub(Bank) { getDescription() >> "GALICIA" }
 
-        def income1 = new Income(id: 1L, amount: new BigDecimal("80000.00"), workspaceId: 10L, currency: currency, bank: bank, userId: 1L)
-        def income2 = new Income(id: 2L, amount: new BigDecimal("20000.00"), workspaceId: 20L, currency: currency, bank: bank, userId: 1L)
+        def income1 = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("80000.00"))
+                .workspaceId(10L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
+        def income2 = Income.builder()
+                .id(2L)
+                .amount(new BigDecimal("20000.00"))
+                .workspaceId(20L)
+                .currency(currency)
+                .bank(bank)
+                .userId(1L)
+                .build()
 
         incomeRepository.findAllByUserId(1L) >> [income1, income2]
 

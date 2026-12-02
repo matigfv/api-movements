@@ -62,13 +62,20 @@ public class ProjectionService {
                 this.computeAverageMonthlyNet(workspaceId, months, effectiveCurrency, conversionRate);
 
         List<ProjectedPointRecord> projectedPoints = PROJECTION_HORIZONS_MONTHS.stream()
-                .map(monthsOut -> new ProjectedPointRecord(
-                        monthsOut,
-                        currentBalance.add(averageMonthlyNet.multiply(BigDecimal.valueOf(monthsOut)))
-                                .setScale(SCALE, RoundingMode.HALF_UP)))
+                .map(monthsOut -> ProjectedPointRecord.builder()
+                        .monthsOut(monthsOut)
+                        .projectedBalance(currentBalance.add(averageMonthlyNet.multiply(BigDecimal.valueOf(monthsOut)))
+                                .setScale(SCALE, RoundingMode.HALF_UP))
+                        .build())
                 .toList();
 
-        return new ProjectionResponse(currentBalance, averageMonthlyNet, months, effectiveCurrency, projectedPoints);
+        return ProjectionResponse.builder()
+                .currentBalance(currentBalance)
+                .averageMonthlyNet(averageMonthlyNet)
+                .trailingMonths(months)
+                .currency(effectiveCurrency)
+                .projectedPoints(projectedPoints)
+                .build();
     }
 
     private String resolveTargetCurrency() {

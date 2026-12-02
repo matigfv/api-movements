@@ -32,12 +32,18 @@ class WorkspaceAddServiceTest extends Specification {
     }
 
     def userMe(Long id) {
-        return new UserMe(id, "user@test.com", "User", null, "PERSONAL", new UserMe.Metadata(false, true, [], null))
+        return UserMe.builder()
+                .id(id)
+                .email("user@test.com")
+                .givenName("User")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+                .build()
     }
 
     def "createWorkspace - should delegate to IdentityGateway"() {
         given:
-        def record = new AddWorkspaceRecord("Viajes")
+        def record = AddWorkspaceRecord.builder().description("Viajes").build()
 
         when:
         service.createWorkspace(record)
@@ -48,7 +54,7 @@ class WorkspaceAddServiceTest extends Specification {
 
     def "createWorkspace - should throw BusinessException when description is blank"() {
         given:
-        def record = new AddWorkspaceRecord("   ")
+        def record = AddWorkspaceRecord.builder().description("   ").build()
 
         when:
         service.createWorkspace(record)
@@ -60,7 +66,7 @@ class WorkspaceAddServiceTest extends Specification {
 
     def "createWorkspace - should propagate IdentityGateway failure"() {
         given:
-        def record = new AddWorkspaceRecord("Hogar")
+        def record = AddWorkspaceRecord.builder().description("Hogar").build()
         identityGateway.createWorkspaces([record]) >> {
             throw HttpClientErrorException.create(HttpStatus.CONFLICT, "Conflict", null, null, null)
         }

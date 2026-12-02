@@ -40,19 +40,17 @@ public abstract class ExpenseFileStrategy {
     private MovementToAdd processExpense(ParsedExpense e, CategoryMatcher matcher) {
         var category = matcher.match(e.reference())
                 .orElseGet(() -> categoryAddService.resolveDefaultCategory(e.reference()).description());
-        return new MovementToAdd(
-                e.amount(),
-                e.date(),
-                this.truncateDescription(e.reference()),
-                List.of(new CategoryUpdateRecord(null, category)),
-                e.type().name(),
-                e.currencySymbol(),
-                NO_INSTALLMENTS,
-                NO_INSTALLMENTS,
-                this.getBank(),
-                null,
-                null
-        );
+        return MovementToAdd.builder()
+                .amount(e.amount())
+                .date(e.date())
+                .description(this.truncateDescription(e.reference()))
+                .categories(List.of(CategoryUpdateRecord.builder().description(category).build()))
+                .type(e.type().name())
+                .currency(e.currencySymbol())
+                .cuotaActual(NO_INSTALLMENTS)
+                .cuotasTotales(NO_INSTALLMENTS)
+                .bank(this.getBank())
+                .build();
     }
 
     private String truncateDescription(String description) {

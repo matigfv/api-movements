@@ -1,5 +1,6 @@
 package api.m2.movements.records.movements;
 
+import lombok.Builder;
 import api.m2.movements.constraints.ValidCuotas;
 import api.m2.movements.records.categories.CategoryUpdateRecord;
 import jakarta.validation.constraints.NotBlank;
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @ValidCuotas
+@Builder
 public record MovementToAdd(
         @NotNull(message = "El monto es requerido")
         @Positive(message = "El monto debe ser mayor a cero")

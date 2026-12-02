@@ -35,12 +35,12 @@ public interface BalanceEvolutionMapper {
                             var projection = entry.getValue().get(month);
                             var spent = projection != null ? projection.getSpent() : BigDecimal.ZERO;
                             var income = projection != null ? projection.getIncome() : BigDecimal.ZERO;
-                            return new BalanceMonthlyEvolutionRecord(
-                                    month,
-                                    entry.getKey(),
-                                    spent,
-                                    income.subtract(spent)
-                            );
+                            return BalanceMonthlyEvolutionRecord.builder()
+                                    .month(month)
+                                    .currencySymbol(entry.getKey())
+                                    .spent(spent)
+                                    .savings(income.subtract(spent))
+                                    .build();
                         })
                 )
                 .sorted(Comparator.comparing(BalanceMonthlyEvolutionRecord::month))

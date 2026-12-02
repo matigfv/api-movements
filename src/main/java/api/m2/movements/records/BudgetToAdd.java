@@ -1,11 +1,13 @@
 package api.m2.movements.records;
 
+import lombok.Builder;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 
+@Builder
 public record BudgetToAdd(
         @NotBlank(message = "La categoría es requerida")
         String category,

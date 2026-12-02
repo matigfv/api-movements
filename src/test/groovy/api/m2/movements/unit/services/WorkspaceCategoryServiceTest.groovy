@@ -43,7 +43,7 @@ class WorkspaceCategoryServiceTest extends Specification {
         given:
         def workspaceId = 1L
         def workspaceCategory = Stub(WorkspaceCategory)
-        def categoryRecord = new CategoryRecord(1L, "COMIDA", true, true, null, null)
+        def categoryRecord = CategoryRecord.builder().id(1L).description("COMIDA").isActive(true).isDeletable(true).build()
 
         workspaceContextService.getActiveWorkspaceId() >> workspaceId
         workspaceCategoryMapper.toRecordList(_ as List) >> [categoryRecord]
@@ -61,7 +61,7 @@ class WorkspaceCategoryServiceTest extends Specification {
         given:
         def description = "NUEVA_CATEGORIA"
         def workspaceCategory = Stub(WorkspaceCategory)
-        def categoryRecord = new CategoryRecord(1L, description, true, true, null, null)
+        def categoryRecord = CategoryRecord.builder().id(1L).description(description).isActive(true).isDeletable(true).build()
 
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
         associationService.addCategory(1L, description) >> workspaceCategory
@@ -151,14 +151,25 @@ class WorkspaceCategoryServiceTest extends Specification {
         given:
         def categoryId = 1L
         def workspaceId = 10L
-        def request = new CategoryPatchRequest("Hogar Actualizado", "HomeOutlined", "#faad14")
+        def request = CategoryPatchRequest.builder()
+                .description("Hogar Actualizado")
+                .iconName("HomeOutlined")
+                .iconColor("#faad14")
+                .build()
 
         def category = Mock(Category)
         def workspaceCategory = Mock(WorkspaceCategory) {
             getWorkspaceId() >> workspaceId
             getCategory() >> category
         }
-        def categoryRecord = new CategoryRecord(categoryId, "Hogar Actualizado", true, true, "HomeOutlined", "#faad14")
+        def categoryRecord = CategoryRecord.builder()
+                .id(categoryId)
+                .description("Hogar Actualizado")
+                .isActive(true)
+                .isDeletable(true)
+                .iconName("HomeOutlined")
+                .iconColor("#faad14")
+                .build()
 
         workspaceContextService.getActiveWritableWorkspaceId() >> workspaceId
         workspaceCategoryRepository.findById(categoryId) >> Optional.of(workspaceCategory)
@@ -183,12 +194,19 @@ class WorkspaceCategoryServiceTest extends Specification {
         given:
         def categoryId = 1L
         def workspaceId = 10L
-        def request = new CategoryPatchRequest(null, "CarOutlined", null)
+        def request = CategoryPatchRequest.builder().iconName("CarOutlined").build()
 
         def workspaceCategory = Mock(WorkspaceCategory) {
             getWorkspaceId() >> workspaceId
         }
-        def categoryRecord = new CategoryRecord(categoryId, "Transporte", true, true, "CarOutlined", "#1890ff")
+        def categoryRecord = CategoryRecord.builder()
+                .id(categoryId)
+                .description("Transporte")
+                .isActive(true)
+                .isDeletable(true)
+                .iconName("CarOutlined")
+                .iconColor("#1890ff")
+                .build()
 
         workspaceContextService.getActiveWritableWorkspaceId() >> workspaceId
         workspaceCategoryRepository.findById(categoryId) >> Optional.of(workspaceCategory)
@@ -210,12 +228,19 @@ class WorkspaceCategoryServiceTest extends Specification {
         given:
         def categoryId = 1L
         def workspaceId = 10L
-        def request = new CategoryPatchRequest(null, null, "#52c41a")
+        def request = CategoryPatchRequest.builder().iconColor("#52c41a").build()
 
         def workspaceCategory = Mock(WorkspaceCategory) {
             getWorkspaceId() >> workspaceId
         }
-        def categoryRecord = new CategoryRecord(categoryId, "Salud", true, true, "MedicineBoxOutlined", "#52c41a")
+        def categoryRecord = CategoryRecord.builder()
+                .id(categoryId)
+                .description("Salud")
+                .isActive(true)
+                .isDeletable(true)
+                .iconName("MedicineBoxOutlined")
+                .iconColor("#52c41a")
+                .build()
 
         workspaceContextService.getActiveWritableWorkspaceId() >> workspaceId
         workspaceCategoryRepository.findById(categoryId) >> Optional.of(workspaceCategory)
@@ -235,7 +260,7 @@ class WorkspaceCategoryServiceTest extends Specification {
     def "updateCategory - should throw EntityNotFoundException when category not found"() {
         given:
         def categoryId = 999L
-        def request = new CategoryPatchRequest("Nueva Desc", null, null)
+        def request = CategoryPatchRequest.builder().description("Nueva Desc").build()
 
         workspaceCategoryRepository.findById(categoryId) >> Optional.empty()
 
@@ -251,7 +276,7 @@ class WorkspaceCategoryServiceTest extends Specification {
         given:
         def categoryId = 1L
         def workspaceId = 10L
-        def request = new CategoryPatchRequest("Nueva Desc", null, null)
+        def request = CategoryPatchRequest.builder().description("Nueva Desc").build()
 
         def workspaceCategory = Mock(WorkspaceCategory) {
             getWorkspaceId() >> 999L

@@ -53,16 +53,20 @@ public class MonthlySummaryService {
         Map<Long, List<MonthlySummaryUserRecord.PerCurrency>> byUser = rows.stream()
                 .collect(Collectors.groupingBy(
                         MonthlyUserCurrencyProjection::getUserId,
-                        Collectors.mapping(row -> new MonthlySummaryUserRecord.PerCurrency(
-                                row.getCurrency(), row.getMovementCount(), row.getTotalSpent()), Collectors.toList())));
+                        Collectors.mapping(row -> MonthlySummaryUserRecord.PerCurrency.builder()
+                                .currency(row.getCurrency())
+                                .movementCount(row.getMovementCount())
+                                .totalSpent(row.getTotalSpent())
+                                .build(), Collectors.toList())));
 
         return byUser.entrySet().stream()
-                .map(entry -> new MonthlySummaryUserRecord(
-                        entry.getKey(),
-                        namesById.getOrDefault(entry.getKey(), "#" + entry.getKey()),
-                        entry.getValue().stream()
+                .map(entry -> MonthlySummaryUserRecord.builder()
+                        .userId(entry.getKey())
+                        .name(namesById.getOrDefault(entry.getKey(), "#" + entry.getKey()))
+                        .perCurrency(entry.getValue().stream()
                                 .sorted(Comparator.comparing(MonthlySummaryUserRecord.PerCurrency::currency))
-                                .toList()))
+                                .toList())
+                        .build())
                 .sorted(Comparator.comparing(MonthlySummaryUserRecord::name, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
@@ -83,7 +87,12 @@ public class MonthlySummaryService {
         MonthlySummaryUnifiedRecord totalUsd =
                 this.buildUnifiedUsd(workspaceId, year, month, prevYear, prevMonth);
 
-        return new MonthlySummaryResponse(year, month, totalUsd, perCurrency);
+        return MonthlySummaryResponse.builder()
+                .year(year)
+                .month(month)
+                .totalUsd(totalUsd)
+                .perCurrency(perCurrency)
+                .build();
     }
 
     private MonthlySummaryByCurrencyRecord buildCurrencySummary(Long workspaceId, int year, int month,
@@ -102,23 +111,23 @@ public class MonthlySummaryService {
                 this.getTotalByCurrency(workspaceId, prevYear, prevMonth, MovementType.INGRESO, currency);
         BigDecimal prevSpent = this.getSpentByCurrency(workspaceId, prevYear, prevMonth, currency);
 
-        return new MonthlySummaryByCurrencyRecord(
-                currency,
-                movementCount,
-                income,
-                spent,
-                spentDebit,
-                spentCredit,
-                income.subtract(spent),
-                topCategory,
-                new MonthlySummaryComparisonRecord(
-                        prevIncome,
-                        prevSpent,
-                        spent.subtract(prevSpent),
-                        income.subtract(prevIncome)
-                ),
-                spendingByCategory
-        );
+        return MonthlySummaryByCurrencyRecord.builder()
+                .currency(currency)
+                .movementCount(movementCount)
+                .totalIncome(income)
+                .totalSpent(spent)
+                .totalSpentDebit(spentDebit)
+                .totalSpentCredit(spentCredit)
+                .net(income.subtract(spent))
+                .topSpendingCategory(topCategory)
+                .vsPreviousMonth(MonthlySummaryComparisonRecord.builder()
+                        .previousMonthIncome(prevIncome)
+                        .previousMonthSpent(prevSpent)
+                        .spentDelta(spent.subtract(prevSpent))
+                        .incomeDelta(income.subtract(prevIncome))
+                        .build())
+                .spendingByCategory(spendingByCategory)
+                .build();
     }
 
     private MonthlySummaryUnifiedRecord buildUnifiedUsd(Long workspaceId, int year, int month,
@@ -132,19 +141,19 @@ public class MonthlySummaryService {
         BigDecimal prevIncome = this.getTotalInUsd(workspaceId, prevYear, prevMonth, MovementType.INGRESO);
         BigDecimal prevSpent = this.getSpentInUsd(workspaceId, prevYear, prevMonth);
 
-        return new MonthlySummaryUnifiedRecord(
-                income,
-                spent,
-                spentDebit,
-                spentCredit,
-                income.subtract(spent),
-                new MonthlySummaryComparisonRecord(
-                        prevIncome,
-                        prevSpent,
-                        spent.subtract(prevSpent),
-                        income.subtract(prevIncome)
-                )
-        );
+        return MonthlySummaryUnifiedRecord.builder()
+                .totalIncome(income)
+                .totalSpent(spent)
+                .totalSpentDebit(spentDebit)
+                .totalSpentCredit(spentCredit)
+                .net(income.subtract(spent))
+                .vsPreviousMonth(MonthlySummaryComparisonRecord.builder()
+                        .previousMonthIncome(prevIncome)
+                        .previousMonthSpent(prevSpent)
+                        .spentDelta(spent.subtract(prevSpent))
+                        .incomeDelta(income.subtract(prevIncome))
+                        .build())
+                .build();
     }
 
     private BigDecimal getTotalByCurrency(Long workspaceId, int year, int month, MovementType type, String currency) {

@@ -60,18 +60,34 @@ class SubscriptionAddServiceTest extends Specification {
 
     def buildSubscription(Long workspaceId, LocalDate lastPayment = null) {
         def currency = Stub(Currency) { getSymbol() >> "ARS"; getId() >> 1L }
-        return new Subscription(id: 1L, description: "Netflix", amount: new BigDecimal("10.00"),
-                lastPayment: lastPayment, workspaceId: workspaceId, currency: currency, ownerId: 1L)
+        return Subscription.builder()
+                .id(1L)
+                .description("Netflix")
+                .amount(new BigDecimal("10.00"))
+                .lastPayment(lastPayment)
+                .workspaceId(workspaceId)
+                .currency(currency)
+                .ownerId(1L)
+                .build()
     }
 
     def "save - should ensure currency is associated to the workspace"() {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS"; getId() >> 1L }
-        def dto = new SubscriptionToAdd("Netflix", new BigDecimal("10.00"),
-                new CurrencyRecord("ARS", null), null, false)
+        def dto = SubscriptionToAdd.builder()
+                .description("Netflix")
+                .amount(new BigDecimal("10.00"))
+                .currency(CurrencyRecord.builder().symbol("ARS").build())
+                .isPaid(false)
+                .build()
 
-        userService.getMe() >> new UserMe(1L, "user@test.com", "User", null, "PERSONAL",
-                new UserMe.Metadata(false, true, [], null))
+        userService.getMe() >> UserMe.builder()
+                .id(1L)
+                .email("user@test.com")
+                .givenName("User")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+                .build()
         workspaceContextService.getActiveWritableWorkspaceId() >> 7L
         currencyAddService.findBySymbol("ARS") >> currency
         subscriptionRepository.save(_ as Subscription) >> { args -> args[0] as Subscription }
@@ -147,7 +163,7 @@ class SubscriptionAddServiceTest extends Specification {
     def "updateSubscription - should save subscription when called"() {
         given:
         def subscription = buildSubscription(2L)
-        def dto = new UpdateSubscriptionRecord(new BigDecimal("15.00"), null, null, "Netflix HD")
+        def dto = UpdateSubscriptionRecord.builder().amount(new BigDecimal("15.00")).description("Netflix HD").build()
         subscriptionRepository.findById(20L) >> Optional.of(subscription)
         subscriptionRepository.save(subscription) >> subscription
 
@@ -163,7 +179,7 @@ class SubscriptionAddServiceTest extends Specification {
         subscriptionRepository.findById(999L) >> Optional.empty()
 
         when:
-        service.updateSubscription(999L, new UpdateSubscriptionRecord(null, null, null, null))
+        service.updateSubscription(999L, UpdateSubscriptionRecord.builder().build())
 
         then:
         thrown(EntityNotFoundException)
@@ -174,7 +190,7 @@ class SubscriptionAddServiceTest extends Specification {
         given:
         def now = LocalDate.now(ZoneOffset.UTC)
         def subscription = buildSubscription(5L, now)
-        def dto = new UpdateSubscriptionRecord(new BigDecimal("20.00"), null, null, "Netflix HD")
+        def dto = UpdateSubscriptionRecord.builder().amount(new BigDecimal("20.00")).description("Netflix HD").build()
 
         subscriptionRepository.findById(50L) >> Optional.of(subscription)
         subscriptionRepository.save(subscription) >> subscription
@@ -197,7 +213,7 @@ class SubscriptionAddServiceTest extends Specification {
     def "updateSubscription - should not publish sync event when subscription is not paid"() {
         given:
         def subscription = buildSubscription(5L, null)
-        def dto = new UpdateSubscriptionRecord(new BigDecimal("20.00"), null, null, null)
+        def dto = UpdateSubscriptionRecord.builder().amount(new BigDecimal("20.00")).build()
 
         subscriptionRepository.findById(50L) >> Optional.of(subscription)
         subscriptionRepository.save(subscription) >> subscription

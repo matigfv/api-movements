@@ -20,7 +20,12 @@ class ExchangeRateServiceTest extends Specification {
 
     def "getRates - should delegate to client and return rates"() {
         given:
-        def rate = new ExchangeRateRecord(LocalDate.now(), "USD", "ARS", new BigDecimal("990.00"))
+        def rate = ExchangeRateRecord.builder()
+                .date(LocalDate.now())
+                .base("USD")
+                .quote("ARS")
+                .rate(new BigDecimal("990.00"))
+                .build()
         exchangeRateSource.latest("USD", "ARS") >> [rate]
 
         when:
@@ -33,7 +38,12 @@ class ExchangeRateServiceTest extends Specification {
     def "getRatesOnDate - should ask the source for that exact date"() {
         given:
         def date = LocalDate.of(2024, 6, 15)
-        def rate = new ExchangeRateRecord(date, "USD", "ARS", new BigDecimal("900.00"))
+        def rate = ExchangeRateRecord.builder()
+                .date(date)
+                .base("USD")
+                .quote("ARS")
+                .rate(new BigDecimal("900.00"))
+                .build()
         exchangeRateSource.onDate("USD", "ARS", date) >> [rate]
 
         when:
@@ -48,8 +58,18 @@ class ExchangeRateServiceTest extends Specification {
         given:
         def sunday = LocalDate.of(2026, 6, 21)
         def friday = LocalDate.of(2026, 6, 19)
-        def fridayRate = new ExchangeRateRecord(friday, "USD", "EUR", new BigDecimal("0.920000"))
-        def thursdayRate = new ExchangeRateRecord(friday.minusDays(1), "USD", "EUR", new BigDecimal("0.910000"))
+        def fridayRate = ExchangeRateRecord.builder()
+                .date(friday)
+                .base("USD")
+                .quote("EUR")
+                .rate(new BigDecimal("0.920000"))
+                .build()
+        def thursdayRate = ExchangeRateRecord.builder()
+                .date(friday.minusDays(1))
+                .base("USD")
+                .quote("EUR")
+                .rate(new BigDecimal("0.910000"))
+                .build()
         exchangeRateSource.onDate("USD", "EUR", sunday) >> []
         exchangeRateSource.between("USD", "EUR", sunday.minusDays(7), sunday) >> [thursdayRate, fridayRate]
 
@@ -87,7 +107,12 @@ class ExchangeRateServiceTest extends Specification {
 
     def "convertToUsd - should convert amount using rate from Frankfurter"() {
         given:
-        def rate = new ExchangeRateRecord(LocalDate.now(), "USD", "ARS", new BigDecimal("1000.00"))
+        def rate = ExchangeRateRecord.builder()
+                .date(LocalDate.now())
+                .base("USD")
+                .quote("ARS")
+                .rate(new BigDecimal("1000.00"))
+                .build()
         exchangeRateSource.latest("USD", "ARS") >> [rate]
 
         when:

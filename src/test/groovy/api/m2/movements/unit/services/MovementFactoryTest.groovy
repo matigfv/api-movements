@@ -16,6 +16,7 @@ import api.m2.movements.repositories.BankRepository
 import api.m2.movements.services.category.CategoryResolver
 import api.m2.movements.services.currencies.CurrencyResolver
 import api.m2.movements.services.currencies.ExchangeRateResolver
+import api.m2.movements.services.movements.CreditCycleService
 import api.m2.movements.services.movements.MovementFactory
 import api.m2.movements.services.user.UserService
 import api.m2.movements.services.workspaces.WorkspaceContextService
@@ -32,6 +33,7 @@ class MovementFactoryTest extends Specification {
     WorkspaceContextService workspaceContextService = Mock(WorkspaceContextService)
     BankRepository bankRepository = Mock(BankRepository)
     ExchangeRateResolver exchangeRateResolver = Mock(ExchangeRateResolver)
+    CreditCycleService creditCycleService = Mock(CreditCycleService)
 
     MovementFactory factory
 
@@ -43,38 +45,41 @@ class MovementFactoryTest extends Specification {
                 movementMapper,
                 workspaceContextService,
                 bankRepository,
-                exchangeRateResolver
+                exchangeRateResolver,
+                creditCycleService
         )
     }
 
     def userMe(Long id) {
-        return new UserMe(id, "user@test.com", "User", null, "PERSONAL", new UserMe.Metadata(false, true, [], null))
+        return UserMe.builder()
+                .id(id)
+                .email("user@test.com")
+                .givenName("User")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+                .build()
     }
 
     def "create - should build movement with all resolved dependencies"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("100.00"),
-                LocalDate.of(2024, 1, 15),
-                "Test description",
-                [new CategoryUpdateRecord(null, "HOGAR")],
-                "GASTO",
-                "USD",
-                null,
-                null,
-                "BBVA",
-                null,
-                null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("100.00"))
+                .date(LocalDate.of(2024, 1, 15))
+                .description("Test description")
+                .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
+                .type("GASTO")
+                .currency("USD")
+                .bank("BBVA")
+                .build()
 
-        def movement = new Movement()
+        def movement = Movement.builder().build()
         def category = Stub(Category) { getId() >> 1L }
         def currency = Stub(Currency) { getSymbol() >> "USD" }
         def bank = Stub(Bank) { getId() >> 5L }
 
         movementMapper.toEntity(dto) >> movement
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
-        categoryResolver.resolveAll([new CategoryUpdateRecord(null, "HOGAR")], 1L) >> [category]
+        categoryResolver.resolveAll([CategoryUpdateRecord.builder().description("HOGAR").build()], 1L) >> [category]
         currencyResolver.resolve("USD", 1L) >> currency
         userService.getMe() >> userMe(10L)
         bankRepository.findByDescription("BBVA") >> Optional.of(bank)
@@ -94,27 +99,22 @@ class MovementFactoryTest extends Specification {
 
     def "create - should not set bank when bank is null in dto"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("50.00"),
-                LocalDate.of(2024, 2, 20),
-                "No bank",
-                [new CategoryUpdateRecord(null, "OCIO")],
-                "GASTO",
-                "EUR",
-                null,
-                null,
-                null,
-                null,
-                null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("50.00"))
+                .date(LocalDate.of(2024, 2, 20))
+                .description("No bank")
+                .categories([CategoryUpdateRecord.builder().description("OCIO").build()])
+                .type("GASTO")
+                .currency("EUR")
+                .build()
 
-        def movement = new Movement()
+        def movement = Movement.builder().build()
         def category = Stub(Category)
         def currency = Stub(Currency) { getSymbol() >> "EUR" }
 
         movementMapper.toEntity(dto) >> movement
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
-        categoryResolver.resolveAll([new CategoryUpdateRecord(null, "OCIO")], 1L) >> [category]
+        categoryResolver.resolveAll([CategoryUpdateRecord.builder().description("OCIO").build()], 1L) >> [category]
         currencyResolver.resolve("EUR", 1L) >> currency
         userService.getMe() >> userMe(10L)
         exchangeRateResolver.resolveRate("EUR", dto.date()) >> new BigDecimal("1.08")
@@ -129,27 +129,22 @@ class MovementFactoryTest extends Specification {
 
     def "create - should set null exchange rate when rate cannot be resolved"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("100.00"),
-                LocalDate.of(2024, 1, 15),
-                "Test",
-                [new CategoryUpdateRecord(null, "HOGAR")],
-                "GASTO",
-                "EUR",
-                null,
-                null,
-                null,
-                null,
-                null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("100.00"))
+                .date(LocalDate.of(2024, 1, 15))
+                .description("Test")
+                .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
+                .type("GASTO")
+                .currency("EUR")
+                .build()
 
-        def movement = new Movement()
+        def movement = Movement.builder().build()
         def category = Stub(Category)
         def currency = Stub(Currency) { getSymbol() >> "EUR" }
 
         movementMapper.toEntity(dto) >> movement
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
-        categoryResolver.resolveAll([new CategoryUpdateRecord(null, "HOGAR")], 1L) >> [category]
+        categoryResolver.resolveAll([CategoryUpdateRecord.builder().description("HOGAR").build()], 1L) >> [category]
         currencyResolver.resolve("EUR", 1L) >> currency
         userService.getMe() >> userMe(10L)
         exchangeRateResolver.resolveRate("EUR", dto.date()) >> {
@@ -165,27 +160,24 @@ class MovementFactoryTest extends Specification {
 
     def "create - should compute lastCreditPayment for CREDITO as date + (cuotasTotales - cuotaActual) months"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("300.00"),
-                LocalDate.of(2026, 1, 15),
-                "TV en cuotas",
-                [new CategoryUpdateRecord(null, "HOGAR")],
-                "CREDITO",
-                "ARS",
-                1,
-                3,
-                null,
-                null,
-                null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("300.00"))
+                .date(LocalDate.of(2026, 1, 15))
+                .description("TV en cuotas")
+                .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
+                .type("CREDITO")
+                .currency("ARS")
+                .cuotaActual(1)
+                .cuotasTotales(3)
+                .build()
 
-        def movement = new Movement()
+        def movement = Movement.builder().build()
         def category = Stub(Category)
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
 
         movementMapper.toEntity(dto) >> movement
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
-        categoryResolver.resolveAll([new CategoryUpdateRecord(null, "HOGAR")], 1L) >> [category]
+        categoryResolver.resolveAll([CategoryUpdateRecord.builder().description("HOGAR").build()], 1L) >> [category]
         currencyResolver.resolve("ARS", 1L) >> currency
         userService.getMe() >> userMe(10L)
         exchangeRateResolver.resolveRate("ARS", dto.date()) >> new BigDecimal("1.0")
@@ -200,27 +192,25 @@ class MovementFactoryTest extends Specification {
     def "create - should use the dto's lastCreditPayment as-is instead of recomputing it, when already provided"() {
         given:
         def alreadyComputed = LocalDate.of(2026, 6, 1)
-        def dto = new MovementToAdd(
-                new BigDecimal("300.00"),
-                LocalDate.of(2026, 4, 15),
-                "TV en cuotas",
-                [new CategoryUpdateRecord(null, "HOGAR")],
-                "CREDITO",
-                "ARS",
-                3,
-                3,
-                null,
-                alreadyComputed,
-                null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("300.00"))
+                .date(LocalDate.of(2026, 4, 15))
+                .description("TV en cuotas")
+                .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
+                .type("CREDITO")
+                .currency("ARS")
+                .cuotaActual(3)
+                .cuotasTotales(3)
+                .lastCreditPayment(alreadyComputed)
+                .build()
 
-        def movement = new Movement()
+        def movement = Movement.builder().build()
         def category = Stub(Category)
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
 
         movementMapper.toEntity(dto) >> movement
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
-        categoryResolver.resolveAll([new CategoryUpdateRecord(null, "HOGAR")], 1L) >> [category]
+        categoryResolver.resolveAll([CategoryUpdateRecord.builder().description("HOGAR").build()], 1L) >> [category]
         currencyResolver.resolve("ARS", 1L) >> currency
         userService.getMe() >> userMe(10L)
         exchangeRateResolver.resolveRate("ARS", dto.date()) >> new BigDecimal("1.0")
@@ -234,27 +224,24 @@ class MovementFactoryTest extends Specification {
 
     def "create - should leave lastCreditPayment null for non-CREDITO movements even with cuota info"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("300.00"),
-                LocalDate.of(2026, 1, 15),
-                "Test",
-                [new CategoryUpdateRecord(null, "HOGAR")],
-                "GASTO",
-                "ARS",
-                1,
-                3,
-                null,
-                null,
-                null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("300.00"))
+                .date(LocalDate.of(2026, 1, 15))
+                .description("Test")
+                .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
+                .type("GASTO")
+                .currency("ARS")
+                .cuotaActual(1)
+                .cuotasTotales(3)
+                .build()
 
-        def movement = new Movement()
+        def movement = Movement.builder().build()
         def category = Stub(Category)
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
 
         movementMapper.toEntity(dto) >> movement
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
-        categoryResolver.resolveAll([new CategoryUpdateRecord(null, "HOGAR")], 1L) >> [category]
+        categoryResolver.resolveAll([CategoryUpdateRecord.builder().description("HOGAR").build()], 1L) >> [category]
         currencyResolver.resolve("ARS", 1L) >> currency
         userService.getMe() >> userMe(10L)
         exchangeRateResolver.resolveRate("ARS", dto.date()) >> new BigDecimal("1.0")
@@ -268,27 +255,23 @@ class MovementFactoryTest extends Specification {
 
     def "create - should throw EntityNotFoundException when bank not found"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("100.00"),
-                LocalDate.of(2024, 1, 15),
-                "Test",
-                [new CategoryUpdateRecord(null, "HOGAR")],
-                "GASTO",
-                "USD",
-                null,
-                null,
-                "UNKNOWN_BANK",
-                null,
-                null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("100.00"))
+                .date(LocalDate.of(2024, 1, 15))
+                .description("Test")
+                .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
+                .type("GASTO")
+                .currency("USD")
+                .bank("UNKNOWN_BANK")
+                .build()
 
-        def movement = new Movement()
+        def movement = Movement.builder().build()
         def category = Stub(Category)
         def currency = Stub(Currency) { getSymbol() >> "USD" }
 
         movementMapper.toEntity(dto) >> movement
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
-        categoryResolver.resolveAll([new CategoryUpdateRecord(null, "HOGAR")], 1L) >> [category]
+        categoryResolver.resolveAll([CategoryUpdateRecord.builder().description("HOGAR").build()], 1L) >> [category]
         currencyResolver.resolve("USD", 1L) >> currency
         userService.getMe() >> userMe(10L)
         bankRepository.findByDescription("UNKNOWN_BANK") >> Optional.empty()
@@ -304,19 +287,8 @@ class MovementFactoryTest extends Specification {
     def "applyUpdates - should update currency when provided"() {
         given:
         def newCurrency = Stub(Currency) { getSymbol() >> "ARS" }
-        def dto = new MovementToUpdate(
-                null,
-                null,
-                null,
-                null,
-                "ARS",
-                null,
-                null,
-                null,
-                null,
-                null
-        )
-        def movement = new Movement()
+        def dto = MovementToUpdate.builder().currency("ARS").build()
+        def movement = Movement.builder().build()
         movement.setWorkspaceId(1L)
 
         currencyResolver.resolve("ARS", 1L) >> newCurrency
@@ -331,20 +303,9 @@ class MovementFactoryTest extends Specification {
     def "applyUpdates - should update categories when provided"() {
         given:
         def newCategory = Stub(Category) { getDescription() >> "TRANSPORTE" }
-        def categoryUpdateRecord = new CategoryUpdateRecord(5L, "TRANSPORTE")
-        def dto = new MovementToUpdate(
-                null,
-                null,
-                null,
-                [categoryUpdateRecord],
-                null,
-                null,
-                null,
-                null,
-                null,
-                null
-        )
-        def movement = new Movement()
+        def categoryUpdateRecord = CategoryUpdateRecord.builder().id(5L).description("TRANSPORTE").build()
+        def dto = MovementToUpdate.builder().categories([categoryUpdateRecord]).build()
+        def movement = Movement.builder().build()
 
         categoryResolver.resolveAll([categoryUpdateRecord]) >> [newCategory]
 
@@ -359,8 +320,8 @@ class MovementFactoryTest extends Specification {
         given:
         def existingCurrency = Stub(Currency) { getSymbol() >> "USD" }
         def existingCategory = Stub(Category) { getDescription() >> "HOGAR" }
-        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
-        def movement = new Movement()
+        def dto = MovementToUpdate.builder().build()
+        def movement = Movement.builder().build()
         movement.setCurrency(existingCurrency)
         movement.setCategories([existingCategory] as Set)
 

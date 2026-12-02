@@ -109,11 +109,24 @@ public class CalculateBalanceService {
                         workspaceId, yearMonth.getYear(), yearMonth.getMonthValue(), types, normalizedSymbol));
 
         if (averageMonthlySavings.compareTo(BigDecimal.ZERO) <= 0) {
-            return new RecoveryTimeRecord(amount, normalizedSymbol, months, averageMonthlySavings, null, false);
+            return RecoveryTimeRecord.builder()
+                    .monto(amount)
+                    .moneda(normalizedSymbol)
+                    .mesesConsiderados(months)
+                    .ahorroPromedioMensual(averageMonthlySavings)
+                    .recuperable(false)
+                    .build();
         }
 
         var monthsToRecover = amount.divide(averageMonthlySavings, SCALE, RoundingMode.HALF_UP);
 
-        return new RecoveryTimeRecord(amount, normalizedSymbol, months, averageMonthlySavings, monthsToRecover, true);
+        return RecoveryTimeRecord.builder()
+                .monto(amount)
+                .moneda(normalizedSymbol)
+                .mesesConsiderados(months)
+                .ahorroPromedioMensual(averageMonthlySavings)
+                .mesesParaRecuperar(monthsToRecover)
+                .recuperable(true)
+                .build();
     }
 }

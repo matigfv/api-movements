@@ -19,7 +19,7 @@ class CategoryPublishServiceWebSocketTest extends Specification {
     def "publishCategoryUpdated - should publish to correct topic with CATEGORY_UPDATED event"() {
         given:
         def category = Stub(CategoryRecord)
-        def event = new CategoryUpdatedEvent(category, 1L)
+        def event = CategoryUpdatedEvent.builder().category(category).workspaceId(1L).build()
 
         when:
         service.publishCategoryUpdated(event)
@@ -34,7 +34,7 @@ class CategoryPublishServiceWebSocketTest extends Specification {
     def "publishCategoryUpdated - should use workspaceId from event"() {
         given:
         def category = Stub(CategoryRecord)
-        def event = new CategoryUpdatedEvent(category, 42L)
+        def event = CategoryUpdatedEvent.builder().category(category).workspaceId(42L).build()
 
         when:
         service.publishCategoryUpdated(event)

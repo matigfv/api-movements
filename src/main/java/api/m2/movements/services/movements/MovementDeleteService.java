@@ -32,7 +32,7 @@ public class MovementDeleteService {
         Long workspaceId = movement.getWorkspaceId();
         movementItemService.replaceItems(id, null);
         movementRepository.deleteById(id);
-        eventPublisher.publishEvent(new MovementDeletedEvent(id, workspaceId));
+        eventPublisher.publishEvent(MovementDeletedEvent.builder().movementId(id).workspaceId(workspaceId).build());
 
         log.info("Movimiento eliminado correctamente: id={}", id);
     }
@@ -48,7 +48,10 @@ public class MovementDeleteService {
         movementItemService.deleteItemsOf(movements.stream().map(Movement::getId).toList());
         movementRepository.deleteAll(movements);
         movements.forEach(movement ->
-                eventPublisher.publishEvent(new MovementDeletedEvent(movement.getId(), movement.getWorkspaceId())));
+                eventPublisher.publishEvent(MovementDeletedEvent.builder()
+                        .movementId(movement.getId())
+                        .workspaceId(movement.getWorkspaceId())
+                        .build()));
 
         log.info("Movimientos eliminados del usuario: ownerId={}, total={}", ownerId, movements.size());
         return movements.size();

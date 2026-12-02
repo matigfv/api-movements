@@ -29,7 +29,7 @@ public class StreakService {
 
         return userStreakRepository.findByUserIdAndWorkspaceId(userId, workspaceId)
                 .map(this::toRecord)
-                .orElse(new StreakRecord(0, 0, null));
+                .orElse(StreakRecord.builder().currentStreak(0).longestStreak(0).build());
     }
 
     @Transactional
@@ -60,6 +60,10 @@ public class StreakService {
         boolean broken = streak.getLastActivityDate() == null
                 || ChronoUnit.DAYS.between(streak.getLastActivityDate(), LocalDate.now()) > 1;
         int effectiveCurrent = broken ? 0 : streak.getCurrentStreak();
-        return new StreakRecord(effectiveCurrent, streak.getLongestStreak(), streak.getLastActivityDate());
+        return StreakRecord.builder()
+                .currentStreak(effectiveCurrent)
+                .longestStreak(streak.getLongestStreak())
+                .lastActivityDate(streak.getLastActivityDate())
+                .build();
     }
 }

@@ -14,7 +14,7 @@ public abstract class WebSocketMessageService implements MessageInterface {
 
     public void publish(Object result, String topic, EventType eventType) {
         log.info("Publicando objeto STOMP en {}", topic);
-        var event = new EventWrapper<>(eventType, result);
+        var event = EventWrapper.builder().eventType(eventType).message(result).build();
         messagingTemplate.convertAndSend(topic, event);
     }
 }

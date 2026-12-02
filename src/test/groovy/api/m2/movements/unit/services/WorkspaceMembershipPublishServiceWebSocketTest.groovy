@@ -21,7 +21,13 @@ class WorkspaceMembershipPublishServiceWebSocketTest extends Specification {
 
     def "onMemberRemoved - invalidates the cached authorization before notifying the removed user"() {
         given:
-        def event = new MemberRemovedReceivedEvent(10L, "Casa", "owner@example.com", "removed@example.com", LocalDateTime.now())
+        def event = MemberRemovedReceivedEvent.builder()
+                .workspaceId(10L)
+                .workspaceName("Casa")
+                .removedByEmail("owner@example.com")
+                .removedUserEmail("removed@example.com")
+                .removedAt(LocalDateTime.now())
+                .build()
 
         when:
         service.onMemberRemoved(event)
@@ -35,7 +41,13 @@ class WorkspaceMembershipPublishServiceWebSocketTest extends Specification {
 
     def "onMemberRemoved - publishes to the removed user's email-scoped topic"() {
         given:
-        def event = new MemberRemovedReceivedEvent(10L, "Casa", "owner@example.com", "removed@example.com", LocalDateTime.now())
+        def event = MemberRemovedReceivedEvent.builder()
+                .workspaceId(10L)
+                .workspaceName("Casa")
+                .removedByEmail("owner@example.com")
+                .removedUserEmail("removed@example.com")
+                .removedAt(LocalDateTime.now())
+                .build()
 
         when:
         service.onMemberRemoved(event)
@@ -46,7 +58,13 @@ class WorkspaceMembershipPublishServiceWebSocketTest extends Specification {
 
     def "onMemberRemoved - wraps the event with WORKSPACE_LEFT eventType"() {
         given:
-        def event = new MemberRemovedReceivedEvent(11L, "Oficina", "boss@example.com", "worker@example.com", LocalDateTime.now())
+        def event = MemberRemovedReceivedEvent.builder()
+                .workspaceId(11L)
+                .workspaceName("Oficina")
+                .removedByEmail("boss@example.com")
+                .removedUserEmail("worker@example.com")
+                .removedAt(LocalDateTime.now())
+                .build()
 
         when:
         service.onMemberRemoved(event)

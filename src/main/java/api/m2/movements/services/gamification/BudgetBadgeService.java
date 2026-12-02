@@ -83,12 +83,13 @@ public class BudgetBadgeService {
     }
 
     private BadgeRecord toRecord(Badge badge) {
-        return new BadgeRecord(
-                badge.getId(),
-                badge.getCategory() == null ? null : badge.getCategory().getDescription(),
-                badge.getType(),
-                badge.getYear(),
-                badge.getMonth(),
-                badge.getEarnedAt());
+        return BadgeRecord.builder()
+                .id(badge.getId())
+                .categoryDescription(badge.getCategory() == null ? null : badge.getCategory().getDescription())
+                .type(badge.getType())
+                .year(badge.getYear())
+                .month(badge.getMonth())
+                .earnedAt(badge.getEarnedAt())
+                .build();
     }
 }

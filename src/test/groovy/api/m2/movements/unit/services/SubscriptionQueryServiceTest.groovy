@@ -43,15 +43,15 @@ class SubscriptionQueryServiceTest extends Specification {
         def lastPayment = LocalDate.of(2026, 3, 1)
 
         def currency = Stub(Currency) { getSymbol() >> "ARS"; getId() >> 1L }
-        def subscription = new Subscription(
-                id: 1L,
-                description: "Netflix",
-                amount: new BigDecimal("10.00"),
-                lastPayment: lastPayment,
-                workspaceId: workspaceId,
-                currency: currency,
-                ownerId: 1L
-        )
+        def subscription = Subscription.builder()
+                .id(1L)
+                .description("Netflix")
+                .amount(new BigDecimal("10.00"))
+                .lastPayment(lastPayment)
+                .workspaceId(workspaceId)
+                .currency(currency)
+                .ownerId(1L)
+                .build()
 
         workspaceContextService.getActiveWorkspaceId() >> workspaceId
         workspaceQueryService.findWorkspaceNameById(workspaceId) >> "Familia"

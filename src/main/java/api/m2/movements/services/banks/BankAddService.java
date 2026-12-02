@@ -94,7 +94,7 @@ public class BankAddService {
             wasAdded = true;
         }
 
-        return new BankResolutionResult(bank, wasAdded);
+        return BankResolutionResult.builder().bank(bank).wasAdded(wasAdded).build();
     }
 
     @Transactional

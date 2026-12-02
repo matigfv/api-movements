@@ -45,11 +45,20 @@ class BudgetQueryServiceTest extends Specification {
     def "getByAccount - should return budgets with spent calculated"() {
         given:
         def budget = buildBudget("Supermercado", "ARS", new BigDecimal("5000.00"))
-        def expectedRecord = new BudgetRecord(1L, 1L,
-                new CategoryRecord(1L, "Supermercado", true, false, null, null),
-                new CurrencyRecord("ARS", 1L),
-                new BigDecimal("5000.00"), null, null,
-                new BigDecimal("2000.00"), new BigDecimal("40.00"))
+        def expectedRecord = BudgetRecord.builder()
+                .id(1L)
+                .workspaceId(1L)
+                .category(CategoryRecord.builder()
+                        .id(1L)
+                        .description("Supermercado")
+                        .isActive(true)
+                        .isDeletable(false)
+                        .build())
+                .currency(CurrencyRecord.builder().symbol("ARS").id(1L).build())
+                .amount(new BigDecimal("5000.00"))
+                .spent(new BigDecimal("2000.00"))
+                .percentage(new BigDecimal("40.00"))
+                .build()
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         budgetRepository.findByWorkspaceCurrencyAndPeriod(1L, "ARS", 2026, 4) >> [budget]
@@ -81,10 +90,14 @@ class BudgetQueryServiceTest extends Specification {
     def "getByAccount - should use zero as spent when category is null"() {
         given:
         def budget = buildBudget(null, "ARS", new BigDecimal("3000.00"))
-        def expectedRecord = new BudgetRecord(1L, 1L, null,
-                new CurrencyRecord("ARS", 1L),
-                new BigDecimal("3000.00"), null, null,
-                BigDecimal.ZERO, BigDecimal.ZERO)
+        def expectedRecord = BudgetRecord.builder()
+                .id(1L)
+                .workspaceId(1L)
+                .currency(CurrencyRecord.builder().symbol("ARS").id(1L).build())
+                .amount(new BigDecimal("3000.00"))
+                .spent(BigDecimal.ZERO)
+                .percentage(BigDecimal.ZERO)
+                .build()
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         budgetRepository.findByWorkspaceCurrencyAndPeriod(1L, "ARS", 2026, 4) >> [budget]
@@ -101,11 +114,15 @@ class BudgetQueryServiceTest extends Specification {
     def "getByAccount - should treat null DB result as zero spent"() {
         given:
         def budget = buildBudget("Hogar", "USD", new BigDecimal("500.00"))
-        def expectedRecord = new BudgetRecord(1L, 1L,
-                new CategoryRecord(1L, "Hogar", true, false, null, null),
-                new CurrencyRecord("USD", 1L),
-                new BigDecimal("500.00"), null, null,
-                BigDecimal.ZERO, BigDecimal.ZERO)
+        def expectedRecord = BudgetRecord.builder()
+                .id(1L)
+                .workspaceId(1L)
+                .category(CategoryRecord.builder().id(1L).description("Hogar").isActive(true).isDeletable(false).build())
+                .currency(CurrencyRecord.builder().symbol("USD").id(1L).build())
+                .amount(new BigDecimal("500.00"))
+                .spent(BigDecimal.ZERO)
+                .percentage(BigDecimal.ZERO)
+                .build()
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         budgetRepository.findByWorkspaceCurrencyAndPeriod(1L, "USD", 2026, 4) >> [budget]
@@ -124,16 +141,29 @@ class BudgetQueryServiceTest extends Specification {
         given:
         def budgetArs = buildBudget("Supermercado", "ARS", new BigDecimal("5000.00"))
         def budgetUsd = buildBudget("Hogar", "USD", new BigDecimal("500.00"))
-        def expectedRecordArs = new BudgetRecord(1L, 1L,
-                new CategoryRecord(1L, "Supermercado", true, false, null, null),
-                new CurrencyRecord("ARS", 1L),
-                new BigDecimal("5000.00"), null, null,
-                new BigDecimal("2000.00"), new BigDecimal("40.00"))
-        def expectedRecordUsd = new BudgetRecord(1L, 1L,
-                new CategoryRecord(1L, "Hogar", true, false, null, null),
-                new CurrencyRecord("USD", 1L),
-                new BigDecimal("500.00"), null, null,
-                new BigDecimal("100.00"), new BigDecimal("20.00"))
+        def expectedRecordArs = BudgetRecord.builder()
+                .id(1L)
+                .workspaceId(1L)
+                .category(CategoryRecord.builder()
+                        .id(1L)
+                        .description("Supermercado")
+                        .isActive(true)
+                        .isDeletable(false)
+                        .build())
+                .currency(CurrencyRecord.builder().symbol("ARS").id(1L).build())
+                .amount(new BigDecimal("5000.00"))
+                .spent(new BigDecimal("2000.00"))
+                .percentage(new BigDecimal("40.00"))
+                .build()
+        def expectedRecordUsd = BudgetRecord.builder()
+                .id(1L)
+                .workspaceId(1L)
+                .category(CategoryRecord.builder().id(1L).description("Hogar").isActive(true).isDeletable(false).build())
+                .currency(CurrencyRecord.builder().symbol("USD").id(1L).build())
+                .amount(new BigDecimal("500.00"))
+                .spent(new BigDecimal("100.00"))
+                .percentage(new BigDecimal("20.00"))
+                .build()
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         budgetRepository.findByWorkspaceAndPeriod(1L, 2026, 4) >> [budgetArs, budgetUsd]
@@ -153,11 +183,21 @@ class BudgetQueryServiceTest extends Specification {
     def "getByAccount - should sum spent for the whole year on annual budgets (year set, month null)"() {
         given:
         def budget = buildBudget("Vacaciones", "ARS", new BigDecimal("100000.00"), 2026, null)
-        def expectedRecord = new BudgetRecord(1L, 1L,
-                new CategoryRecord(1L, "Vacaciones", true, false, null, null),
-                new CurrencyRecord("ARS", 1L),
-                new BigDecimal("100000.00"), 2026, null,
-                new BigDecimal("40000.00"), new BigDecimal("40.00"))
+        def expectedRecord = BudgetRecord.builder()
+                .id(1L)
+                .workspaceId(1L)
+                .category(CategoryRecord.builder()
+                        .id(1L)
+                        .description("Vacaciones")
+                        .isActive(true)
+                        .isDeletable(false)
+                        .build())
+                .currency(CurrencyRecord.builder().symbol("ARS").id(1L).build())
+                .amount(new BigDecimal("100000.00"))
+                .year(2026)
+                .spent(new BigDecimal("40000.00"))
+                .percentage(new BigDecimal("40.00"))
+                .build()
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         budgetRepository.findByWorkspaceCurrencyAndPeriod(1L, "ARS", 2026, 4) >> [budget]

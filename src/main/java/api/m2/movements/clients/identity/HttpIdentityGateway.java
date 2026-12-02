@@ -49,7 +49,7 @@ public class HttpIdentityGateway implements IdentityGateway {
 
     @Override
     public void setDefaultWorkspace(Long workspaceId) {
-        this.client.setDefaultWorkspace(new SetDefaultWorkspaceRequest(workspaceId));
+        this.client.setDefaultWorkspace(SetDefaultWorkspaceRequest.builder().workspaceId(workspaceId).build());
     }
 
     @Override

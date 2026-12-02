@@ -20,13 +20,13 @@ public interface CategoryMapper {
             return null;
         }
 
-        return new CategoryRecord(
-                category.getId(),
-                category.getDescription(),
-                workspaceCategory != null && workspaceCategory.isActive(),
-                category.isDeletable(),
-                workspaceCategory != null ? workspaceCategory.getIconName() : "QuestionOutlined",
-                workspaceCategory != null ? workspaceCategory.getIconColor() : "#d9d9d9"
-        );
+        return CategoryRecord.builder()
+                .id(category.getId())
+                .description(category.getDescription())
+                .isActive(workspaceCategory != null && workspaceCategory.isActive())
+                .isDeletable(category.isDeletable())
+                .iconName(workspaceCategory != null ? workspaceCategory.getIconName() : "QuestionOutlined")
+                .iconColor(workspaceCategory != null ? workspaceCategory.getIconColor() : "#d9d9d9")
+                .build();
     }
 }

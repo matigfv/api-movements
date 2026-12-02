@@ -1,8 +1,10 @@
 package api.m2.movements.services.movements;
 
+import lombok.Builder;
 import api.m2.movements.records.identity.UserBaseRecord;
 import api.m2.movements.entities.WorkspaceCategory;
 import api.m2.movements.entities.movements.Movement;
+import api.m2.movements.enums.MovementType;
 import api.m2.movements.mappers.CategoryMapper;
 import api.m2.movements.mappers.MovementMapper;
 import api.m2.movements.records.movements.MovementItemDto;
@@ -14,6 +16,7 @@ import api.m2.movements.services.workspaces.WorkspaceQueryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -29,18 +32,30 @@ public class MovementRecordAssembler {
     private final WorkspaceQueryService workspaceQueryService;
     private final UserService userService;
 
+    @Builder
     public record Context(WorkspaceBaseRecord workspace, Map<Long, String> ownerNamesById,
                           Map<Long, WorkspaceCategory> iconsByCategoryId) {
     }
 
     public Context contextFor(Long workspaceId, Collection<Movement> movements) {
-        var workspace = new WorkspaceBaseRecord(workspaceId, workspaceQueryService.findWorkspaceNameById(workspaceId));
+        var workspace = WorkspaceBaseRecord.builder()
+                .id(workspaceId)
+                .name(workspaceQueryService.findWorkspaceNameById(workspaceId))
+                .build();
         var ownerIds = movements.stream().map(Movement::getOwnerId).distinct().toList();
-        return new Context(workspace, userService.getUserNamesByIds(ownerIds), this.iconsOf(workspaceId));
+        return Context.builder()
+                .workspace(workspace)
+                .ownerNamesById(userService.getUserNamesByIds(ownerIds))
+                .iconsByCategoryId(this.iconsOf(workspaceId))
+                .build();
     }
 
     public Context contextWithoutIdentity(Long workspaceId) {
-        return new Context(new WorkspaceBaseRecord(workspaceId, null), Map.of(), this.iconsOf(workspaceId));
+        return Context.builder()
+                .workspace(WorkspaceBaseRecord.builder().id(workspaceId).build())
+                .ownerNamesById(Map.of())
+                .iconsByCategoryId(this.iconsOf(workspaceId))
+                .build();
     }
 
     public MovementRecord assemble(Movement movement, Context context, List<MovementItemDto> items) {
@@ -49,14 +64,39 @@ public class MovementRecordAssembler {
                 .map(category -> categoryMapper.toRecordWithIcons(
                         category, context.iconsByCategoryId().get(category.getId())))
                 .toList();
-        var metadata = new MovementRecord.Metadata(
-                new UserBaseRecord(context.ownerNamesById().get(movement.getOwnerId()), movement.getOwnerId()),
-                context.workspace(), movement.getExchangeRate(), null);
-        return new MovementRecord(
-                baseRecord.id(), baseRecord.amount(), baseRecord.description(), baseRecord.date(),
-                baseRecord.createdAt(), baseRecord.updatedAt(), categories, baseRecord.currency(),
-                baseRecord.bank(), baseRecord.type(), baseRecord.cuotaActual(), baseRecord.cuotasTotales(),
-                baseRecord.lastCreditPayment(), metadata, items);
+        var metadata = MovementRecord.Metadata.builder()
+                .owner(UserBaseRecord.builder()
+                        .givenName(context.ownerNamesById().get(movement.getOwnerId()))
+                        .id(movement.getOwnerId())
+                        .build())
+                .workspace(context.workspace())
+                .exchangeRate(movement.getExchangeRate())
+                .build();
+        return MovementRecord.builder()
+                .id(baseRecord.id())
+                .amount(baseRecord.amount())
+                .description(baseRecord.description())
+                .date(baseRecord.date())
+                .createdAt(baseRecord.createdAt())
+                .updatedAt(baseRecord.updatedAt())
+                .categories(categories)
+                .currency(baseRecord.currency())
+                .bank(baseRecord.bank())
+                .type(baseRecord.type())
+                .cuotaActual(baseRecord.cuotaActual())
+                .cuotasTotales(baseRecord.cuotasTotales())
+                .lastCreditPayment(baseRecord.lastCreditPayment())
+                .metadata(metadata)
+                .items(items)
+                .statementClosing(this.statementClosingOf(movement))
+                .build();
+    }
+
+    private LocalDate statementClosingOf(Movement movement) {
+        if (movement.getType() != MovementType.CREDITO || movement.getCreditCycle() == null) {
+            return null;
+        }
+        return movement.getCreditCycle().closingDate(movement.getDate());
     }
 
     private Map<Long, WorkspaceCategory> iconsOf(Long workspaceId) {

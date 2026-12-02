@@ -32,7 +32,7 @@ class InsightServiceTest extends Specification {
 
     InsightService service
 
-    def user = new UserMe(1L, "user@test.com", "User", null, "PERSONAL", null)
+    def user = UserMe.builder().id(1L).email("user@test.com").givenName("User").userType("PERSONAL").build()
     def workspaceId = 10L
 
     def setup() {
@@ -41,20 +41,32 @@ class InsightServiceTest extends Specification {
         userService.getMe() >> user
         def ars = Currency.builder().id(3L).symbol("ARS").description("Peso").enabled(true).build()
         currencyRepository.findBySymbol("ARS") >> Optional.of(ars)
-        currencyMapper.toRecord(ars) >> new CurrencyRecord("ARS", 3L)
+        currencyMapper.toRecord(ars) >> CurrencyRecord.builder().symbol("ARS").id(3L).build()
     }
 
     private static MonthlySummaryComparisonRecord emptyComparison() {
-        new MonthlySummaryComparisonRecord(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO)
+        MonthlySummaryComparisonRecord.builder()
+                .previousMonthIncome(BigDecimal.ZERO)
+                .previousMonthSpent(BigDecimal.ZERO)
+                .spentDelta(BigDecimal.ZERO)
+                .incomeDelta(BigDecimal.ZERO)
+                .build()
     }
 
     private static MonthlySummaryResponse summaryWith(int year, int month, String currency,
                                                         List<CategoryAmountRecord> categories) {
-        def byCurrency = new MonthlySummaryByCurrencyRecord(
-                currency, 0L, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-                null, emptyComparison(), categories
-        )
-        new MonthlySummaryResponse(year, month, null, [byCurrency])
+        def byCurrency = MonthlySummaryByCurrencyRecord.builder()
+                .currency(currency)
+                .movementCount(0L)
+                .totalIncome(BigDecimal.ZERO)
+                .totalSpent(BigDecimal.ZERO)
+                .totalSpentDebit(BigDecimal.ZERO)
+                .totalSpentCredit(BigDecimal.ZERO)
+                .net(BigDecimal.ZERO)
+                .vsPreviousMonth(emptyComparison())
+                .spendingByCategory(categories)
+                .build()
+        MonthlySummaryResponse.builder().year(year).month(month).perCurrency([byCurrency]).build()
     }
 
     def "getInsights - should verify membership before returning insights"() {
@@ -72,7 +84,10 @@ class InsightServiceTest extends Specification {
     def "getInsights - should not flag and should not crash when category has no spending history"() {
         given: "Supermercado solo aparece este mes, nunca en los 6 meses anteriores"
         monthlySummaryService.getSummary(workspaceId, 2025, 6) >>
-                summaryWith(2025, 6, "ARS", [new CategoryAmountRecord("Supermercado", new BigDecimal("500.00"))])
+                summaryWith(2025, 6, "ARS", [CategoryAmountRecord.builder()
+                        .category("Supermercado")
+                        .amount(new BigDecimal("500.00"))
+                        .build()])
         (1..6).each { monthsAgo ->
             def ym = java.time.YearMonth.of(2025, 6).minusMonths(monthsAgo)
             monthlySummaryService.getSummary(workspaceId, ym.year, ym.monthValue) >>
@@ -90,12 +105,18 @@ class InsightServiceTest extends Specification {
     def "getInsights - should flag category well above its 6-month average"() {
         given:
         monthlySummaryService.getSummary(workspaceId, 2025, 6) >>
-                summaryWith(2025, 6, "ARS", [new CategoryAmountRecord("Supermercado", new BigDecimal("2000.00"))])
+                summaryWith(2025, 6, "ARS", [CategoryAmountRecord.builder()
+                        .category("Supermercado")
+                        .amount(new BigDecimal("2000.00"))
+                        .build()])
         (1..6).each { monthsAgo ->
             def ym = java.time.YearMonth.of(2025, 6).minusMonths(monthsAgo)
             monthlySummaryService.getSummary(workspaceId, ym.year, ym.monthValue) >>
                     summaryWith(ym.year, ym.monthValue, "ARS",
-                            [new CategoryAmountRecord("Supermercado", new BigDecimal("1000.00"))])
+                            [CategoryAmountRecord.builder()
+                                    .category("Supermercado")
+                                    .amount(new BigDecimal("1000.00"))
+                                    .build()])
         }
 
         when:
@@ -104,7 +125,7 @@ class InsightServiceTest extends Specification {
         then:
         result.size() == 1
         result[0].category() == "Supermercado"
-        result[0].currency() == new CurrencyRecord("ARS", 3L)
+        result[0].currency() == CurrencyRecord.builder().symbol("ARS").id(3L).build()
         result[0].currentAmount() == new BigDecimal("2000.00")
         result[0].averageAmount() == new BigDecimal("1000.00")
         result[0].percentDeviation() == new BigDecimal("100.00")
@@ -114,12 +135,15 @@ class InsightServiceTest extends Specification {
     def "getInsights - should flag category well below its 6-month average"() {
         given:
         monthlySummaryService.getSummary(workspaceId, 2025, 6) >>
-                summaryWith(2025, 6, "ARS", [new CategoryAmountRecord("Ocio", new BigDecimal("400.00"))])
+                summaryWith(2025, 6, "ARS", [CategoryAmountRecord.builder().category("Ocio").amount(new BigDecimal("400.00")).build()])
         (1..6).each { monthsAgo ->
             def ym = java.time.YearMonth.of(2025, 6).minusMonths(monthsAgo)
             monthlySummaryService.getSummary(workspaceId, ym.year, ym.monthValue) >>
                     summaryWith(ym.year, ym.monthValue, "ARS",
-                            [new CategoryAmountRecord("Ocio", new BigDecimal("1000.00"))])
+                            [CategoryAmountRecord.builder()
+                                    .category("Ocio")
+                                    .amount(new BigDecimal("1000.00"))
+                                    .build()])
         }
 
         when:
@@ -136,12 +160,18 @@ class InsightServiceTest extends Specification {
         given:
         currencyRepository.findBySymbol("XYZ") >> Optional.empty()
         monthlySummaryService.getSummary(workspaceId, 2025, 6) >>
-                summaryWith(2025, 6, "XYZ", [new CategoryAmountRecord("Supermercado", new BigDecimal("2000.00"))])
+                summaryWith(2025, 6, "XYZ", [CategoryAmountRecord.builder()
+                        .category("Supermercado")
+                        .amount(new BigDecimal("2000.00"))
+                        .build()])
         (1..6).each { monthsAgo ->
             def ym = java.time.YearMonth.of(2025, 6).minusMonths(monthsAgo)
             monthlySummaryService.getSummary(workspaceId, ym.year, ym.monthValue) >>
                     summaryWith(ym.year, ym.monthValue, "XYZ",
-                            [new CategoryAmountRecord("Supermercado", new BigDecimal("1000.00"))])
+                            [CategoryAmountRecord.builder()
+                                    .category("Supermercado")
+                                    .amount(new BigDecimal("1000.00"))
+                                    .build()])
         }
 
         when:
@@ -149,18 +179,24 @@ class InsightServiceTest extends Specification {
 
         then:
         result.size() == 1
-        result[0].currency() == new CurrencyRecord("XYZ", null)
+        result[0].currency() == CurrencyRecord.builder().symbol("XYZ").build()
     }
 
     def "getInsights - should not flag category within the normal deviation range"() {
         given: "10% de desviación, por debajo del umbral de 25%"
         monthlySummaryService.getSummary(workspaceId, 2025, 6) >>
-                summaryWith(2025, 6, "ARS", [new CategoryAmountRecord("Transporte", new BigDecimal("1100.00"))])
+                summaryWith(2025, 6, "ARS", [CategoryAmountRecord.builder()
+                        .category("Transporte")
+                        .amount(new BigDecimal("1100.00"))
+                        .build()])
         (1..6).each { monthsAgo ->
             def ym = java.time.YearMonth.of(2025, 6).minusMonths(monthsAgo)
             monthlySummaryService.getSummary(workspaceId, ym.year, ym.monthValue) >>
                     summaryWith(ym.year, ym.monthValue, "ARS",
-                            [new CategoryAmountRecord("Transporte", new BigDecimal("1000.00"))])
+                            [CategoryAmountRecord.builder()
+                                    .category("Transporte")
+                                    .amount(new BigDecimal("1000.00"))
+                                    .build()])
         }
 
         when:
@@ -176,7 +212,10 @@ class InsightServiceTest extends Specification {
             def ym = java.time.YearMonth.of(2025, 6).minusMonths(monthsAgo)
             monthlySummaryService.getSummary(workspaceId, ym.year, ym.monthValue) >>
                     summaryWith(ym.year, ym.monthValue, "ARS",
-                            [new CategoryAmountRecord("Supermercado", new BigDecimal("1000.00"))])
+                            [CategoryAmountRecord.builder()
+                                    .category("Supermercado")
+                                    .amount(new BigDecimal("1000.00"))
+                                    .build()])
         }
 
         when:
@@ -196,7 +235,10 @@ class InsightServiceTest extends Specification {
             def ym = java.time.YearMonth.of(2025, 6).minusMonths(monthsAgo)
             monthlySummaryService.getSummary(workspaceId, ym.year, ym.monthValue) >>
                     summaryWith(ym.year, ym.monthValue, "ARS",
-                            [new CategoryAmountRecord("Supermercado", new BigDecimal("1000.00"))])
+                            [CategoryAmountRecord.builder()
+                                    .category("Supermercado")
+                                    .amount(new BigDecimal("1000.00"))
+                                    .build()])
         }
 
         when:

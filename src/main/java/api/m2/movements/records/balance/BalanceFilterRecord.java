@@ -1,5 +1,6 @@
 package api.m2.movements.records.balance;
 
+import lombok.Builder;
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -11,6 +12,7 @@ import java.util.List;
         description = "Filtros para obtener el balance por fecha y monedas"
 )
 @RegisterReflectionForBinding
+@Builder
 public record BalanceFilterRecord(
       LocalDate startDate,
       LocalDate endDate,

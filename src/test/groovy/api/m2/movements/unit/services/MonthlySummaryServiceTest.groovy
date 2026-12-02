@@ -23,7 +23,13 @@ class MonthlySummaryServiceTest extends Specification {
 
     MonthlySummaryService service
 
-    def user = new UserMe(1L, "user@test.com", "User", null, "PERSONAL", new UserMe.Metadata(false, true, [], null))
+    def user = UserMe.builder()
+            .id(1L)
+            .email("user@test.com")
+            .givenName("User")
+            .userType("PERSONAL")
+            .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+            .build()
 
     private static final String DEBITO = MovementType.DEBITO.name()
     private static final String CREDITO = MovementType.CREDITO.name()

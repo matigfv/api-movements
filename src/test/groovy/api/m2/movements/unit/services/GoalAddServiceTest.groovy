@@ -43,12 +43,23 @@ class GoalAddServiceTest extends Specification {
 
     def "save - should verify write access, zero out currentAmount and persist the goal"() {
         given:
-        def dto = new GoalToAdd(5L, "Viaje a Bariloche", new BigDecimal("500000.00"), "ARS", null)
+        def dto = GoalToAdd.builder()
+                .workspaceId(5L)
+                .name("Viaje a Bariloche")
+                .targetAmount(new BigDecimal("500000.00"))
+                .currency("ARS")
+                .build()
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
-        def goal = new Goal(currency: currency)
-        def savedGoal = new Goal(id: 1L, workspaceId: 5L, currency: currency)
-        def record = new GoalRecord(1L, 5L, "Viaje a Bariloche", new BigDecimal("500000.00"),
-                BigDecimal.ZERO, null, null, BigDecimal.ZERO, null)
+        def goal = Goal.builder().currency(currency).build()
+        def savedGoal = Goal.builder().id(1L).workspaceId(5L).currency(currency).build()
+        def record = GoalRecord.builder()
+                .id(1L)
+                .workspaceId(5L)
+                .name("Viaje a Bariloche")
+                .targetAmount(new BigDecimal("500000.00"))
+                .currentAmount(BigDecimal.ZERO)
+                .progressPercent(BigDecimal.ZERO)
+                .build()
 
         goalMapper.toEntity(dto, currencyRepository) >> goal
         goalRepository.save(goal) >> savedGoal
@@ -68,13 +79,29 @@ class GoalAddServiceTest extends Specification {
     def "update - should update only the provided fields"() {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
-        def goal = new Goal(id: 10L, workspaceId: 5L, name: "Old", currency: currency,
-                targetAmount: new BigDecimal("1000.00"))
-        def dto = new GoalToUpdate("New name", new BigDecimal("2000.00"), LocalDate.of(2027, 1, 1))
+        def goal = Goal.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("Old")
+                .currency(currency)
+                .targetAmount(new BigDecimal("1000.00"))
+                .build()
+        def dto = GoalToUpdate.builder()
+                .name("New name")
+                .targetAmount(new BigDecimal("2000.00"))
+                .targetDate(LocalDate.of(2027, 1, 1))
+                .build()
 
         goalRepository.findById(10L) >> Optional.of(goal)
-        goalMapper.toRecord(goal) >> new GoalRecord(10L, 5L, "New name", new BigDecimal("2000.00"),
-                BigDecimal.ZERO, null, LocalDate.of(2027, 1, 1), BigDecimal.ZERO, null)
+        goalMapper.toRecord(goal) >> GoalRecord.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("New name")
+                .targetAmount(new BigDecimal("2000.00"))
+                .currentAmount(BigDecimal.ZERO)
+                .targetDate(LocalDate.of(2027, 1, 1))
+                .progressPercent(BigDecimal.ZERO)
+                .build()
 
         when:
         service.update(dto, 10L)
@@ -91,7 +118,7 @@ class GoalAddServiceTest extends Specification {
         goalRepository.findById(999L) >> Optional.empty()
 
         when:
-        service.update(new GoalToUpdate("x", null, null), 999L)
+        service.update(GoalToUpdate.builder().name("x").build(), 999L)
 
         then:
         thrown(EntityNotFoundException)
@@ -101,13 +128,25 @@ class GoalAddServiceTest extends Specification {
     def "update - clears targetDate when the dto explicitly sends null"() {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
-        def goal = new Goal(id: 10L, workspaceId: 5L, name: "Viaje", currency: currency,
-                targetAmount: new BigDecimal("1000.00"), targetDate: LocalDate.of(2027, 1, 1))
-        def dto = new GoalToUpdate(null, null, null)
+        def goal = Goal.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("Viaje")
+                .currency(currency)
+                .targetAmount(new BigDecimal("1000.00"))
+                .targetDate(LocalDate.of(2027, 1, 1))
+                .build()
+        def dto = GoalToUpdate.builder().build()
 
         goalRepository.findById(10L) >> Optional.of(goal)
-        goalMapper.toRecord(goal) >> new GoalRecord(10L, 5L, "Viaje", new BigDecimal("1000.00"),
-                BigDecimal.ZERO, null, null, BigDecimal.ZERO, null)
+        goalMapper.toRecord(goal) >> GoalRecord.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("Viaje")
+                .targetAmount(new BigDecimal("1000.00"))
+                .currentAmount(BigDecimal.ZERO)
+                .progressPercent(BigDecimal.ZERO)
+                .build()
 
         when:
         service.update(dto, 10L)
@@ -122,13 +161,24 @@ class GoalAddServiceTest extends Specification {
     def "contribute - should increment currentAmount by the given amount"() {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
-        def goal = new Goal(id: 10L, workspaceId: 5L, currency: currency,
-                currentAmount: new BigDecimal("100.00"), targetAmount: new BigDecimal("500.00"))
-        def dto = new GoalContribution(new BigDecimal("50.00"))
+        def goal = Goal.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .currency(currency)
+                .currentAmount(new BigDecimal("100.00"))
+                .targetAmount(new BigDecimal("500.00"))
+                .build()
+        def dto = GoalContribution.builder().amount(new BigDecimal("50.00")).build()
 
         goalRepository.findById(10L) >> Optional.of(goal)
-        goalMapper.toRecord(goal) >> new GoalRecord(10L, 5L, "Goal", new BigDecimal("500.00"),
-                new BigDecimal("150.00"), null, null, new BigDecimal("30.00"), null)
+        goalMapper.toRecord(goal) >> GoalRecord.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("Goal")
+                .targetAmount(new BigDecimal("500.00"))
+                .currentAmount(new BigDecimal("150.00"))
+                .progressPercent(new BigDecimal("30.00"))
+                .build()
 
         when:
         service.contribute(dto, 10L)
@@ -142,13 +192,25 @@ class GoalAddServiceTest extends Specification {
     def "contribute - should notify when the contribution makes the goal reach its target"() {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
-        def goal = new Goal(id: 10L, workspaceId: 5L, name: "Viaje", currency: currency,
-                currentAmount: new BigDecimal("400.00"), targetAmount: new BigDecimal("500.00"))
-        def dto = new GoalContribution(new BigDecimal("150.00"))
+        def goal = Goal.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("Viaje")
+                .currency(currency)
+                .currentAmount(new BigDecimal("400.00"))
+                .targetAmount(new BigDecimal("500.00"))
+                .build()
+        def dto = GoalContribution.builder().amount(new BigDecimal("150.00")).build()
 
         goalRepository.findById(10L) >> Optional.of(goal)
-        goalMapper.toRecord(goal) >> new GoalRecord(10L, 5L, "Viaje", new BigDecimal("500.00"),
-                new BigDecimal("550.00"), null, null, new BigDecimal("100.00"), null)
+        goalMapper.toRecord(goal) >> GoalRecord.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("Viaje")
+                .targetAmount(new BigDecimal("500.00"))
+                .currentAmount(new BigDecimal("550.00"))
+                .progressPercent(new BigDecimal("100.00"))
+                .build()
 
         when:
         service.contribute(dto, 10L)
@@ -161,13 +223,25 @@ class GoalAddServiceTest extends Specification {
     def "contribute - should not notify again when the goal was already at or past its target"() {
         given:
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
-        def goal = new Goal(id: 10L, workspaceId: 5L, name: "Viaje", currency: currency,
-                currentAmount: new BigDecimal("500.00"), targetAmount: new BigDecimal("500.00"))
-        def dto = new GoalContribution(new BigDecimal("50.00"))
+        def goal = Goal.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("Viaje")
+                .currency(currency)
+                .currentAmount(new BigDecimal("500.00"))
+                .targetAmount(new BigDecimal("500.00"))
+                .build()
+        def dto = GoalContribution.builder().amount(new BigDecimal("50.00")).build()
 
         goalRepository.findById(10L) >> Optional.of(goal)
-        goalMapper.toRecord(goal) >> new GoalRecord(10L, 5L, "Viaje", new BigDecimal("500.00"),
-                new BigDecimal("550.00"), null, null, new BigDecimal("110.00"), null)
+        goalMapper.toRecord(goal) >> GoalRecord.builder()
+                .id(10L)
+                .workspaceId(5L)
+                .name("Viaje")
+                .targetAmount(new BigDecimal("500.00"))
+                .currentAmount(new BigDecimal("550.00"))
+                .progressPercent(new BigDecimal("110.00"))
+                .build()
 
         when:
         service.contribute(dto, 10L)
@@ -181,7 +255,7 @@ class GoalAddServiceTest extends Specification {
         goalRepository.findById(999L) >> Optional.empty()
 
         when:
-        service.contribute(new GoalContribution(new BigDecimal("10.00")), 999L)
+        service.contribute(GoalContribution.builder().amount(new BigDecimal("10.00")).build(), 999L)
 
         then:
         thrown(EntityNotFoundException)

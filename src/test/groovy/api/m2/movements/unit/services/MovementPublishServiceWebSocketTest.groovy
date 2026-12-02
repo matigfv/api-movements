@@ -19,9 +19,10 @@ class MovementPublishServiceWebSocketTest extends Specification {
 
     def "publishMovementAdded - should publish to correct topic with MOVEMENT_ADDED event"() {
         given:
-        def metadata = new MovementRecord.Metadata(null, new WorkspaceBaseRecord(1L, "Familia"), null, null)
-        def movementRecord = new MovementRecord(
-                1L, null, null, null, null, null, null, null, null, null, null, null, null, metadata, [])
+        def metadata = MovementRecord.Metadata.builder()
+                .workspace(WorkspaceBaseRecord.builder().id(1L).name("Familia").build())
+                .build()
+        def movementRecord = MovementRecord.builder().id(1L).metadata(metadata).items([]).build()
 
         when:
         service.publishMovementAdded(movementRecord)
@@ -32,7 +33,7 @@ class MovementPublishServiceWebSocketTest extends Specification {
 
     def "publishDeleteOfMovement - should publish to correct topic with MOVEMENT_DELETED event"() {
         given:
-        def event = new MovementDeletedEvent(42L, 1L)
+        def event = MovementDeletedEvent.builder().movementId(42L).workspaceId(1L).build()
 
         when:
         service.publishDeleteOfMovement(event)
@@ -43,9 +44,10 @@ class MovementPublishServiceWebSocketTest extends Specification {
 
     def "publishMovementAdded - should publish EventWrapper with correct eventType"() {
         given:
-        def metadata = new MovementRecord.Metadata(null, new WorkspaceBaseRecord(5L, "Familia"), null, null)
-        def movementRecord = new MovementRecord(
-                1L, null, null, null, null, null, null, null, null, null, null, null, null, metadata, [])
+        def metadata = MovementRecord.Metadata.builder()
+                .workspace(WorkspaceBaseRecord.builder().id(5L).name("Familia").build())
+                .build()
+        def movementRecord = MovementRecord.builder().id(1L).metadata(metadata).items([]).build()
 
         when:
         service.publishMovementAdded(movementRecord)
@@ -59,7 +61,7 @@ class MovementPublishServiceWebSocketTest extends Specification {
 
     def "publishDeleteOfMovement - should publish EventWrapper with correct eventType and movementId"() {
         given:
-        def event = new MovementDeletedEvent(99L, 3L)
+        def event = MovementDeletedEvent.builder().movementId(99L).workspaceId(3L).build()
 
         when:
         service.publishDeleteOfMovement(event)

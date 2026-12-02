@@ -28,10 +28,16 @@ class GoalQueryServiceTest extends Specification {
         given:
         def workspaceId = 5L
         def currency = Stub(Currency) { getSymbol() >> "ARS"; getId() >> 1L }
-        def goal = new Goal(id: 1L, workspaceId: workspaceId, name: "Auto nuevo", currency: currency,
-                targetAmount: new BigDecimal("10000.00"), currentAmount: new BigDecimal("2500.00"))
+        def goal = Goal.builder()
+                .id(1L)
+                .workspaceId(workspaceId)
+                .name("Auto nuevo")
+                .currency(currency)
+                .targetAmount(new BigDecimal("10000.00"))
+                .currentAmount(new BigDecimal("2500.00"))
+                .build()
 
-        userService.getMe() >> new UserMe(9L, "a@b.com", "A", "B", "PERSONAL", null)
+        userService.getMe() >> UserMe.builder().id(9L).email("a@b.com").givenName("A").familyName("B").userType("PERSONAL").build()
         goalRepository.findByWorkspaceId(workspaceId) >> [goal]
 
         when:
@@ -48,10 +54,16 @@ class GoalQueryServiceTest extends Specification {
         given:
         def workspaceId = 5L
         def currency = Stub(Currency) { getSymbol() >> "ARS"; getId() >> 1L }
-        def goal = new Goal(id: 2L, workspaceId: workspaceId, name: "Meta superada", currency: currency,
-                targetAmount: new BigDecimal("1000.00"), currentAmount: new BigDecimal("1500.00"))
+        def goal = Goal.builder()
+                .id(2L)
+                .workspaceId(workspaceId)
+                .name("Meta superada")
+                .currency(currency)
+                .targetAmount(new BigDecimal("1000.00"))
+                .currentAmount(new BigDecimal("1500.00"))
+                .build()
 
-        userService.getMe() >> new UserMe(9L, "a@b.com", "A", "B", "PERSONAL", null)
+        userService.getMe() >> UserMe.builder().id(9L).email("a@b.com").givenName("A").familyName("B").userType("PERSONAL").build()
         goalRepository.findByWorkspaceId(workspaceId) >> [goal]
 
         when:
@@ -64,7 +76,7 @@ class GoalQueryServiceTest extends Specification {
     def "getByWorkspace - should return empty list when workspace has no goals"() {
         given:
         def workspaceId = 5L
-        userService.getMe() >> new UserMe(9L, "a@b.com", "A", "B", "PERSONAL", null)
+        userService.getMe() >> UserMe.builder().id(9L).email("a@b.com").givenName("A").familyName("B").userType("PERSONAL").build()
         goalRepository.findByWorkspaceId(workspaceId) >> []
 
         when:

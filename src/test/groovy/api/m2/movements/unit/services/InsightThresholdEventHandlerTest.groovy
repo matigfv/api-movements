@@ -33,11 +33,22 @@ class InsightThresholdEventHandlerTest extends Specification {
     }
 
     def buildMovementRecord(BigDecimal amount, String type = "DEBITO", LocalDate date = LocalDate.of(2026, 8, 15)) {
-        def category = new CategoryRecord(1L, "Supermercado", true, true, null, null)
-        def currency = new CurrencyRecord("ARS", 1L)
-        def metadata = new MovementRecord.Metadata(null, new WorkspaceBaseRecord(1L, "Familia"), null, null)
-        return new MovementRecord(1L, amount, "Compra", date, null, null,
-                [category], currency, null, type, null, null, null, metadata, [])
+        def category = CategoryRecord.builder().id(1L).description("Supermercado").isActive(true).isDeletable(true).build()
+        def currency = CurrencyRecord.builder().symbol("ARS").id(1L).build()
+        def metadata = MovementRecord.Metadata.builder()
+                .workspace(WorkspaceBaseRecord.builder().id(1L).name("Familia").build())
+                .build()
+        return MovementRecord.builder()
+                .id(1L)
+                .amount(amount)
+                .description("Compra")
+                .date(date)
+                .categories([category])
+                .currency(currency)
+                .type(type)
+                .metadata(metadata)
+                .items([])
+                .build()
     }
 
     def "onMovementAdded - should notify when the movement makes the category cross the insight threshold"() {
@@ -46,8 +57,14 @@ class InsightThresholdEventHandlerTest extends Specification {
         budgetRepository.sumSpentByCategoryAndPeriod(1L, "Supermercado", "ARS", 2026, 8) >> new BigDecimal("2000")
         insightService.evaluateCategory(1L, "Supermercado", "ARS", new BigDecimal("1500")) >> Optional.empty()
         insightService.evaluateCategory(1L, "Supermercado", "ARS", new BigDecimal("2000")) >>
-                Optional.of(new CategoryInsightRecord("Supermercado", new CurrencyRecord("ARS", 1L), new BigDecimal("2000"),
-                        new BigDecimal("1000"), new BigDecimal("100.00"), InsightDirection.ABOVE))
+                Optional.of(CategoryInsightRecord.builder()
+                        .category("Supermercado")
+                        .currency(CurrencyRecord.builder().symbol("ARS").id(1L).build())
+                        .currentAmount(new BigDecimal("2000"))
+                        .averageAmount(new BigDecimal("1000"))
+                        .percentDeviation(new BigDecimal("100.00"))
+                        .direction(InsightDirection.ABOVE)
+                        .build())
 
         when:
         handler.onMovementAdded(record)
@@ -62,8 +79,14 @@ class InsightThresholdEventHandlerTest extends Specification {
         def record = buildMovementRecord(new BigDecimal("100"))
         budgetRepository.sumSpentByCategoryAndPeriod(1L, "Supermercado", "ARS", 2026, 8) >> new BigDecimal("2100")
         insightService.evaluateCategory(1L, "Supermercado", "ARS", new BigDecimal("2000")) >>
-                Optional.of(new CategoryInsightRecord("Supermercado", new CurrencyRecord("ARS", 1L), new BigDecimal("2000"),
-                        new BigDecimal("1000"), new BigDecimal("100.00"), InsightDirection.ABOVE))
+                Optional.of(CategoryInsightRecord.builder()
+                        .category("Supermercado")
+                        .currency(CurrencyRecord.builder().symbol("ARS").id(1L).build())
+                        .currentAmount(new BigDecimal("2000"))
+                        .averageAmount(new BigDecimal("1000"))
+                        .percentDeviation(new BigDecimal("100.00"))
+                        .direction(InsightDirection.ABOVE)
+                        .build())
 
         when:
         handler.onMovementAdded(record)

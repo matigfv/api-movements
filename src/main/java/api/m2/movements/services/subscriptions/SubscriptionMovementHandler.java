@@ -37,18 +37,17 @@ public class SubscriptionMovementHandler {
                 .map(Bank::getDescription)
                 .orElse(null);
 
-        var dto = new MovementToAdd(
-                event.amount(),
-                event.paymentDate(),
-                event.description(),
-                List.of(new CategoryUpdateRecord(null, category.description())),
-                MovementType.DEBITO.name(),
-                event.currencySymbol(),
-                0,
-                0,
-                defaultBank,
-                null,
-                null);
+        var dto = MovementToAdd.builder()
+                .amount(event.amount())
+                .date(event.paymentDate())
+                .description(event.description())
+                .categories(List.of(CategoryUpdateRecord.builder().description(category.description()).build()))
+                .type(MovementType.DEBITO.name())
+                .currency(event.currencySymbol())
+                .cuotaActual(0)
+                .cuotasTotales(0)
+                .bank(defaultBank)
+                .build();
 
         movementAddService.saveMovement(dto, event.workspaceId(), event.ownerId());
     }

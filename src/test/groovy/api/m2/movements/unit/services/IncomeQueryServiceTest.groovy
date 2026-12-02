@@ -38,14 +38,14 @@ class IncomeQueryServiceTest extends Specification {
         def currency = Stub(Currency) { getSymbol() >> "ARS"; getId() >> 1L }
         def bank = Stub(Bank) { getId() >> 1L; getDescription() >> "GALICIA" }
 
-        def income = new Income(
-                id: 1L,
-                amount: new BigDecimal("50000.00"),
-                userId: 1L,
-                workspaceId: workspaceId,
-                currency: currency,
-                bank: bank
-        )
+        def income = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("50000.00"))
+                .userId(1L)
+                .workspaceId(workspaceId)
+                .currency(currency)
+                .bank(bank)
+                .build()
 
         workspaceContextService.getActiveWorkspaceId() >> workspaceId
         incomeRepository.findAllByWorkspaceId(workspaceId, pageable) >> new PageImpl<>([income], pageable, 1)
@@ -82,22 +82,22 @@ class IncomeQueryServiceTest extends Specification {
         def currencyUsd = Stub(Currency) { getSymbol() >> "USD"; getId() >> 2L }
         def bank = Stub(Bank) { getId() >> 1L; getDescription() >> "BBVA" }
 
-        def income1 = new Income(
-                id: 1L,
-                amount: new BigDecimal("50000.00"),
-                userId: 1L,
-                workspaceId: workspaceId,
-                currency: currencyArs,
-                bank: bank
-        )
-        def income2 = new Income(
-                id: 2L,
-                amount: new BigDecimal("1000.00"),
-                userId: 1L,
-                workspaceId: workspaceId,
-                currency: currencyUsd,
-                bank: bank
-        )
+        def income1 = Income.builder()
+                .id(1L)
+                .amount(new BigDecimal("50000.00"))
+                .userId(1L)
+                .workspaceId(workspaceId)
+                .currency(currencyArs)
+                .bank(bank)
+                .build()
+        def income2 = Income.builder()
+                .id(2L)
+                .amount(new BigDecimal("1000.00"))
+                .userId(1L)
+                .workspaceId(workspaceId)
+                .currency(currencyUsd)
+                .bank(bank)
+                .build()
 
         workspaceContextService.getActiveWorkspaceId() >> workspaceId
         incomeRepository.findAllByWorkspaceId(workspaceId, pageable) >> new PageImpl<>([income1, income2], pageable, 2)

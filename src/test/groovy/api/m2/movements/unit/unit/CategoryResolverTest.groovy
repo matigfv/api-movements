@@ -65,8 +65,8 @@ class CategoryResolverTest extends Specification {
 
         when:
         def result = service.resolveAll([
-                new CategoryUpdateRecord(null, "HOGAR"),
-                new CategoryUpdateRecord(null, "OCIO")
+                CategoryUpdateRecord.builder().description("HOGAR").build(),
+                CategoryUpdateRecord.builder().description("OCIO").build()
         ], workspaceId)
 
         then:
@@ -92,7 +92,7 @@ class CategoryResolverTest extends Specification {
 
     def "resolveAll(records) - should resolve every record provided"() {
         given:
-        def record = new CategoryUpdateRecord(1L, "Test Category")
+        def record = CategoryUpdateRecord.builder().id(1L).description("Test Category").build()
         def category = Stub(Category) { getId() >> 1L }
 
         categoryAddService.addCategory("Test Category") >> category

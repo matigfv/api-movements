@@ -3,12 +3,14 @@ package api.m2.movements.services.settings;
 import api.m2.movements.clients.identity.IdentityGateway;
 import api.m2.movements.entities.commons.Bank;
 import api.m2.movements.entities.integrity.UserSetting;
+import api.m2.movements.enums.CreditCycle;
 import api.m2.movements.enums.UserSettingKey;
 import api.m2.movements.exceptions.EntityNotFoundException;
 import api.m2.movements.records.identity.UserMe;
 import api.m2.movements.records.settings.UserSettingResponse;
 import api.m2.movements.repositories.BankRepository;
 import api.m2.movements.repositories.UserSettingRepository;
+import api.m2.movements.services.movements.CreditCycleService;
 import api.m2.movements.services.user.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,12 +30,13 @@ public class UserSettingService {
     private final UserService userService;
     private final BankRepository bankRepository;
     private final IdentityGateway identityGateway;
+    private final CreditCycleService creditCycleService;
 
     public List<UserSettingResponse> getAll() {
         Long userId = userService.getMe().id();
         return userSettingRepository.findAllByUserId(userId)
                 .stream()
-                .map(s -> new UserSettingResponse(s.getSettingKey(), s.getSettingValue()))
+                .map(s -> UserSettingResponse.builder().key(s.getSettingKey()).value(s.getSettingValue()).build())
                 .toList();
     }
 
@@ -41,12 +44,12 @@ public class UserSettingService {
         UserMe me = userService.getMe();
         if (key == UserSettingKey.DEFAULT_WORKSPACE) {
             return this.resolveDefaultWorkspaceId(me)
-                    .map(id -> new UserSettingResponse(key, id))
+                    .map(id -> UserSettingResponse.builder().key(key).value(id).build())
                     .orElseThrow(() -> new EntityNotFoundException(
                             "No se encontró un default configurado para: " + key.name()));
         }
         return userSettingRepository.findByUserIdAndSettingKey(me.id(), key)
-                .map(s -> new UserSettingResponse(s.getSettingKey(), s.getSettingValue()))
+                .map(s -> UserSettingResponse.builder().key(s.getSettingKey()).value(s.getSettingValue()).build())
                 .orElseThrow(() -> new EntityNotFoundException(
                         "No se encontró un default configurado para: " + key.name()));
     }
@@ -76,6 +79,7 @@ public class UserSettingService {
             identityGateway.setDefaultWorkspace(value);
             userService.evictMe();
         }
+        var creditCycle = key == UserSettingKey.CREDIT_STATEMENT_MODE ? CreditCycle.fromSettingValue(value) : null;
         UserSetting setting = userSettingRepository.findByUserIdAndSettingKey(userId, key)
                 .orElseGet(() -> UserSetting.builder()
                         .userId(userId)
@@ -83,7 +87,10 @@ public class UserSettingService {
                         .build());
         setting.setSettingValue(value);
         UserSetting saved = userSettingRepository.saveAndFlush(setting);
-        return new UserSettingResponse(saved.getSettingKey(), saved.getSettingValue());
+        if (creditCycle != null) {
+            creditCycleService.applyToExistingMovements(userId, creditCycle);
+        }
+        return UserSettingResponse.builder().key(saved.getSettingKey()).value(saved.getSettingValue()).build();
     }
 
     @Transactional

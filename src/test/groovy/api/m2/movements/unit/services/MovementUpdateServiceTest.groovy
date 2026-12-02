@@ -65,7 +65,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should update movement when called"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
+        def dto = MovementToUpdate.builder().build()
         def movement = buildMovement(1L)
         movementRepository.findById(10L) >> Optional.of(movement)
 
@@ -78,7 +78,9 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should publish a category correction when the category changed"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, [new CategoryUpdateRecord(null, "SUPERMERCADO")], null, null, null, null, null, null)
+        def dto = MovementToUpdate.builder()
+                .categories([CategoryUpdateRecord.builder().description("SUPERMERCADO").build()])
+                .build()
         def movement = buildMovement(1L)
         movement.categories = [Category.builder().id(1L).description("SIN CATEGORIA").build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
@@ -100,7 +102,9 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should not publish a category correction when categories did not change"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, [new CategoryUpdateRecord(null, "HOGAR")], null, null, null, null, null, null)
+        def dto = MovementToUpdate.builder()
+                .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
+                .build()
         def movement = buildMovement(1L)
         movement.categories = [Category.builder().id(2L).description("HOGAR").build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
@@ -117,8 +121,9 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should not publish a category correction when the movement ends with several categories"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, [new CategoryUpdateRecord(null, "HOGAR"), new CategoryUpdateRecord(null, "SALUD")],
-                null, null, null, null, null, null)
+        def dto = MovementToUpdate.builder()
+                .categories([CategoryUpdateRecord.builder().description("HOGAR").build(), CategoryUpdateRecord.builder().description("SALUD").build()])
+                .build()
         def movement = buildMovement(1L)
         movement.categories = [Category.builder().id(1L).description("SIN CATEGORIA").build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
@@ -136,7 +141,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement - should throw EntityNotFoundException when movement does not exist"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
+        def dto = MovementToUpdate.builder().build()
         movementRepository.findById(999L) >> Optional.empty()
 
         when:
@@ -149,8 +154,8 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - should not touch type when not provided"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
-        def movement = new Movement()
+        def dto = MovementToUpdate.builder().build()
+        def movement = Movement.builder().build()
         movement.setType(MovementType.DEBITO)
 
         when:
@@ -162,8 +167,8 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - should change type between non-CREDITO types without touching cuotas"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, "INGRESO", null)
-        def movement = new Movement()
+        def dto = MovementToUpdate.builder().type("INGRESO").build()
+        def movement = Movement.builder().build()
         movement.setType(MovementType.DEBITO)
 
         when:
@@ -178,8 +183,8 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - moving out of CREDITO clears cuotaActual, cuotasTotales and lastCreditPayment"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, "DEBITO", null)
-        def movement = new Movement()
+        def dto = MovementToUpdate.builder().type("DEBITO").build()
+        def movement = Movement.builder().build()
         movement.setType(MovementType.CREDITO)
         movement.setCuotaActual(2)
         movement.setCuotasTotales(6)
@@ -197,8 +202,8 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - moving into CREDITO paints cuotaActual/cuotasTotales from dto and leaves lastCreditPayment untouched"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, null, null, 2, 6, null, "CREDITO", null)
-        def movement = new Movement()
+        def dto = MovementToUpdate.builder().cuotaActual(2).cuotasTotales(6).type("CREDITO").build()
+        def movement = Movement.builder().build()
         movement.setType(MovementType.DEBITO)
         movement.setLastCreditPayment(LocalDate.of(2099, 1, 1))
 
@@ -214,8 +219,8 @@ class MovementUpdateServiceTest extends Specification {
 
     def "updateMovement mapper - nulls cuotaActual/cuotasTotales when dto sends them null even without a type change"() {
         given:
-        def dto = new MovementToUpdate(null, null, null, null, null, null, null, null, null, null)
-        def movement = new Movement()
+        def dto = MovementToUpdate.builder().build()
+        def movement = Movement.builder().build()
         movement.setType(MovementType.CREDITO)
         movement.setCuotaActual(2)
         movement.setCuotasTotales(6)

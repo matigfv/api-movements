@@ -32,7 +32,13 @@ class MembershipCheckAspectTest extends Specification {
     }
 
     def userMe(Long id) {
-        return new UserMe(id, "user@test.com", "User", null, "PERSONAL", new UserMe.Metadata(false, true, [], null))
+        return UserMe.builder()
+                .id(id)
+                .email("user@test.com")
+                .givenName("User")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+                .build()
     }
 
     RequiresMembership annotation(MembershipDomain domain, int idParamIndex = 0) {

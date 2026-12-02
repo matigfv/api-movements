@@ -1,5 +1,6 @@
 package api.m2.movements.records.income;
 
+import lombok.Builder;
 import api.m2.movements.records.currencies.CurrencyRecord;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import java.math.BigDecimal;
 @Schema(
         description = "Datos necesarios para agregar un ingreso"
 )
+@Builder
 public record IncomeToAdd(
         @Schema(
                 description = "Banco o entidad emisora del ingreso",

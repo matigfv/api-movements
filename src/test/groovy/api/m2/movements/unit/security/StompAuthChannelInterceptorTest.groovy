@@ -86,7 +86,13 @@ class StompAuthChannelInterceptorTest extends Specification {
     def "connect - sets the user and resolves userId into the session"() {
         given:
         jwtDecoder.decode("good-token") >> jwtFor("user@example.com")
-        userService.getMe() >> new UserMe(1L, "user@example.com", "N", "A", "PERSONAL", null)
+        userService.getMe() >> UserMe.builder()
+                .id(1L)
+                .email("user@example.com")
+                .givenName("N")
+                .familyName("A")
+                .userType("PERSONAL")
+                .build()
         def sessionAttributes = [:]
         def message = connectMessage("Bearer good-token", sessionAttributes)
 

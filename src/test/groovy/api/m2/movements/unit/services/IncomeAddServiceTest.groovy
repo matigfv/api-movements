@@ -43,12 +43,22 @@ class IncomeAddServiceTest extends Specification {
     }
 
     def userMe(Long id) {
-        return new UserMe(id, "user@test.com", "User", null, "PERSONAL", new UserMe.Metadata(false, true, [], null))
+        return UserMe.builder()
+                .id(id)
+                .email("user@test.com")
+                .givenName("User")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+                .build()
     }
 
     def "loadIncome - should set bank on income before saving"() {
         given:
-        def incomeToAdd = new IncomeToAdd("galicia", new CurrencyRecord("ARS", null), new BigDecimal("150000.00"))
+        def incomeToAdd = IncomeToAdd.builder()
+                .bank("galicia")
+                .currency(CurrencyRecord.builder().symbol("ARS").build())
+                .amount(new BigDecimal("150000.00"))
+                .build()
         def currency = Stub(Currency)
         def bank = Bank.builder().id(1L).description("GALICIA").build()
 
@@ -68,7 +78,11 @@ class IncomeAddServiceTest extends Specification {
 
     def "loadIncome - should sanitize bank name (trim + uppercase) before lookup"() {
         given:
-        def incomeToAdd = new IncomeToAdd("  bbva  ", new CurrencyRecord("USD", null), new BigDecimal("500.00"))
+        def incomeToAdd = IncomeToAdd.builder()
+                .bank("  bbva  ")
+                .currency(CurrencyRecord.builder().symbol("USD").build())
+                .amount(new BigDecimal("500.00"))
+                .build()
         def bank = Bank.builder().id(2L).description("BBVA").build()
 
         userService.getMe() >> userMe(1L)
@@ -85,7 +99,11 @@ class IncomeAddServiceTest extends Specification {
 
     def "loadIncome - should throw EntityNotFoundException when bank does not exist"() {
         given:
-        def incomeToAdd = new IncomeToAdd("BANCO_INEXISTENTE", new CurrencyRecord("ARS", null), new BigDecimal("100.00"))
+        def incomeToAdd = IncomeToAdd.builder()
+                .bank("BANCO_INEXISTENTE")
+                .currency(CurrencyRecord.builder().symbol("ARS").build())
+                .amount(new BigDecimal("100.00"))
+                .build()
 
         userService.getMe() >> userMe(1L)
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
@@ -102,7 +120,11 @@ class IncomeAddServiceTest extends Specification {
 
     def "loadIncome - should set user, workspace and currency on income"() {
         given:
-        def incomeToAdd = new IncomeToAdd("SANTANDER", new CurrencyRecord("ARS", null), new BigDecimal("200000.00"))
+        def incomeToAdd = IncomeToAdd.builder()
+                .bank("SANTANDER")
+                .currency(CurrencyRecord.builder().symbol("ARS").build())
+                .amount(new BigDecimal("200000.00"))
+                .build()
         def currency = Stub(Currency)
         def bank = Bank.builder().id(3L).description("SANTANDER").build()
 
@@ -125,7 +147,7 @@ class IncomeAddServiceTest extends Specification {
 
     def "deleteIncome - should delete income when called"() {
         given:
-        def income = new Income(id: 10L, workspaceId: 1L)
+        def income = Income.builder().id(10L).workspaceId(1L).build()
         incomeRepository.findById(10L) >> Optional.of(income)
 
         when:

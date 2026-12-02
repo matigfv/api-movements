@@ -38,17 +38,20 @@ public interface GoalMapper {
         if (goal == null) {
             return null;
         }
-        return new GoalRecord(
-                goal.getId(),
-                goal.getWorkspaceId(),
-                goal.getName(),
-                goal.getTargetAmount(),
-                goal.getCurrentAmount(),
-                new CurrencyRecord(goal.getCurrency().getSymbol(), goal.getCurrency().getId()),
-                goal.getTargetDate(),
-                this.computeProgressPercent(goal),
-                goal.getCreatedAt()
-        );
+        return GoalRecord.builder()
+                .id(goal.getId())
+                .workspaceId(goal.getWorkspaceId())
+                .name(goal.getName())
+                .targetAmount(goal.getTargetAmount())
+                .currentAmount(goal.getCurrentAmount())
+                .currency(CurrencyRecord.builder()
+                        .symbol(goal.getCurrency().getSymbol())
+                        .id(goal.getCurrency().getId())
+                        .build())
+                .targetDate(goal.getTargetDate())
+                .progressPercent(this.computeProgressPercent(goal))
+                .createdAt(goal.getCreatedAt())
+                .build();
     }
 
     default BigDecimal computeProgressPercent(Goal goal) {

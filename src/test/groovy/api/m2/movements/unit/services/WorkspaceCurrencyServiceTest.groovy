@@ -50,7 +50,7 @@ class WorkspaceCurrencyServiceTest extends Specification {
     def "addCurrency - should create currency and associate to workspace"() {
         given:
         def workspaceId = 1L
-        def dto = new CurrencyToAdd("BTC", "Bitcoin")
+        def dto = CurrencyToAdd.builder().symbol("BTC").description("Bitcoin").build()
         def currency = Stub(Currency) { getId() >> 5L; getSymbol() >> "BTC"; getDescription() >> "Bitcoin" }
         def workspaceCurrency = Stub(WorkspaceCurrency) { getId() >> 20L; getCurrency() >> currency }
 
@@ -70,7 +70,7 @@ class WorkspaceCurrencyServiceTest extends Specification {
     def "addCurrency - should be idempotent when currency already associated"() {
         given:
         def workspaceId = 1L
-        def dto = new CurrencyToAdd("BTC", "Bitcoin")
+        def dto = CurrencyToAdd.builder().symbol("BTC").description("Bitcoin").build()
         def currency = Stub(Currency) { getId() >> 5L; getSymbol() >> "BTC"; getDescription() >> "Bitcoin" }
         def existing = Stub(WorkspaceCurrency) { getId() >> 20L; getCurrency() >> currency }
 

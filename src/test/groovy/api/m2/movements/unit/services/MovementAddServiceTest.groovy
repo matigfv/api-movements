@@ -99,10 +99,14 @@ class MovementAddServiceTest extends Specification {
 
     def "saveMovement - should verify membership and save movement"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                ["HOGAR"], "GASTO", "ARS", null, null, null, null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .build()
         def movement = buildMovement(1L)
 
         movementFactory.create(_ as MovementToAdd) >> movement
@@ -117,10 +121,15 @@ class MovementAddServiceTest extends Specification {
 
     def "saveMovement - should return the existing movement and not save again when clientId was already used"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                ["HOGAR"], "GASTO", "ARS", null, null, null, null, null, "client-1"
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .clientId("client-1")
+                .build()
         def existing = buildMovement(1L)
         movementFactory.create(_ as MovementToAdd) >> buildMovement(1L)
         movementRepository.findByWorkspaceIdAndClientId(1L, "client-1") >> Optional.of(existing)
@@ -136,10 +145,15 @@ class MovementAddServiceTest extends Specification {
 
     def "saveMovement - should save normally when clientId is new"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                ["HOGAR"], "GASTO", "ARS", null, null, null, null, null, "client-2"
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .clientId("client-2")
+                .build()
         def movement = buildMovement(1L)
         movementFactory.create(_ as MovementToAdd) >> movement
         movementRepository.findByWorkspaceIdAndClientId(1L, "client-2") >> Optional.empty()
@@ -154,10 +168,14 @@ class MovementAddServiceTest extends Specification {
 
     def "saveMovement - should publish MovementRecord enriched with workspace and owner metadata"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                ["HOGAR"], "GASTO", "ARS", null, null, null, null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .build()
         def movement = buildMovement(1L)
 
         movementFactory.create(_ as MovementToAdd) >> movement
@@ -169,17 +187,21 @@ class MovementAddServiceTest extends Specification {
 
         then:
         1 * userService.getUserNamesByIds([10L]) >> [10L: "Matias"]
-        result.metadata().workspace() == new WorkspaceBaseRecord(1L, "Familia")
+        result.metadata().workspace() == WorkspaceBaseRecord.builder().id(1L).name("Familia").build()
         result.metadata().owner().givenName() == "Matias"
         result.metadata().owner().id() == 10L
     }
 
     def "saveMovement - should publish MovementRecord with the workspace's category icons"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                ["HOGAR"], "GASTO", "ARS", null, null, null, null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .build()
         def movement = buildMovementWithCategory(1L)
         movementFactory.create(_ as MovementToAdd) >> movement
         movementRepository.save(movement) >> movement
@@ -199,10 +221,14 @@ class MovementAddServiceTest extends Specification {
 
     def "saveMovement - should fall back to the default icon when the category has no workspace row"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                ["HOGAR"], "GASTO", "ARS", null, null, null, null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .build()
         def movement = buildMovementWithCategory(1L)
         movementFactory.create(_ as MovementToAdd) >> movement
         movementRepository.save(movement) >> movement
@@ -217,10 +243,14 @@ class MovementAddServiceTest extends Specification {
 
     def "saveMovement - should throw PermissionDeniedException when user is not a member of the workspace"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                ["HOGAR"], "GASTO", "ARS", null, null, null, null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .build()
 
         movementFactory.create(_ as MovementToAdd) >> {
             throw new PermissionDeniedException("No tienes permiso para operar sobre este recurso")
@@ -236,10 +266,17 @@ class MovementAddServiceTest extends Specification {
 
     def "saveExpenseAll - should save only new movements and report duplicates"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                [], "DEBITO", "EUR", 0, 0, "SANTANDER", null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories([])
+                .type("DEBITO")
+                .currency("EUR")
+                .cuotaActual(0)
+                .cuotasTotales(0)
+                .bank("SANTANDER")
+                .build()
         def existing = buildMovement(1L)
         def fresh = buildMovement(1L)
         movementFactory.create(_ as MovementToAdd) >>> [existing, fresh]
@@ -251,15 +288,22 @@ class MovementAddServiceTest extends Specification {
         then:
         1 * movementRepository.saveAll({ it.size() == 1 && it[0].is(fresh) }) >> [fresh]
         1 * eventPublisher.publishEvent(_ as MovementRecord)
-        result == new ImportResultRecord(1, 1)
+        result == ImportResultRecord.builder().imported(1).duplicated(1).build()
     }
 
     def "saveExpenseAll - should load the workspace icons once and publish every record with them"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                [], "DEBITO", "EUR", 0, 0, "SANTANDER", null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories([])
+                .type("DEBITO")
+                .currency("EUR")
+                .cuotaActual(0)
+                .cuotasTotales(0)
+                .bank("SANTANDER")
+                .build()
         def first = buildMovementWithCategory(1L)
         def second = buildMovementWithCategory(1L)
         movementFactory.create(_ as MovementToAdd) >>> [first, second]
@@ -278,10 +322,17 @@ class MovementAddServiceTest extends Specification {
 
     def "saveExpenseAll - should not save anything when every movement is a duplicate"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Supermercado",
-                [], "DEBITO", "EUR", 0, 0, "SANTANDER", null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Supermercado")
+                .categories([])
+                .type("DEBITO")
+                .currency("EUR")
+                .cuotaActual(0)
+                .cuotasTotales(0)
+                .bank("SANTANDER")
+                .build()
         def existing = buildMovement(1L)
         movementFactory.create(_ as MovementToAdd) >> existing
         movementDuplicateFilter.filterNew([existing], 1L) >> []
@@ -292,6 +343,6 @@ class MovementAddServiceTest extends Specification {
         then:
         0 * movementRepository.saveAll(_ as List<Movement>)
         0 * eventPublisher.publishEvent(_ as MovementRecord)
-        result == new ImportResultRecord(0, 1)
+        result == ImportResultRecord.builder().imported(0).duplicated(1).build()
     }
 }

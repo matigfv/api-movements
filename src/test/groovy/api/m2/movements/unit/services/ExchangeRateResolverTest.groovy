@@ -30,7 +30,12 @@ class ExchangeRateResolverTest extends Specification {
     def "resolveRate - should return rate from Frankfurter for non-USD symbol"() {
         given:
         def date = LocalDate.of(2024, 6, 15)
-        def rate = new ExchangeRateRecord(date, "USD", "ARS", new BigDecimal("900.000000"))
+        def rate = ExchangeRateRecord.builder()
+                .date(date)
+                .base("USD")
+                .quote("ARS")
+                .rate(new BigDecimal("900.000000"))
+                .build()
         exchangeRateService.getRatesOnDate("USD", "ARS", date) >> [rate]
 
         when:
@@ -43,7 +48,12 @@ class ExchangeRateResolverTest extends Specification {
     def "resolveRate - should be case-insensitive for symbol matching"() {
         given:
         def date = LocalDate.of(2024, 6, 15)
-        def rate = new ExchangeRateRecord(date, "USD", "EUR", new BigDecimal("0.920000"))
+        def rate = ExchangeRateRecord.builder()
+                .date(date)
+                .base("USD")
+                .quote("EUR")
+                .rate(new BigDecimal("0.920000"))
+                .build()
         exchangeRateService.getRatesOnDate("USD", "EUR", date) >> [rate]
 
         when:

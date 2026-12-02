@@ -57,8 +57,11 @@ public class MovementUpdateService {
                 .filter(category -> !DefaultCategory.SIN_CATEGORIA.getDescription().equals(category.getDescription()))
                 .toList();
         if (real.size() == 1) {
-            eventPublisher.publishEvent(new CategoryCorrectedEvent(
-                    movement.getWorkspaceId(), movement.getDescription(), real.getFirst().getId()));
+            eventPublisher.publishEvent(CategoryCorrectedEvent.builder()
+                    .workspaceId(movement.getWorkspaceId())
+                    .movementDescription(movement.getDescription())
+                    .categoryId(real.getFirst().getId())
+                    .build());
         }
     }
 

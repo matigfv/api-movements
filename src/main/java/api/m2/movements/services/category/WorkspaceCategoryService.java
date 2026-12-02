@@ -77,7 +77,7 @@ public class WorkspaceCategoryService {
         var savedWorkspaceCategory = workspaceCategoryRepository.save(workspaceCategory);
         var categoryRecord = workspaceCategoryMapper.toRecord(savedWorkspaceCategory);
 
-        eventPublisher.publishEvent(new CategoryUpdatedEvent(categoryRecord, workspaceId));
+        eventPublisher.publishEvent(CategoryUpdatedEvent.builder().category(categoryRecord).workspaceId(workspaceId).build());
 
         return categoryRecord;
     }

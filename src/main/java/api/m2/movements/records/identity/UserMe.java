@@ -1,10 +1,14 @@
 package api.m2.movements.records.identity;
 
+import lombok.Builder;
 import api.m2.movements.enums.WorkspaceRole;
 import api.m2.movements.records.balance.PendingMonthlySummary;
+import lombok.With;
 
 import java.util.List;
 
+@With
+@Builder
 public record UserMe(
         Long id,
         String email,
@@ -13,6 +17,8 @@ public record UserMe(
         String userType,
         Metadata metadata
 ) {
+    @With
+    @Builder
     public record Metadata(
             boolean isFirstLogin,
             boolean hasSeenTour,

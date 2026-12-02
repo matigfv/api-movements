@@ -224,4 +224,39 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
         then:
         result.andExpect(status().isUnauthorized())
     }
+
+    def "PATCH /v1/expenses/{id} - changing the date of a CREDITO purchase across the closing moves it to the next statement"() {
+        given:
+        def category = getOrCreateCategory("SIN_CATEGORIA")
+        def movement = movementRepository.save(Movement.builder()
+                .amount(new BigDecimal("100.00"))
+                .description("Compra con tarjeta")
+                .type(MovementType.CREDITO)
+                .date(LocalDate.of(2026, 11, 3))
+                .ownerId(testUserId)
+                .workspaceId(testWorkspaceId)
+                .currency(testCurrency)
+                .categories([category] as Set)
+                .build())
+
+        when:
+        def patch = mockMvc.perform(patch("/v1/expenses/{id}", movement.id)
+                .with(jwtAuth())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString([date: "2026-11-28"])))
+
+        then:
+        patch.andExpect(status().isNoContent())
+
+        when:
+        def list = mockMvc.perform(get("/v1/expenses")
+                .with(jwtAuth())
+                .param("page", "0")
+                .param("size", "10"))
+
+        then:
+        list.andExpect(status().isOk())
+                .andExpect(jsonPath('$.content[0].date').value("2026-11-28"))
+                .andExpect(jsonPath('$.content[0].statementClosing').value("2026-12-30"))
+    }
 }

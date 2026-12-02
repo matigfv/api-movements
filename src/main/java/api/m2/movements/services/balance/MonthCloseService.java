@@ -35,7 +35,7 @@ public class MonthCloseService {
         if (!movementRepository.existsByWorkspaceId(workspaceId)) {
             return Optional.empty();
         }
-        return Optional.of(new PendingMonthlySummary(year, month));
+        return Optional.of(PendingMonthlySummary.builder().year(year).month(month).build());
     }
 
     @Transactional

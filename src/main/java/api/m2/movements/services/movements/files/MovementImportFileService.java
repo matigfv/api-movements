@@ -45,7 +45,7 @@ public class MovementImportFileService {
                     .toList();
 
             var workspaceId = workspaceContextService.getActiveWorkspaceId();
-            var movementFile = new MovementFileToAdd(text, workspaceId);
+            var movementFile = MovementFileToAdd.builder().file(text).workspaceId(workspaceId).build();
             return switch (list.size()) {
                 case 0 -> throw new BusinessException("Invalid bank method");
                 case 1 -> list.getFirst().process(movementFile);

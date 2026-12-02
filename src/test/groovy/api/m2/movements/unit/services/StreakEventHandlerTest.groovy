@@ -23,12 +23,24 @@ class StreakEventHandlerTest extends Specification {
     }
 
     def buildMovementRecord(LocalDateTime createdAt) {
-        def category = new CategoryRecord(1L, "Comida", true, true, null, null)
-        def currency = new CurrencyRecord("ARS", 1L)
-        def metadata = new MovementRecord.Metadata(
-                new UserBaseRecord("Mati", 2L), new WorkspaceBaseRecord(1L, "Familia"), null, null)
-        return new MovementRecord(1L, new BigDecimal("1000"), "Super", LocalDate.of(2026, 8, 20),
-                createdAt, null, [category], currency, null, "DEBITO", null, null, null, metadata, [])
+        def category = CategoryRecord.builder().id(1L).description("Comida").isActive(true).isDeletable(true).build()
+        def currency = CurrencyRecord.builder().symbol("ARS").id(1L).build()
+        def metadata = MovementRecord.Metadata.builder()
+                .owner(UserBaseRecord.builder().givenName("Mati").id(2L).build())
+                .workspace(WorkspaceBaseRecord.builder().id(1L).name("Familia").build())
+                .build()
+        return MovementRecord.builder()
+                .id(1L)
+                .amount(new BigDecimal("1000"))
+                .description("Super")
+                .date(LocalDate.of(2026, 8, 20))
+                .createdAt(createdAt)
+                .categories([category])
+                .currency(currency)
+                .type("DEBITO")
+                .metadata(metadata)
+                .items([])
+                .build()
     }
 
     def "onMovementAdded - forwards the owner, workspace and created-at date to the streak service"() {

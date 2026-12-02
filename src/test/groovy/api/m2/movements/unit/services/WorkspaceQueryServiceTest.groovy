@@ -29,15 +29,44 @@ class WorkspaceQueryServiceTest extends Specification {
     }
 
     def userMe(WorkspaceRole role) {
-        return new UserMe(1L, "a@test.com", "A", "A", "PERSONAL",
-                new UserMe.Metadata(false, true, [], role))
+        return UserMe.builder()
+                .id(1L)
+                .email("a@test.com")
+                .givenName("A")
+                .familyName("A")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder()
+                        .isFirstLogin(false)
+                        .hasSeenTour(true)
+                        .userRole([])
+                        .workspaceRole(role)
+                        .build())
+                .build()
     }
 
     def "findWorkspaceNameById - should return the name of the workspace"() {
         given:
         identityGateway.getWorkspaces() >> [
-                new WorkspaceMemberDTO(1L, 20L, "Otro", new WorkspaceMemberDTO.Metadata([], WorkspaceRole.OWNER, null, false)),
-                new WorkspaceMemberDTO(2L, 10L, "Familia", new WorkspaceMemberDTO.Metadata([], WorkspaceRole.OWNER, null, true))
+                WorkspaceMemberDTO.builder()
+                        .id(1L)
+                        .workspaceId(20L)
+                        .workspaceName("Otro")
+                        .metadata(WorkspaceMemberDTO.Metadata.builder()
+                                .memberDetails([])
+                                .role(WorkspaceRole.OWNER)
+                                .isDefault(false)
+                                .build())
+                        .build(),
+                WorkspaceMemberDTO.builder()
+                        .id(2L)
+                        .workspaceId(10L)
+                        .workspaceName("Familia")
+                        .metadata(WorkspaceMemberDTO.Metadata.builder()
+                                .memberDetails([])
+                                .role(WorkspaceRole.OWNER)
+                                .isDefault(true)
+                                .build())
+                        .build()
         ]
 
         expect:
@@ -131,7 +160,15 @@ class WorkspaceQueryServiceTest extends Specification {
     def "getMyInvitations - should delegate to IdentityGateway"() {
         given:
         def now = java.time.LocalDateTime.now()
-        def expected = [new WorkspaceInvitationDTO(1L, 10L, "Hogar", "owner@test.com", InvitationStatus.PENDING, WorkspaceRole.COLLABORATOR, now)]
+        def expected = [WorkspaceInvitationDTO.builder()
+                .id(1L)
+                .workspaceId(10L)
+                .workspaceName("Hogar")
+                .invitedByEmail("owner@test.com")
+                .status(InvitationStatus.PENDING)
+                .role(WorkspaceRole.COLLABORATOR)
+                .createdAt(now)
+                .build()]
         identityGateway.getInvitations() >> expected
 
         when:
@@ -144,7 +181,15 @@ class WorkspaceQueryServiceTest extends Specification {
     def "getSentInvitations - should delegate to IdentityGateway"() {
         given:
         def now = java.time.LocalDateTime.now()
-        def expected = [new WorkspaceSentInvitationDTO(1L, 10L, "Hogar", "invited@test.com", InvitationStatus.PENDING, WorkspaceRole.COLLABORATOR, now)]
+        def expected = [WorkspaceSentInvitationDTO.builder()
+                .id(1L)
+                .workspaceId(10L)
+                .workspaceName("Hogar")
+                .invitedUserEmail("invited@test.com")
+                .status(InvitationStatus.PENDING)
+                .role(WorkspaceRole.COLLABORATOR)
+                .createdAt(now)
+                .build()]
         identityGateway.getSentInvitations() >> expected
 
         when:

@@ -22,7 +22,15 @@ class InvitationPublishServiceWebSocketTest extends Specification {
 
     def "onInvitationReceived - publishes to the invited user's email-scoped topic"() {
         given:
-        def event = new InvitationReceivedEvent(1L, 10L, "Casa", "owner@example.com", "invited@example.com", WorkspaceRole.COLLABORATOR, LocalDateTime.now())
+        def event = InvitationReceivedEvent.builder()
+                .invitationId(1L)
+                .workspaceId(10L)
+                .workspaceName("Casa")
+                .invitedByEmail("owner@example.com")
+                .invitedUserEmail("invited@example.com")
+                .role(WorkspaceRole.COLLABORATOR)
+                .createdAt(LocalDateTime.now())
+                .build()
 
         when:
         service.onInvitationReceived(event)
@@ -34,7 +42,15 @@ class InvitationPublishServiceWebSocketTest extends Specification {
     def "onInvitationReceived - wraps a WorkspaceInvitationDTO (matching the REST shape) with INVITATION_ADDED eventType"() {
         given:
         def createdAt = LocalDateTime.now()
-        def event = new InvitationReceivedEvent(2L, 11L, "Oficina", "boss@example.com", "worker@example.com", WorkspaceRole.READ_ONLY, createdAt)
+        def event = InvitationReceivedEvent.builder()
+                .invitationId(2L)
+                .workspaceId(11L)
+                .workspaceName("Oficina")
+                .invitedByEmail("boss@example.com")
+                .invitedUserEmail("worker@example.com")
+                .role(WorkspaceRole.READ_ONLY)
+                .createdAt(createdAt)
+                .build()
 
         when:
         service.onInvitationReceived(event)
@@ -54,7 +70,13 @@ class InvitationPublishServiceWebSocketTest extends Specification {
 
     def "onInvitationAccepted - publishes to the workspace's members topic"() {
         given:
-        def event = new InvitationAcceptedReceivedEvent(1L, 10L, "Casa", "invited@example.com", LocalDateTime.now())
+        def event = InvitationAcceptedReceivedEvent.builder()
+                .invitationId(1L)
+                .workspaceId(10L)
+                .workspaceName("Casa")
+                .acceptedByEmail("invited@example.com")
+                .acceptedAt(LocalDateTime.now())
+                .build()
 
         when:
         service.onInvitationAccepted(event)
@@ -65,7 +87,13 @@ class InvitationPublishServiceWebSocketTest extends Specification {
 
     def "onInvitationAccepted - wraps the event with MEMBERSHIP_UPDATED eventType"() {
         given:
-        def event = new InvitationAcceptedReceivedEvent(2L, 11L, "Oficina", "worker@example.com", LocalDateTime.now())
+        def event = InvitationAcceptedReceivedEvent.builder()
+                .invitationId(2L)
+                .workspaceId(11L)
+                .workspaceName("Oficina")
+                .acceptedByEmail("worker@example.com")
+                .acceptedAt(LocalDateTime.now())
+                .build()
 
         when:
         service.onInvitationAccepted(event)

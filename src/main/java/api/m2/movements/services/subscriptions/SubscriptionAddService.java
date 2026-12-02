@@ -61,8 +61,9 @@ public class SubscriptionAddService {
             this.publishPaidEvent(subscription);
         }
 
-        eventPublisher.publishEvent(new ServiceAddedEvent(
-                this.enrich(subscriptionRepository.save(subscription))));
+        eventPublisher.publishEvent(ServiceAddedEvent.builder()
+                .subscription(this.enrich(subscriptionRepository.save(subscription)))
+                .build());
     }
 
     @Transactional
@@ -75,7 +76,7 @@ public class SubscriptionAddService {
         this.publishPaidEvent(subscription);
 
         var dto = this.enrich(subscriptionRepository.save(subscription));
-        eventPublisher.publishEvent(new ServicePaidEvent(dto));
+        eventPublisher.publishEvent(ServicePaidEvent.builder().subscription(dto).build());
         notificationService.publish(subscription.getWorkspaceId(), "Servicio pagado",
                 subscription.getDescription() + " — $" + subscription.getAmount(), NotificationSeverity.SUCCESS);
     }
@@ -92,7 +93,7 @@ public class SubscriptionAddService {
         subscription.setLastPayment(updateSubscription.lastPayment());
 
         var dto = this.enrich(subscriptionRepository.save(subscription));
-        eventPublisher.publishEvent(new ServiceUpdatedEvent(dto));
+        eventPublisher.publishEvent(ServiceUpdatedEvent.builder().subscription(dto).build());
     }
 
     @Transactional
@@ -103,18 +104,19 @@ public class SubscriptionAddService {
 
         subscriptionRepository.delete(subscription);
         var dto = this.enrich(subscription);
-        eventPublisher.publishEvent(new ServiceDeletedEvent(dto));
+        eventPublisher.publishEvent(ServiceDeletedEvent.builder().subscription(dto).build());
     }
 
     private void publishPaidEvent(Subscription subscription) {
-        eventPublisher.publishEvent(new SubscriptionPaidEvent(
-                subscription.getAmount(),
-                Optional.ofNullable(subscription.getLastPayment())
-                        .orElseGet(() -> LocalDate.now(ZoneOffset.UTC)),
-                "Servicio Pagado " + subscription.getDescription(),
-                subscription.getCurrency().getSymbol(),
-                subscription.getOwnerId(),
-                subscription.getWorkspaceId()));
+        eventPublisher.publishEvent(SubscriptionPaidEvent.builder()
+                .amount(subscription.getAmount())
+                .paymentDate(Optional.ofNullable(subscription.getLastPayment())
+                        .orElseGet(() -> LocalDate.now(ZoneOffset.UTC)))
+                .description("Servicio Pagado " + subscription.getDescription())
+                .currencySymbol(subscription.getCurrency().getSymbol())
+                .ownerId(subscription.getOwnerId())
+                .workspaceId(subscription.getWorkspaceId())
+                .build());
     }
 
     private void publishSyncEventIfPaid(Subscription subscription, UpdateSubscriptionRecord update) {
@@ -122,14 +124,15 @@ public class SubscriptionAddService {
             return;
         }
         var oldLastPayment = subscription.getLastPayment();
-        eventPublisher.publishEvent(new SubscriptionMovementSyncEvent(
-                subscription.getDescription(),
-                subscription.getWorkspaceId(),
-                oldLastPayment.getYear(),
-                oldLastPayment.getMonthValue(),
-                update.amount(),
-                update.description(),
-                update.lastPayment()));
+        eventPublisher.publishEvent(SubscriptionMovementSyncEvent.builder()
+                .oldDescription(subscription.getDescription())
+                .workspaceId(subscription.getWorkspaceId())
+                .year(oldLastPayment.getYear())
+                .month(oldLastPayment.getMonthValue())
+                .newAmount(update.amount())
+                .newDescription(update.description())
+                .newDate(update.lastPayment())
+                .build());
     }
 
     private SubscriptionRecord enrich(Subscription subscription) {

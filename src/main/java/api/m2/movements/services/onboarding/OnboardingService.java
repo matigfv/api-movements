@@ -46,7 +46,7 @@ public class OnboardingService {
         var workspacesToAdd = this.buildWorkspacesToAdd(onBoardingForm.workspacesToAdd());
         var defaultWorkspaceName = this.resolveDefaultWorkspaceName(onBoardingForm.workspacesToAdd());
 
-        var onboardingResult = identityGateway.startOnboarding(new OnboardingStartRequest(userToAdd, workspacesToAdd));
+        var onboardingResult = identityGateway.startOnboarding(OnboardingStartRequest.builder().user(userToAdd).workspaces(workspacesToAdd).build());
         var user = onboardingResult.user();
 
         var defaultWorkspace = onboardingResult.workspaces().stream()
@@ -74,7 +74,7 @@ public class OnboardingService {
 
         boolean hasDefault = workspacesToAdd.stream().anyMatch(WorkspaceToAdd::isDefault);
         if (!hasDefault) {
-            addWorkspaceRecords.add(new AddWorkspaceRecord(DEFAULT_WORKSPACE_NAME));
+            addWorkspaceRecords.add(AddWorkspaceRecord.builder().description(DEFAULT_WORKSPACE_NAME).build());
         }
 
         return addWorkspaceRecords;
@@ -135,9 +135,11 @@ public class OnboardingService {
                 && amount.bank() != null
                 && amount.currency() != null
                 && amount.amount() != null) {
-            incomeAddService.loadIncome(new IncomeToAdd(amount.bank(),
-                    new CurrencyRecord(amount.currency(), null),
-                    amount.amount()),
+            incomeAddService.loadIncome(IncomeToAdd.builder()
+                    .bank(amount.bank())
+                    .currency(CurrencyRecord.builder().symbol(amount.currency()).build())
+                    .amount(amount.amount())
+                    .build(),
                     defaultWorkspaceId);
         }
     }

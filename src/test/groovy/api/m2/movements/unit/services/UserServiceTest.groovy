@@ -95,8 +95,20 @@ class UserServiceTest extends Specification {
         given:
         def ids = [1L, 2L]
         identityGateway.getUsersByIds(ids) >> [
-                new UserMe(1L, "a@a.com", "Matias", "Fernandez", "ADMIN", null),
-                new UserMe(2L, "b@b.com", "Ana", "Perez", "ADMIN", null)
+                UserMe.builder()
+                        .id(1L)
+                        .email("a@a.com")
+                        .givenName("Matias")
+                        .familyName("Fernandez")
+                        .userType("ADMIN")
+                        .build(),
+                UserMe.builder()
+                        .id(2L)
+                        .email("b@b.com")
+                        .givenName("Ana")
+                        .familyName("Perez")
+                        .userType("ADMIN")
+                        .build()
         ]
 
         when:
@@ -108,20 +120,38 @@ class UserServiceTest extends Specification {
 
     def "getUserNamesByIds - should only ask api-identity for the names that are not cached"() {
         given:
-        identityGateway.getUsersByIds([1L]) >> [new UserMe(1L, "a@a.com", "Matias", "Fernandez", "ADMIN", null)]
+        identityGateway.getUsersByIds([1L]) >> [UserMe.builder()
+                .id(1L)
+                .email("a@a.com")
+                .givenName("Matias")
+                .familyName("Fernandez")
+                .userType("ADMIN")
+                .build()]
         service.getUserNamesByIds([1L])
 
         when:
         def result = service.getUserNamesByIds([1L, 2L])
 
         then:
-        1 * identityGateway.getUsersByIds([2L]) >> [new UserMe(2L, "b@b.com", "Ana", "Perez", "ADMIN", null)]
+        1 * identityGateway.getUsersByIds([2L]) >> [UserMe.builder()
+                .id(2L)
+                .email("b@b.com")
+                .givenName("Ana")
+                .familyName("Perez")
+                .userType("ADMIN")
+                .build()]
         result == [1L: "Matias", 2L: "Ana"]
     }
 
     def "getUserNamesByIds - should not call api-identity at all when every name is cached"() {
         given:
-        identityGateway.getUsersByIds([1L]) >> [new UserMe(1L, "a@a.com", "Matias", "Fernandez", "ADMIN", null)]
+        identityGateway.getUsersByIds([1L]) >> [UserMe.builder()
+                .id(1L)
+                .email("a@a.com")
+                .givenName("Matias")
+                .familyName("Fernandez")
+                .userType("ADMIN")
+                .build()]
         service.getUserNamesByIds([1L])
 
         when:
@@ -155,7 +185,13 @@ class UserServiceTest extends Specification {
             if (calls++ == 0) {
                 throw new ResourceAccessException("read timed out")
             }
-            return [new UserMe(1L, "a@a.com", "Matias", "Fernandez", "ADMIN", null)]
+            return [UserMe.builder()
+                    .id(1L)
+                    .email("a@a.com")
+                    .givenName("Matias")
+                    .familyName("Fernandez")
+                    .userType("ADMIN")
+                    .build()]
         }
 
         when:
@@ -170,8 +206,14 @@ class UserServiceTest extends Specification {
     def "getUserNamesByIds - should skip users without a given name instead of failing"() {
         given:
         identityGateway.getUsersByIds([1L, 2L]) >> [
-                new UserMe(1L, "a@a.com", null, null, "ADMIN", null),
-                new UserMe(2L, "b@b.com", "Ana", "Perez", "ADMIN", null)
+                UserMe.builder().id(1L).email("a@a.com").userType("ADMIN").build(),
+                UserMe.builder()
+                        .id(2L)
+                        .email("b@b.com")
+                        .givenName("Ana")
+                        .familyName("Perez")
+                        .userType("ADMIN")
+                        .build()
         ]
 
         expect:

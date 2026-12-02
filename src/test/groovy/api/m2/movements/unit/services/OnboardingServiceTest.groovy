@@ -47,7 +47,12 @@ class OnboardingServiceTest extends Specification {
     }
 
     def user(Long id) {
-        return new UserMe(id, "test@test.com", null, null, "PERSONAL", new UserMe.Metadata(true, false, [], null))
+        return UserMe.builder()
+                .id(id)
+                .email("test@test.com")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(true).hasSeenTour(false).userRole([]).build())
+                .build()
     }
 
     def userToAdd(String userType = "PERSONAL") {
@@ -59,18 +64,30 @@ class OnboardingServiceTest extends Specification {
     def stubStartOnboarding(String userType, UserMe loggedUser, List<WorkspaceAdded> workspaces) {
         def builtUser = userToAdd(userType)
         userAddService.buildUserToAdd(userType) >> builtUser
-        identityGateway.startOnboarding(_ as OnboardingStartRequest) >> new OnboardingStartResponse(loggedUser, workspaces)
+        identityGateway.startOnboarding(_ as OnboardingStartRequest) >> OnboardingStartResponse.builder().user(loggedUser).workspaces(workspaces).build()
         return builtUser
     }
 
     def "finish - should create user, accounts, banks, categories and income when all fields are present"() {
         given:
-        def amount = new OnBoardingAmount(new BigDecimal("1500.00"), "DEFAULT", "GALICIA", "ARS")
-        def banks = [new BankToAdd("GALICIA", true), new BankToAdd("SANTANDER", false)]
+        def amount = OnBoardingAmount.builder()
+                .amount(new BigDecimal("1500.00"))
+                .accountToAdd("DEFAULT")
+                .bank("GALICIA")
+                .currency("ARS")
+                .build()
+        def banks = [BankToAdd.builder().description("GALICIA").isDefault(true).build(), BankToAdd.builder().description("SANTANDER").isDefault(false).build()]
         def categories = ["COMIDA", "TRANSPORTE"]
-        def currencies = [new CurrencyToAdd("ARS", "Peso argentino")]
-        def workspaces = [new WorkspaceToAdd("Viajes", false), new WorkspaceToAdd("Casa", false)]
-        def form = new OnBoardingForm(amount, "PERSONAL", workspaces, categories, banks, currencies)
+        def currencies = [CurrencyToAdd.builder().symbol("ARS").description("Peso argentino").build()]
+        def workspaces = [WorkspaceToAdd.builder().name("Viajes").isDefault(false).build(), WorkspaceToAdd.builder().name("Casa").isDefault(false).build()]
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd(workspaces)
+                .categoriesToAdd(categories)
+                .banksToAdd(banks)
+                .currenciesToAdd(currencies)
+                .build()
         def loggedUser = user(42L)
         def galiciaBank = Stub(Bank) { getId() >> 10L }
         def santanderBank = Stub(Bank) { getId() >> 11L }
@@ -78,9 +95,9 @@ class OnboardingServiceTest extends Specification {
         def ars = Stub(Currency) { getId() >> 2L }
 
         stubStartOnboarding("PERSONAL", loggedUser, [
-                new WorkspaceAdded(100L, "DEFAULT"),
-                new WorkspaceAdded(101L, "Viajes"),
-                new WorkspaceAdded(102L, "Casa"),
+                WorkspaceAdded.builder().id(100L).description("DEFAULT").build(),
+                WorkspaceAdded.builder().id(101L).description("Viajes").build(),
+                WorkspaceAdded.builder().id(102L).description("Casa").build(),
         ])
         bankAddService.addBanksToUser(["GALICIA", "SANTANDER"], 42L) >> [GALICIA: galiciaBank, SANTANDER: santanderBank]
         currencyAddService.getDefaultCurrency() >> usd
@@ -111,9 +128,16 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should use the workspace marked isDefault instead of the DEFAULT-named one"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def workspaces = [new WorkspaceToAdd("Ahorros", false), new WorkspaceToAdd("Principal", true)]
-        def form = new OnBoardingForm(amount, "PERSONAL", workspaces, [], [], [])
+        def amount = OnBoardingAmount.builder().build()
+        def workspaces = [WorkspaceToAdd.builder().name("Ahorros").isDefault(false).build(), WorkspaceToAdd.builder().name("Principal").isDefault(true).build()]
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd(workspaces)
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(1L)
         def usd = Stub(Currency) { getId() >> 1L }
 
@@ -127,24 +151,34 @@ class OnboardingServiceTest extends Specification {
         then:
         1 * identityGateway.startOnboarding({ OnboardingStartRequest req ->
             req.workspaces()*.description() == ["Ahorros", "Principal"]
-        }) >> new OnboardingStartResponse(loggedUser, [
-                new WorkspaceAdded(200L, "Ahorros"),
-                new WorkspaceAdded(201L, "Principal"),
+        }) >> OnboardingStartResponse.builder()
+                .user(loggedUser)
+                .workspaces([
+                WorkspaceAdded.builder().id(200L).description("Ahorros").build(),
+                WorkspaceAdded.builder().id(201L).description("Principal").build(),
         ])
+                .build()
         1 * userSettingService.upsertForUser(1L, UserSettingKey.DEFAULT_WORKSPACE, 201L)
     }
 
     def "finish - should set first bank as default when no bank has isDefault true"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def banks = [new BankToAdd("GALICIA", false), new BankToAdd("SANTANDER", false)]
-        def form = new OnBoardingForm(amount, "PERSONAL", [], [], banks, [])
+        def amount = OnBoardingAmount.builder().build()
+        def banks = [BankToAdd.builder().description("GALICIA").isDefault(false).build(), BankToAdd.builder().description("SANTANDER").isDefault(false).build()]
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd([])
+                .banksToAdd(banks)
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(1L)
         def galiciaBank = Stub(Bank) { getId() >> 10L }
         def santanderBank = Stub(Bank) { getId() >> 11L }
         def usd = Stub(Currency) { getId() >> 1L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         bankAddService.addBanksToUser(["GALICIA", "SANTANDER"], 1L) >> [GALICIA: galiciaBank, SANTANDER: santanderBank]
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
@@ -159,13 +193,20 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should set only bank as default when there is exactly one bank"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def form = new OnBoardingForm(amount, "PERSONAL", [], [], [new BankToAdd("GALICIA", false)], [])
+        def amount = OnBoardingAmount.builder().build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd([])
+                .banksToAdd([BankToAdd.builder().description("GALICIA").isDefault(false).build()])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(1L)
         def galiciaBank = Stub(Bank) { getId() >> 10L }
         def usd = Stub(Currency) { getId() >> 1L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         bankAddService.addBanksToUser(["GALICIA"], 1L) >> [GALICIA: galiciaBank]
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
@@ -179,15 +220,22 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should respect explicit isDefault when present"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def banks = [new BankToAdd("GALICIA", false), new BankToAdd("SANTANDER", true)]
-        def form = new OnBoardingForm(amount, "PERSONAL", [], [], banks, [])
+        def amount = OnBoardingAmount.builder().build()
+        def banks = [BankToAdd.builder().description("GALICIA").isDefault(false).build(), BankToAdd.builder().description("SANTANDER").isDefault(true).build()]
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd([])
+                .banksToAdd(banks)
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(1L)
         def galiciaBank = Stub(Bank) { getId() >> 10L }
         def santanderBank = Stub(Bank) { getId() >> 11L }
         def usd = Stub(Currency) { getId() >> 1L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         bankAddService.addBanksToUser(["GALICIA", "SANTANDER"], 1L) >> [GALICIA: galiciaBank, SANTANDER: santanderBank]
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
@@ -202,13 +250,20 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should set DEFAULT_CURRENCY to the workspace currency id, not the catalog id"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def form = new OnBoardingForm(amount, "PERSONAL", [], [], [], [])
+        def amount = OnBoardingAmount.builder().build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(1L)
         def usd = Stub(Currency) { getId() >> 5L }
         def usdInWorkspace = Stub(WorkspaceCurrency) { getId() >> 55L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         currencyAddService.getDefaultCurrency() >> usd
 
         when:
@@ -223,12 +278,19 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should always call addDefaultCategories regardless of categoriesToAdd"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def form = new OnBoardingForm(amount, "PERSONAL", [], ["HOGAR"], [], [])
+        def amount = OnBoardingAmount.builder().build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd(["HOGAR"])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(1L)
         def usd = Stub(Currency) { getId() >> 1L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
 
@@ -242,12 +304,19 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should call addDefaultCategories even when categoriesToAdd is empty"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def form = new OnBoardingForm(amount, "PERSONAL", [], [], [], [])
+        def amount = OnBoardingAmount.builder().build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(1L)
         def usd = Stub(Currency) { getId() >> 1L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
 
@@ -261,13 +330,24 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should skip income when bank is null"() {
         given:
-        def amount = new OnBoardingAmount(new BigDecimal("1000.00"), "DEFAULT", null, "ARS")
-        def form = new OnBoardingForm(amount, "PERSONAL", [new WorkspaceToAdd("Hogar", false)], [], [], [])
+        def amount = OnBoardingAmount.builder()
+                .amount(new BigDecimal("1000.00"))
+                .accountToAdd("DEFAULT")
+                .currency("ARS")
+                .build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([WorkspaceToAdd.builder().name("Hogar").isDefault(false).build()])
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(1L)
         def usd = Stub(Currency) { getId() >> 1L }
 
         stubStartOnboarding("PERSONAL", loggedUser, [
-                new WorkspaceAdded(100L, "DEFAULT"), new WorkspaceAdded(101L, "Hogar")])
+                WorkspaceAdded.builder().id(100L).description("DEFAULT").build(), WorkspaceAdded.builder().id(101L).description("Hogar").build()])
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
 
@@ -281,13 +361,24 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should skip income when currency is null"() {
         given:
-        def amount = new OnBoardingAmount(new BigDecimal("1000.00"), "DEFAULT", "GALICIA", null)
-        def form = new OnBoardingForm(amount, "ENTERPRISE", [new WorkspaceToAdd("Gastos", false)], [], [], [])
+        def amount = OnBoardingAmount.builder()
+                .amount(new BigDecimal("1000.00"))
+                .accountToAdd("DEFAULT")
+                .bank("GALICIA")
+                .build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("ENTERPRISE")
+                .workspacesToAdd([WorkspaceToAdd.builder().name("Gastos").isDefault(false).build()])
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(2L)
         def usd = Stub(Currency) { getId() >> 1L }
 
         stubStartOnboarding("ENTERPRISE", loggedUser, [
-                new WorkspaceAdded(100L, "DEFAULT"), new WorkspaceAdded(101L, "Gastos")])
+                WorkspaceAdded.builder().id(100L).description("DEFAULT").build(), WorkspaceAdded.builder().id(101L).description("Gastos").build()])
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
 
@@ -301,13 +392,20 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should skip income when amount is null"() {
         given:
-        def amount = new OnBoardingAmount(null, "DEFAULT", "GALICIA", "ARS")
-        def form = new OnBoardingForm(amount, "PERSONAL", [new WorkspaceToAdd("Personal", false)], [], [], [])
+        def amount = OnBoardingAmount.builder().accountToAdd("DEFAULT").bank("GALICIA").currency("ARS").build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([WorkspaceToAdd.builder().name("Personal").isDefault(false).build()])
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(3L)
         def usd = Stub(Currency) { getId() >> 1L }
 
         stubStartOnboarding("PERSONAL", loggedUser, [
-                new WorkspaceAdded(100L, "DEFAULT"), new WorkspaceAdded(101L, "Personal")])
+                WorkspaceAdded.builder().id(100L).description("DEFAULT").build(), WorkspaceAdded.builder().id(101L).description("Personal").build()])
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
 
@@ -321,12 +419,19 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should not call addBankToUser or set DEFAULT_BANK when banksToAdd is empty"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def form = new OnBoardingForm(amount, "PERSONAL", [], [], [], [])
+        def amount = OnBoardingAmount.builder().build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(5L)
         def usd = Stub(Currency) { getId() >> 1L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
 
@@ -340,12 +445,19 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should not call addCurrency when currenciesToAdd is empty"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def form = new OnBoardingForm(amount, "PERSONAL", [], [], [], [])
+        def amount = OnBoardingAmount.builder().build()
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd([])
+                .build()
         def loggedUser = user(6L)
         def usd = Stub(Currency) { getId() >> 1L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
 
@@ -358,15 +470,22 @@ class OnboardingServiceTest extends Specification {
 
     def "finish - should create and associate each currency in currenciesToAdd to the workspace"() {
         given:
-        def amount = new OnBoardingAmount(null, null, null, null)
-        def currencies = [new CurrencyToAdd("ARS", "Peso argentino"), new CurrencyToAdd("EUR", "Euro")]
-        def form = new OnBoardingForm(amount, "PERSONAL", [], [], [], currencies)
+        def amount = OnBoardingAmount.builder().build()
+        def currencies = [CurrencyToAdd.builder().symbol("ARS").description("Peso argentino").build(), CurrencyToAdd.builder().symbol("EUR").description("Euro").build()]
+        def form = OnBoardingForm.builder()
+                .onBoardingAmount(amount)
+                .userType("PERSONAL")
+                .workspacesToAdd([])
+                .categoriesToAdd([])
+                .banksToAdd([])
+                .currenciesToAdd(currencies)
+                .build()
         def loggedUser = user(7L)
         def usd = Stub(Currency) { getId() >> 1L }
         def ars = Stub(Currency) { getId() >> 2L }
         def eur = Stub(Currency) { getId() >> 3L }
 
-        stubStartOnboarding("PERSONAL", loggedUser, [new WorkspaceAdded(100L, "DEFAULT")])
+        stubStartOnboarding("PERSONAL", loggedUser, [WorkspaceAdded.builder().id(100L).description("DEFAULT").build()])
         currencyAddService.getDefaultCurrency() >> usd
         workspaceCurrencyService.ensureCurrencyInWorkspace(100L, usd) >> Stub(WorkspaceCurrency) { getId() >> 900L }
         currencyAddService.addCurrency("ARS", "Peso argentino") >> ars

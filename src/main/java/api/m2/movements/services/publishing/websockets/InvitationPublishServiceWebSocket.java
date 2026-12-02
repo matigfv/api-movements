@@ -25,14 +25,15 @@ public class InvitationPublishServiceWebSocket extends WebSocketMessageService {
     @RabbitListener(queues = QUEUE_INVITATION_RECEIVED)
     public void onInvitationReceived(InvitationReceivedEvent event) {
         log.debug("Invitación recibida desde api-identity para {}", event.invitedUserEmail());
-        var invitationDTO = new WorkspaceInvitationDTO(
-                event.invitationId(),
-                event.workspaceId(),
-                event.workspaceName(),
-                event.invitedByEmail(),
-                InvitationStatus.PENDING,
-                event.role(),
-                event.createdAt());
+        var invitationDTO = WorkspaceInvitationDTO.builder()
+                .id(event.invitationId())
+                .workspaceId(event.workspaceId())
+                .workspaceName(event.workspaceName())
+                .invitedByEmail(event.invitedByEmail())
+                .status(InvitationStatus.PENDING)
+                .role(event.role())
+                .createdAt(event.createdAt())
+                .build();
         this.publish(invitationDTO, WebSocketTopics.invitationsNew(event.invitedUserEmail()), EventType.INVITATION_ADDED);
     }
 

@@ -1,11 +1,13 @@
 package api.m2.movements.repositories;
 
 import api.m2.movements.entities.movements.Movement;
+import api.m2.movements.enums.CreditCycle;
 import api.m2.movements.records.movements.MovementSearchFilterRecord;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -136,4 +138,8 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
     List<Movement> findByWorkspaceIdWithCategories(@Param("workspaceId") Long workspaceId);
 
     List<Movement> findAllByOwnerId(Long ownerId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Movement m SET m.creditCycle = :cycle WHERE m.ownerId = :ownerId")
+    int updateCreditCycleByOwner(@Param("ownerId") Long ownerId, @Param("cycle") CreditCycle cycle);
 }

@@ -5,6 +5,7 @@ import api.m2.movements.entities.commons.Bank
 import api.m2.movements.entities.commons.Category
 import api.m2.movements.entities.commons.Currency
 import api.m2.movements.entities.movements.Movement
+import api.m2.movements.enums.CreditCycle
 import api.m2.movements.enums.MovementType
 import api.m2.movements.mappers.CategoryMapper
 import api.m2.movements.mappers.CurrencyMapper
@@ -58,6 +59,8 @@ class SystemMovementAddServiceTest extends Specification {
         )
         workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(_ as Long) >> []
         movementItemService.getItems(_ as Long) >> []
+        movementRepository.findCreditoMovementsWithPendingInstallments(2026, 2) >> []
+        movementRepository.findCreditoMovementsWithPendingInstallments(2026, 4) >> []
         movementRepository.findCreditoInstallmentsBetween(_ as LocalDate, _ as LocalDate) >> { storedInstallments }
     }
 
@@ -86,10 +89,14 @@ class SystemMovementAddServiceTest extends Specification {
 
     def "saveMovement - should save and publish the movement without identity metadata"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Ingreso recurrente",
-                ["HOGAR"], "INGRESO", "ARS", null, null, null, null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Ingreso recurrente")
+                .categories(["HOGAR"])
+                .type("INGRESO")
+                .currency("ARS")
+                .build()
         def movement = buildMovement(1L)
 
         movementFactory.create(dto, 1L, 10L) >> movement
@@ -102,17 +109,21 @@ class SystemMovementAddServiceTest extends Specification {
         1 * eventPublisher.publishEvent(_ as MovementRecord)
         0 * workspaceQueryService.findWorkspaceNameById(_ as Long)
         0 * userService.getUserNamesByIds(_ as List<Long>)
-        result.metadata().workspace() == new WorkspaceBaseRecord(1L, null)
+        result.metadata().workspace() == WorkspaceBaseRecord.builder().id(1L).build()
         result.metadata().owner().id() == 10L
         result.metadata().owner().givenName() == null
     }
 
     def "saveMovement - should publish MovementRecord with the workspace's category icons"() {
         given:
-        def dto = new MovementToAdd(
-                new BigDecimal("500.00"), LocalDate.now(), "Cuota", ["HOGAR"], "GASTO", "ARS",
-                null, null, null, null, null
-        )
+        def dto = MovementToAdd.builder()
+                .amount(new BigDecimal("500.00"))
+                .date(LocalDate.now())
+                .description("Cuota")
+                .categories(["HOGAR"])
+                .type("GASTO")
+                .currency("ARS")
+                .build()
         def movement = buildMovement(1L)
         movementFactory.create(dto, 1L, 10L) >> movement
         movementRepository.save(movement) >> movement
@@ -163,13 +174,16 @@ class SystemMovementAddServiceTest extends Specification {
             dto.type() == MovementType.CREDITO.name() &&
             dto.currency() == "ARS" &&
             dto.bank() == "GALICIA" &&
-            dto.categories() == [new CategoryUpdateRecord(null, "HOGAR")] &&
-            dto.lastCreditPayment() == LocalDate.of(2026, 5, 15)
+            dto.categories() == [CategoryUpdateRecord.builder().description("HOGAR").build()] &&
+            dto.lastCreditPayment() == LocalDate.of(2026, 5, 15) &&
+            dto.date() == LocalDate.of(2026, 4, 1)
         }, 5L, 10L) >> buildMovement(5L)
     }
 
     def existingInstallment(Integer cuotaActual) {
-        return buildCreditoMovement(cuotaActual, 3, LocalDate.of(2026, 5, 15))
+        def installment = buildCreditoMovement(cuotaActual, 3, LocalDate.of(2026, 5, 15))
+        installment.date = LocalDate.of(2026, 4, 1)
+        return installment
     }
 
     def "generateNextCreditInstallments - should not duplicate an installment already generated for the next month"() {
@@ -181,7 +195,7 @@ class SystemMovementAddServiceTest extends Specification {
         def count = service.generateNextCreditInstallments(YearMonth.of(2026, 3))
 
         then:
-        1 * movementRepository.findCreditoInstallmentsBetween(LocalDate.of(2026, 4, 1), LocalDate.of(2026, 5, 1)) >>
+        1 * movementRepository.findCreditoInstallmentsBetween(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 5, 1)) >>
                 [existingInstallment(2)]
         count == 0
         0 * movementFactory.create(_ as MovementToAdd, _ as Long, _ as Long)
@@ -235,6 +249,39 @@ class SystemMovementAddServiceTest extends Specification {
         then:
         first == 1
         second == 0
+    }
+
+    def "generateNextCreditInstallments - a purchase after the closing belongs to the next statement and its installment goes one statement later"() {
+        given:
+        def purchase = buildCreditoMovement(1, 3, LocalDate.of(2026, 5, 15))
+        purchase.date = LocalDate.of(2026, 3, 31)
+        movementRepository.findCreditoMovementsWithPendingInstallments(2026, 3) >> [purchase]
+        movementRepository.save(_ as Movement) >> { args -> args[0] }
+
+        when:
+        def march = service.generateNextCreditInstallments(YearMonth.of(2026, 3))
+        def april = service.generateNextCreditInstallments(YearMonth.of(2026, 4))
+
+        then:
+        march == 0
+        april == 1
+        1 * movementFactory.create({ it.cuotaActual() == 2 && it.date() == LocalDate.of(2026, 5, 1) }, 5L, 10L) >> buildMovement(5L)
+    }
+
+    def "generateNextCreditInstallments - a ONE_MONTH purchase belongs to the statement of its own calendar month"() {
+        given:
+        def purchase = buildCreditoMovement(1, 3, LocalDate.of(2026, 5, 15))
+        purchase.date = LocalDate.of(2026, 3, 31)
+        purchase.creditCycle = CreditCycle.ONE_MONTH
+        movementRepository.findCreditoMovementsWithPendingInstallments(2026, 3) >> [purchase]
+        movementRepository.save(_ as Movement) >> { args -> args[0] }
+
+        when:
+        def count = service.generateNextCreditInstallments(YearMonth.of(2026, 3))
+
+        then:
+        count == 1
+        1 * movementFactory.create({ it.cuotaActual() == 2 && it.date() == LocalDate.of(2026, 4, 1) }, 5L, 10L) >> buildMovement(5L)
     }
 
     def "generateNextCreditInstallments - should return zero and create nothing when there are no pending installments"() {

@@ -33,6 +33,7 @@ public class MovementFactory {
     private final WorkspaceContextService workspaceContextService;
     private final BankRepository bankRepository;
     private final ExchangeRateResolver exchangeRateResolver;
+    private final CreditCycleService creditCycleService;
 
     public Movement create(MovementToAdd dto) {
         var workspaceId = workspaceContextService.getActiveWritableWorkspaceId();
@@ -51,6 +52,7 @@ public class MovementFactory {
         var currency = currencyResolver.resolve(dto.currency(), workspaceId);
         movement.setCurrency(currency);
         movement.setOwnerId(ownerId);
+        movement.setCreditCycle(creditCycleService.cycleOf(ownerId));
 
         if (dto.bank() != null) {
             var bank = bankRepository.findByDescription(dto.bank())

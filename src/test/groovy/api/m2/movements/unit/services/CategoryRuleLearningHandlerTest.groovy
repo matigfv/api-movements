@@ -23,7 +23,11 @@ class CategoryRuleLearningHandlerTest extends Specification {
         categoryRepository.findById(5L) >> Optional.of(supermercado)
 
         when:
-        handler.onCategoryCorrected(new CategoryCorrectedEvent(1L, "Mercadona", 5L))
+        handler.onCategoryCorrected(CategoryCorrectedEvent.builder()
+                .workspaceId(1L)
+                .movementDescription("Mercadona")
+                .categoryId(5L)
+                .build())
 
         then:
         1 * categoryRuleService.learn(1L, "Mercadona", supermercado)
@@ -35,7 +39,11 @@ class CategoryRuleLearningHandlerTest extends Specification {
         categoryRepository.findById(9L) >> Optional.empty()
 
         when:
-        handler.onCategoryCorrected(new CategoryCorrectedEvent(1L, "Mercadona", 9L))
+        handler.onCategoryCorrected(CategoryCorrectedEvent.builder()
+                .workspaceId(1L)
+                .movementDescription("Mercadona")
+                .categoryId(9L)
+                .build())
 
         then:
         0 * categoryRuleService.learn(_ as Long, _ as String, _ as Category)

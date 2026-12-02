@@ -37,14 +37,22 @@ public class MovementItemInsightService {
         for (ItemPriceRowProjection row : rows) {
             var key = row.getUnit().name() + "|" + row.getCurrency();
             pointsBySeries.computeIfAbsent(key, k -> new ArrayList<>())
-                    .add(new ItemPriceSeriesRecord.Point(row.getPurchaseDate(), this.unitPrice(row)));
+                    .add(ItemPriceSeriesRecord.Point.builder()
+                            .date(row.getPurchaseDate())
+                            .unitPrice(this.unitPrice(row))
+                            .build());
         }
 
         return pointsBySeries.entrySet().stream()
                 .map(entry -> {
                     var parts = entry.getKey().split("\\|");
                     var points = entry.getValue();
-                    return new ItemPriceSeriesRecord(parts[0], parts[1], points, this.variation(points));
+                    return ItemPriceSeriesRecord.builder()
+                            .unit(parts[0])
+                            .currency(parts[1])
+                            .points(points)
+                            .variationPercent(this.variation(points))
+                            .build();
                 })
                 .toList();
     }

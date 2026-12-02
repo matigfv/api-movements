@@ -168,7 +168,13 @@ class WorkspaceContextServiceTest extends Specification {
     }
 
     private static UserMe buildUserMe() {
-        return new UserMe(1L, "a@a.com", "User", "Test", "ADMIN",
-                new UserMe.Metadata(false, true, [], null))
+        return UserMe.builder()
+                .id(1L)
+                .email("a@a.com")
+                .givenName("User")
+                .familyName("Test")
+                .userType("ADMIN")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+                .build()
     }
 }

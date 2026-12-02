@@ -104,12 +104,13 @@ public class SantanderPdfExtractorHelper extends PdfExtractorHelper {
             return Optional.empty();
         }
         var type = amount.get().signum() < 0 ? MovementType.DEBITO : MovementType.INGRESO;
-        return Optional.of(new ParsedExpense(
-                date,
-                this.cleanAccountConcept(rawConcept),
-                CURRENCY_SYMBOL,
-                amount.get().abs(),
-                type));
+        return Optional.of(ParsedExpense.builder()
+                .date(date)
+                .reference(this.cleanAccountConcept(rawConcept))
+                .currencySymbol(CURRENCY_SYMBOL)
+                .amount(amount.get().abs())
+                .type(type)
+                .build());
     }
 
     private List<ParsedExpense> parseCreditStatement(String pdfText) {
@@ -129,12 +130,13 @@ public class SantanderPdfExtractorHelper extends PdfExtractorHelper {
             return Optional.empty();
         }
         var type = amount.get().signum() < 0 ? MovementType.REINTEGRO : MovementType.CREDITO;
-        return Optional.of(new ParsedExpense(
-                LocalDate.parse(matcher.group(CREDIT_DATE_POSITION), CREDIT_DATE_FORMAT),
-                this.cleanCreditConcept(matcher.group(CREDIT_CONCEPT_POSITION)),
-                CURRENCY_SYMBOL,
-                amount.get().abs(),
-                type));
+        return Optional.of(ParsedExpense.builder()
+                .date(LocalDate.parse(matcher.group(CREDIT_DATE_POSITION), CREDIT_DATE_FORMAT))
+                .reference(this.cleanCreditConcept(matcher.group(CREDIT_CONCEPT_POSITION)))
+                .currencySymbol(CURRENCY_SYMBOL)
+                .amount(amount.get().abs())
+                .type(type)
+                .build());
     }
 
     private String cleanAccountConcept(String concept) {

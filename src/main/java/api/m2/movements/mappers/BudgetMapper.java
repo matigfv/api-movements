@@ -54,24 +54,24 @@ public interface BudgetMapper {
         BigDecimal percentage = budget.getAmount().compareTo(BigDecimal.ZERO) == 0
                 ? BigDecimal.ZERO
                 : spent.multiply(new BigDecimal("100")).divide(budget.getAmount(), 2, java.math.RoundingMode.HALF_UP);
-        return new BudgetRecord(
-                budget.getId(),
-                budget.getWorkspaceId(),
-                budget.getCategory() == null ? null : new CategoryRecord(
-                        budget.getCategory().getId(),
-                        budget.getCategory().getDescription(),
-                        true,
-                        budget.getCategory().isDeletable(),
-                        null,
-                        null),
-                new CurrencyRecord(
-                        budget.getCurrency().getSymbol(),
-                        budget.getCurrency().getId()),
-                budget.getAmount(),
-                budget.getYear(),
-                budget.getMonth(),
-                spent,
-                percentage
-        );
+        return BudgetRecord.builder()
+                .id(budget.getId())
+                .workspaceId(budget.getWorkspaceId())
+                .category(budget.getCategory() == null ? null : CategoryRecord.builder()
+                        .id(budget.getCategory().getId())
+                        .description(budget.getCategory().getDescription())
+                        .isActive(true)
+                        .isDeletable(budget.getCategory().isDeletable())
+                        .build())
+                .currency(CurrencyRecord.builder()
+                        .symbol(budget.getCurrency().getSymbol())
+                        .id(budget.getCurrency().getId())
+                        .build())
+                .amount(budget.getAmount())
+                .year(budget.getYear())
+                .month(budget.getMonth())
+                .spent(spent)
+                .percentage(percentage)
+                .build();
     }
 }

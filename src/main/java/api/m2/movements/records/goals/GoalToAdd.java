@@ -1,5 +1,6 @@
 package api.m2.movements.records.goals;
 
+import lombok.Builder;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -7,6 +8,7 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@Builder
 public record GoalToAdd(
         @NotNull(message = "El workspace es requerido")
         Long workspaceId,

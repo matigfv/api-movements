@@ -43,16 +43,22 @@ class CalculateBalanceServiceTest extends Specification {
     }
 
     def userMe(Long id) {
-        return new UserMe(id, "user@test.com", "User", null, "PERSONAL", new UserMe.Metadata(false, true, [], null))
+        return UserMe.builder()
+                .id(id)
+                .email("user@test.com")
+                .givenName("User")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+                .build()
     }
 
     def "getBalance - should return ingreso and gasto correctly"() {
         given:
-        def filter = new BalanceFilterRecord(
-                LocalDate.of(2026, 1, 1),
-                LocalDate.of(2026, 12, 31),
-                ["EUR"]
-        )
+        def filter = BalanceFilterRecord.builder()
+                .startDate(LocalDate.of(2026, 1, 1))
+                .endDate(LocalDate.of(2026, 12, 31))
+                .currencies(["EUR"])
+                .build()
         currencyRepository.findAllBySymbol(["EUR"]) >> []
 
         movementRepository.getBalanceByFilters(
@@ -84,11 +90,11 @@ class CalculateBalanceServiceTest extends Specification {
 
     def "getBalance - should count CREDITO as gasto too, not just DEBITO"() {
         given:
-        def filter = new BalanceFilterRecord(
-                LocalDate.of(2026, 1, 1),
-                LocalDate.of(2026, 12, 31),
-                ["ARS"]
-        )
+        def filter = BalanceFilterRecord.builder()
+                .startDate(LocalDate.of(2026, 1, 1))
+                .endDate(LocalDate.of(2026, 12, 31))
+                .currencies(["ARS"])
+                .build()
         currencyRepository.findAllBySymbol(["ARS"]) >> []
         movementRepository.getBalanceByFilters(*_) >> BigDecimal.ZERO
 
@@ -105,11 +111,11 @@ class CalculateBalanceServiceTest extends Specification {
 
     def "getBalance - should handle zero values for both ingreso and gasto"() {
         given:
-        def filter = new BalanceFilterRecord(
-                LocalDate.of(2026, 1, 1),
-                LocalDate.of(2026, 12, 31),
-                ["USD"]
-        )
+        def filter = BalanceFilterRecord.builder()
+                .startDate(LocalDate.of(2026, 1, 1))
+                .endDate(LocalDate.of(2026, 12, 31))
+                .currencies(["USD"])
+                .build()
         currencyRepository.findAllBySymbol(["USD"]) >> []
         movementRepository.getBalanceByFilters(*_) >> BigDecimal.ZERO
 
@@ -123,11 +129,11 @@ class CalculateBalanceServiceTest extends Specification {
 
     def "getBalance - should call repository with correct userId from authenticated user"() {
         given:
-        def filter = new BalanceFilterRecord(
-                LocalDate.of(2026, 1, 1),
-                LocalDate.of(2026, 6, 30),
-                ["ARS"]
-        )
+        def filter = BalanceFilterRecord.builder()
+                .startDate(LocalDate.of(2026, 1, 1))
+                .endDate(LocalDate.of(2026, 6, 30))
+                .currencies(["ARS"])
+                .build()
         currencyRepository.findAllBySymbol(_) >> []
         movementRepository.getBalanceByFilters(*_) >> BigDecimal.ZERO
 
@@ -145,11 +151,11 @@ class CalculateBalanceServiceTest extends Specification {
     @Unroll
     def "getBalance - should handle multiple currencies: #currencies"() {
         given:
-        def filter = new BalanceFilterRecord(
-                LocalDate.of(2026, 1, 1),
-                LocalDate.of(2026, 12, 31),
-                currencies
-        )
+        def filter = BalanceFilterRecord.builder()
+                .startDate(LocalDate.of(2026, 1, 1))
+                .endDate(LocalDate.of(2026, 12, 31))
+                .currencies(currencies)
+                .build()
         currencyRepository.findAllBySymbol(currencies) >> []
         movementRepository.getBalanceByFilters(*_) >> new BigDecimal("500")
 
@@ -170,13 +176,19 @@ class CalculateBalanceServiceTest extends Specification {
 
     def "getBalanceWithCategoryByYear - should delegate to repository with correct params"() {
         given:
-        def filter = new BalanceFilterRecord(
-                LocalDate.of(2026, 3, 1),
-                LocalDate.of(2026, 3, 31),
-                ["EUR"]
-        )
+        def filter = BalanceFilterRecord.builder()
+                .startDate(LocalDate.of(2026, 3, 1))
+                .endDate(LocalDate.of(2026, 3, 31))
+                .currencies(["EUR"])
+                .build()
         def expectedResult = [
-                new BalanceByCategoryRecord("Food", 2026, 3, "EUR", new BigDecimal("200"))
+                BalanceByCategoryRecord.builder()
+                        .category("Food")
+                        .year(2026)
+                        .month(3)
+                        .currencySymbol("EUR")
+                        .total(new BigDecimal("200"))
+                        .build()
         ] as Set
 
         movementRepository.getBalanceWithCategoryByYear(
@@ -192,11 +204,11 @@ class CalculateBalanceServiceTest extends Specification {
 
     def "getBalanceWithCategoryByYear - should derive year and month from startDate (not endDate)"() {
         given: "startDate and endDate are in different months to verify which one is used"
-        def filter = new BalanceFilterRecord(
-                LocalDate.of(2026, 3, 1),
-                LocalDate.of(2026, 9, 30),
-                ["EUR"]
-        )
+        def filter = BalanceFilterRecord.builder()
+                .startDate(LocalDate.of(2026, 3, 1))
+                .endDate(LocalDate.of(2026, 9, 30))
+                .currencies(["EUR"])
+                .build()
         movementRepository.getBalanceWithCategoryByYear(*_) >> ([] as Set)
 
         when:
@@ -208,11 +220,11 @@ class CalculateBalanceServiceTest extends Specification {
 
     def "getBalanceWithCategoryByYear - should return empty set when no data"() {
         given:
-        def filter = new BalanceFilterRecord(
-                LocalDate.of(2026, 1, 1),
-                LocalDate.of(2026, 12, 31),
-                []
-        )
+        def filter = BalanceFilterRecord.builder()
+                .startDate(LocalDate.of(2026, 1, 1))
+                .endDate(LocalDate.of(2026, 12, 31))
+                .currencies([])
+                .build()
         movementRepository.getBalanceWithCategoryByYear(*_) >> ([] as Set)
 
         when:

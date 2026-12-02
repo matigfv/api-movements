@@ -53,7 +53,7 @@ public class InsightService {
                 .mapToObj(current::minusMonths)
                 .map(yearMonth -> this.fetchSummary(workspaceId, yearMonth))
                 .toList();
-        return this.buildInsight(new CategoryAmountRecord(category, currentAmount), currency, history);
+        return this.buildInsight(CategoryAmountRecord.builder().category(category).amount(currentAmount).build(), currency, history);
     }
 
     public List<CategoryInsightRecord> getInsights(Long workspaceId, int trailingMonths) {
@@ -120,14 +120,20 @@ public class InsightService {
 
         InsightDirection direction = percentDeviation.signum() >= 0 ? InsightDirection.ABOVE : InsightDirection.BELOW;
 
-        return Optional.of(new CategoryInsightRecord(
-                category, this.resolveCurrency(currency), current, average, percentDeviation.abs(), direction));
+        return Optional.of(CategoryInsightRecord.builder()
+                .category(category)
+                .currency(this.resolveCurrency(currency))
+                .currentAmount(current)
+                .averageAmount(average)
+                .percentDeviation(percentDeviation.abs())
+                .direction(direction)
+                .build());
     }
 
     private CurrencyRecord resolveCurrency(String symbol) {
         return currencyRepository.findBySymbol(symbol)
                 .map(currencyMapper::toRecord)
-                .orElse(new CurrencyRecord(symbol, null));
+                .orElse(CurrencyRecord.builder().symbol(symbol).build());
     }
 
     private BigDecimal findCategoryAmount(MonthlySummaryResponse summary, String currency, String category) {

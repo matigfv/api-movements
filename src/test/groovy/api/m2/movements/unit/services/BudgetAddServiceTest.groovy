@@ -40,7 +40,11 @@ class BudgetAddServiceTest extends Specification {
 
     def "save - should create budget for the resolved workspace"() {
         given:
-        def dto = new BudgetToAdd("Supermercado", "ARS", new BigDecimal("5000.00"), null, null)
+        def dto = BudgetToAdd.builder()
+                .category("Supermercado")
+                .currency("ARS")
+                .amount(new BigDecimal("5000.00"))
+                .build()
         def budget = Mock(Budget)
 
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
@@ -56,7 +60,11 @@ class BudgetAddServiceTest extends Specification {
 
     def "save - should propagate PermissionDeniedException without persisting when caller cannot write"() {
         given:
-        def dto = new BudgetToAdd("Supermercado", "ARS", new BigDecimal("5000.00"), null, null)
+        def dto = BudgetToAdd.builder()
+                .category("Supermercado")
+                .currency("ARS")
+                .amount(new BigDecimal("5000.00"))
+                .build()
 
         workspaceContextService.getActiveWritableWorkspaceId() >> {
             throw new PermissionDeniedException("Los miembros de solo lectura no pueden crear ni modificar recursos")
@@ -72,7 +80,13 @@ class BudgetAddServiceTest extends Specification {
 
     def "save - should delegate workspace resolution to WorkspaceContextService"() {
         given:
-        def dto = new BudgetToAdd("Hogar", "USD", new BigDecimal("200.00"), 2026, 4)
+        def dto = BudgetToAdd.builder()
+                .category("Hogar")
+                .currency("USD")
+                .amount(new BigDecimal("200.00"))
+                .year(2026)
+                .month(4)
+                .build()
         def budget = Stub(Budget)
 
         budgetMapper.toEntity(dto, categoryRepository, currencyRepository) >> budget
@@ -88,9 +102,14 @@ class BudgetAddServiceTest extends Specification {
         given:
         def currency = Stub(Currency) { getId() >> 1L; getSymbol() >> "ARS" }
         def category = Stub(Category) { getId() >> 1L; getDescription() >> "Hogar" }
-        def budget = new Budget(id: 10L, workspaceId: 1L, currency: currency,
-                category: category, amount: new BigDecimal("1000.00"))
-        def dto = new BudgetToUpdate(new BigDecimal("1500.00"))
+        def budget = Budget.builder()
+                .id(10L)
+                .workspaceId(1L)
+                .currency(currency)
+                .category(category)
+                .amount(new BigDecimal("1000.00"))
+                .build()
+        def dto = BudgetToUpdate.builder().amount(new BigDecimal("1500.00")).build()
 
         budgetRepository.findById(10L) >> Optional.of(budget)
 
@@ -107,7 +126,7 @@ class BudgetAddServiceTest extends Specification {
         budgetRepository.findById(999L) >> Optional.empty()
 
         when:
-        service.update(new BudgetToUpdate(new BigDecimal("500.00")), 999L)
+        service.update(BudgetToUpdate.builder().amount(new BigDecimal("500.00")).build(), 999L)
 
         then:
         thrown(EntityNotFoundException)

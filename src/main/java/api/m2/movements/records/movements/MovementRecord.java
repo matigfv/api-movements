@@ -1,5 +1,6 @@
 package api.m2.movements.records.movements;
 
+import lombok.Builder;
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import api.m2.movements.records.categories.CategoryRecord;
 import api.m2.movements.records.currencies.CurrencyRecord;
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @RegisterReflectionForBinding
+@Builder
 public record MovementRecord(Long id,
                              BigDecimal amount,
                              String description,
@@ -26,9 +28,11 @@ public record MovementRecord(Long id,
                              Integer cuotasTotales,
                              LocalDate lastCreditPayment,
                              Metadata metadata,
-                             List<MovementItemDto> items) {
+                             List<MovementItemDto> items,
+                             LocalDate statementClosing) {
 
     @RegisterReflectionForBinding
+    @Builder
     public record Metadata(UserBaseRecord owner,
                             WorkspaceBaseRecord workspace,
                             BigDecimal exchangeRate,

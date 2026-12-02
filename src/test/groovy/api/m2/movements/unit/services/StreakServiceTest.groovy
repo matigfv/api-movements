@@ -91,7 +91,7 @@ class StreakServiceTest extends Specification {
 
     def "getStreak - returns zeros when the user has no streak record yet"() {
         given:
-        userService.getMe() >> new UserMe(1L, "a@b.com", "A", "B", "PERSONAL", null)
+        userService.getMe() >> UserMe.builder().id(1L).email("a@b.com").givenName("A").familyName("B").userType("PERSONAL").build()
         workspaceContextService.getActiveWorkspaceId() >> 10L
         userStreakRepository.findByUserIdAndWorkspaceId(1L, 10L) >> Optional.empty()
 
@@ -106,7 +106,7 @@ class StreakServiceTest extends Specification {
 
     def "getStreak - reports the stored streak when the last activity was today"() {
         given:
-        userService.getMe() >> new UserMe(1L, "a@b.com", "A", "B", "PERSONAL", null)
+        userService.getMe() >> UserMe.builder().id(1L).email("a@b.com").givenName("A").familyName("B").userType("PERSONAL").build()
         workspaceContextService.getActiveWorkspaceId() >> 10L
         def streak = UserStreak.builder().userId(1L).workspaceId(10L)
                 .currentStreak(5).longestStreak(8).lastActivityDate(LocalDate.now()).build()
@@ -122,7 +122,7 @@ class StreakServiceTest extends Specification {
 
     def "getStreak - reports a broken (zero) current streak when the last activity was more than a day ago, but keeps the record"() {
         given:
-        userService.getMe() >> new UserMe(1L, "a@b.com", "A", "B", "PERSONAL", null)
+        userService.getMe() >> UserMe.builder().id(1L).email("a@b.com").givenName("A").familyName("B").userType("PERSONAL").build()
         workspaceContextService.getActiveWorkspaceId() >> 10L
         def streak = UserStreak.builder().userId(1L).workspaceId(10L)
                 .currentStreak(5).longestStreak(8).lastActivityDate(LocalDate.now().minusDays(3)).build()

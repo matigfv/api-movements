@@ -65,7 +65,12 @@ public class MovementItemService {
     }
 
     private MovementItemDto toDto(MovementItem item) {
-        return new MovementItemDto(item.getId(), item.getQuantity(), item.getUnit().name(),
-                item.getDescription(), item.getPrice());
+        return MovementItemDto.builder()
+                .id(item.getId())
+                .quantity(item.getQuantity())
+                .unit(item.getUnit().name())
+                .description(item.getDescription())
+                .price(item.getPrice())
+                .build();
     }
 }

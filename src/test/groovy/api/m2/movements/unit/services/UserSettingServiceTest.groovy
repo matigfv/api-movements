@@ -6,10 +6,13 @@ import api.m2.movements.exceptions.PermissionDeniedException
 import api.m2.movements.exceptions.ServiceException
 
 import api.m2.movements.entities.integrity.UserSetting
+import api.m2.movements.enums.CreditCycle
+import api.m2.movements.exceptions.BusinessException
 import api.m2.movements.enums.UserSettingKey
 import api.m2.movements.exceptions.EntityNotFoundException
 import api.m2.movements.repositories.BankRepository
 import api.m2.movements.repositories.UserSettingRepository
+import api.m2.movements.services.movements.CreditCycleService
 import api.m2.movements.services.settings.UserSettingService
 import api.m2.movements.records.identity.UserMe
 import api.m2.movements.services.user.UserService
@@ -21,16 +24,27 @@ class UserSettingServiceTest extends Specification {
     UserService userService = Mock(UserService)
     BankRepository bankRepository = Mock(BankRepository)
     IdentityGateway identityGateway = Mock(IdentityGateway)
+    CreditCycleService creditCycleService = Mock(CreditCycleService)
 
     UserSettingService service
 
     def setup() {
-        service = new UserSettingService(userSettingRepository, userService, bankRepository, identityGateway)
+        service = new UserSettingService(userSettingRepository, userService, bankRepository, identityGateway, creditCycleService)
     }
 
     def userMeWithDefault(Long id, Long defaultWorkspaceId) {
-        return new UserMe(id, "user@test.com", "User", null, "PERSONAL",
-                new UserMe.Metadata(false, true, [], null, null, defaultWorkspaceId))
+        return UserMe.builder()
+                .id(id)
+                .email("user@test.com")
+                .givenName("User")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder()
+                        .isFirstLogin(false)
+                        .hasSeenTour(true)
+                        .userRole([])
+                        .defaultWorkspaceId(defaultWorkspaceId)
+                        .build())
+                .build()
     }
 
     def localDefault(Long value) {
@@ -94,7 +108,7 @@ class UserSettingServiceTest extends Specification {
         userSettingRepository.findByUserIdAndSettingKey(1L, UserSettingKey.DEFAULT_WORKSPACE) >> Optional.empty()
 
         when:
-        def result = service.resolveDefaultWorkspaceId(new UserMe(1L, "a@b.com", "A", null, "PERSONAL", null))
+        def result = service.resolveDefaultWorkspaceId(UserMe.builder().id(1L).email("a@b.com").givenName("A").userType("PERSONAL").build())
 
         then:
         result.isEmpty()
@@ -199,7 +213,13 @@ class UserSettingServiceTest extends Specification {
     }
 
     def userMe(Long id) {
-        return new UserMe(id, "user@test.com", "User", null, "PERSONAL", new UserMe.Metadata(false, true, [], null))
+        return UserMe.builder()
+                .id(id)
+                .email("user@test.com")
+                .givenName("User")
+                .userType("PERSONAL")
+                .metadata(UserMe.Metadata.builder().isFirstLogin(false).hasSeenTour(true).userRole([]).build())
+                .build()
     }
 
     def "getAll - should return all settings for authenticated user"() {
@@ -291,7 +311,7 @@ class UserSettingServiceTest extends Specification {
 
     def "upsert - should update existing setting"() {
         given:
-        def existingSetting = new UserSetting()
+        def existingSetting = UserSetting.builder().build()
         existingSetting.setSettingKey(UserSettingKey.DEFAULT_BANK)
         existingSetting.setSettingValue(10L)
 
@@ -414,5 +434,31 @@ class UserSettingServiceTest extends Specification {
 
         then:
         result.size() == 1
+    }
+
+    def "upsert - CREDIT_STATEMENT_MODE should save the setting and re-apply the cycle to the user's existing movements"() {
+        given:
+        userService.getMe() >> userMeWithDefault(5L, null)
+        userSettingRepository.findByUserIdAndSettingKey(5L, UserSettingKey.CREDIT_STATEMENT_MODE) >> Optional.empty()
+        userSettingRepository.saveAndFlush(_ as UserSetting) >> { args -> args[0] }
+
+        when:
+        service.upsert(UserSettingKey.CREDIT_STATEMENT_MODE, 0L)
+
+        then:
+        1 * creditCycleService.applyToExistingMovements(5L, CreditCycle.ONE_MONTH)
+    }
+
+    def "upsert - CREDIT_STATEMENT_MODE should reject an invalid value before saving anything"() {
+        given:
+        userService.getMe() >> userMeWithDefault(5L, null)
+
+        when:
+        service.upsert(UserSettingKey.CREDIT_STATEMENT_MODE, 7L)
+
+        then:
+        thrown(BusinessException)
+        0 * userSettingRepository.saveAndFlush(_ as UserSetting)
+        0 * creditCycleService.applyToExistingMovements(_ as Long, _ as CreditCycle)
     }
 }

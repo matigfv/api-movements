@@ -1,5 +1,6 @@
 package api.m2.movements.services.movements;
 
+import lombok.Builder;
 import api.m2.movements.entities.movements.Movement;
 import api.m2.movements.enums.MovementType;
 import api.m2.movements.repositories.MovementRepository;
@@ -45,14 +46,16 @@ public class MovementDuplicateFilter {
     }
 
     private DuplicateKey keyOf(Movement movement) {
-        return new DuplicateKey(
-                movement.getDate(),
-                movement.getAmount().stripTrailingZeros(),
-                movement.getType(),
-                movement.getBank() == null ? null : movement.getBank().getId(),
-                movement.getCurrency() == null ? null : movement.getCurrency().getId());
+        return DuplicateKey.builder()
+                .date(movement.getDate())
+                .amount(movement.getAmount().stripTrailingZeros())
+                .type(movement.getType())
+                .bankId(movement.getBank() == null ? null : movement.getBank().getId())
+                .currencyId(movement.getCurrency() == null ? null : movement.getCurrency().getId())
+                .build();
     }
 
+    @Builder
     private record DuplicateKey(LocalDate date, BigDecimal amount, MovementType type, Long bankId, Long currencyId) {
     }
 }

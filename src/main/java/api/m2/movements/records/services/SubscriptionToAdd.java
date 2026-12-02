@@ -1,5 +1,6 @@
 package api.m2.movements.records.services;
 
+import lombok.Builder;
 import api.m2.movements.records.currencies.CurrencyRecord;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -9,6 +10,7 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@Builder
 public record SubscriptionToAdd(
         @NotBlank(message = "La descripción es requerida")
         String description,

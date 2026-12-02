@@ -1,5 +1,6 @@
 package api.m2.movements.records.identity;
 
+import lombok.Builder;
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import api.m2.movements.enums.InvitationStatus;
 import api.m2.movements.enums.WorkspaceRole;
@@ -8,6 +9,7 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @RegisterReflectionForBinding
+@Builder
 public record WorkspaceInvitationDTO(
         Long id,
         Long workspaceId,

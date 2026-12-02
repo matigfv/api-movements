@@ -5,6 +5,7 @@ import api.m2.movements.entities.WorkspaceScoped;
 import api.m2.movements.entities.commons.Bank;
 import api.m2.movements.entities.commons.Category;
 import api.m2.movements.entities.commons.Currency;
+import api.m2.movements.enums.CreditCycle;
 import api.m2.movements.enums.MovementType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -94,6 +95,11 @@ public class Movement implements WorkspaceScoped {
 
     @Enumerated(EnumType.STRING)
     private MovementType type;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "credit_cycle", nullable = false)
+    @Builder.Default
+    private CreditCycle creditCycle = CreditCycle.CLOSING;
 
     @Column(nullable = false)
     private LocalDate date;

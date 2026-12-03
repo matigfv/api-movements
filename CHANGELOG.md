@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Renombrar una categoría ya no la cambia para otros workspaces. Movimientos, presupuestos, reglas e
+  insignias referencian la categoría del workspace (`workspace_categories`); la migración 067 reasigna
+  los datos existentes y crea como inactivas las filas que falten.
+- Migrar categorías (`PATCH /v1/workspace/categories/migrate`) interpreta los ids como categorías del
+  workspace, que es lo que envía la web, y rechaza las de otro workspace.
+
+### Changed
+- Borrar una categoría la desactiva; los movimientos la conservan con su nombre, ícono y color.
+- Renombrar a un nombre activo en el workspace devuelve 400; a uno borrado, fusiona su historial (si hay
+  presupuesto en la misma moneda en ambas, queda el de la categoría renombrada).
+- `SIN CATEGORIA`, `SERVICIOS` y `HOGAR` no se pueden renombrar.
+- El `id` de las categorías dentro de movimientos y presupuestos es ahora el de la categoría del workspace.
+
 ### Added
 - `GET /v1/movement/items/descriptions` devuelve, además de los ítems de desglose, las descripciones
   de los movimientos del workspace (sin repetidos, la más reciente primero).

@@ -1,5 +1,6 @@
 package api.m2.movements.application.category;
 
+import api.m2.movements.domain.category.DefaultCategory;
 import api.m2.movements.domain.category.WorkspaceCategory;
 import api.m2.movements.shared.exception.BusinessException;
 import api.m2.movements.shared.exception.EntityNotFoundException;
@@ -7,7 +8,6 @@ import api.m2.movements.shared.exception.PermissionDeniedException;
 import api.m2.movements.dto.category.CategoryPatchRequest;
 import api.m2.movements.dto.category.CategoryRecord;
 import api.m2.movements.event.category.CategoryUpdatedEvent;
-import api.m2.movements.domain.category.CategoryRepository;
 import api.m2.movements.domain.category.WorkspaceCategoryRepository;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class WorkspaceCategoryService {
     private final WorkspaceCategoryAssociationService associationService;
     private final WorkspaceCategoryMapper workspaceCategoryMapper;
     private final WorkspaceContextService workspaceContextService;
-    private final CategoryRepository categoryRepository;
+    private final CategoryAddService categoryAddService;
     private final ApplicationEventPublisher eventPublisher;
 
     public List<CategoryRecord> getActiveCategories() {
@@ -52,7 +52,8 @@ public class WorkspaceCategoryService {
             throw new BusinessException("No se puede eliminar esta categoría");
         }
 
-        workspaceCategoryRepository.delete(workspaceCategory);
+        workspaceCategory.setActive(false);
+        workspaceCategoryRepository.save(workspaceCategory);
     }
 
     @Transactional
@@ -62,9 +63,7 @@ public class WorkspaceCategoryService {
                 workspaceCategoryId, workspaceId, "No tenés acceso a esta categoría");
 
         if (request.description() != null && !request.description().isBlank()) {
-            var category = workspaceCategory.getCategory();
-            category.setDescription(request.description());
-            categoryRepository.save(category);
+            this.rename(workspaceCategory, request.description());
         }
         if (request.iconName() != null) {
             workspaceCategory.setIconName(request.iconName());
@@ -79,6 +78,26 @@ public class WorkspaceCategoryService {
         eventPublisher.publishEvent(CategoryUpdatedEvent.builder().category(categoryRecord).workspaceId(workspaceId).build());
 
         return categoryRecord;
+    }
+
+    private void rename(WorkspaceCategory workspaceCategory, String description) {
+        var target = categoryAddService.addCategory(description);
+        if (target.getId().equals(workspaceCategory.getCategory().getId())) {
+            return;
+        }
+        var current = DefaultCategory.fromDescription(workspaceCategory.getDescription());
+        if (current != null && !current.isDeletable()) {
+            throw new BusinessException("No se puede renombrar esta categoría");
+        }
+        workspaceCategoryRepository
+                .findByWorkspaceIdAndCategoryId(workspaceCategory.getWorkspaceId(), target.getId())
+                .ifPresent(existing -> {
+                    if (existing.isActive()) {
+                        throw new BusinessException("Ya existe una categoría con ese nombre");
+                    }
+                    workspaceCategoryRepository.mergeInto(existing.getId(), workspaceCategory.getId());
+                });
+        workspaceCategory.setCategory(target);
     }
 
     private WorkspaceCategory findInWorkspace(Long workspaceCategoryId, Long workspaceId, String forbiddenMessage) {

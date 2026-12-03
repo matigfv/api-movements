@@ -1,6 +1,6 @@
 package api.m2.movements.domain.gamification;
 
-import api.m2.movements.domain.category.Category;
+import api.m2.movements.domain.category.WorkspaceCategory;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "badges", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"workspace_id", "category_id", "year", "month", "type"})
+        @UniqueConstraint(columnNames = {"workspace_id", "workspace_category_id", "year", "month", "type"})
 })
 @Data
 @Builder
@@ -39,8 +39,8 @@ public class Badge {
     private Long workspaceId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
-    private Category category;
+    @JoinColumn(name = "workspace_category_id")
+    private WorkspaceCategory category;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)

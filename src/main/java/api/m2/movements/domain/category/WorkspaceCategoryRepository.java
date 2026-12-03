@@ -5,7 +5,7 @@ import java.util.Optional;
 
 public interface WorkspaceCategoryRepository {
 
-    void delete(WorkspaceCategory entity);
+    void mergeInto(Long sourceId, Long targetId);
 
     Optional<WorkspaceCategory> findById(Long id);
 

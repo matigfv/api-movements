@@ -1,7 +1,7 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.budgets.Budget
-import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.application.budgets.BudgetMapper
 import api.m2.movements.dto.budgets.BudgetRecord
@@ -25,7 +25,7 @@ class BudgetQueryServiceTest extends Specification {
     }
 
     def buildBudget(String categoryName, String currencySymbol, BigDecimal amount, Integer year = null, Integer month = null) {
-        def category = categoryName == null ? null : Stub(Category) {
+        def category = categoryName == null ? null : Stub(WorkspaceCategory) {
             getId() >> 1L
             getDescription() >> categoryName
             isDeletable() >> false

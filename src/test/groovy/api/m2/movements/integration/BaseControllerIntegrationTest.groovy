@@ -1,6 +1,8 @@
 package api.m2.movements.integration
 
 import api.m2.movements.domain.category.Category
+import api.m2.movements.domain.category.WorkspaceCategory
+import api.m2.movements.infrastructure.category.datasource.jpa.WorkspaceCategoryJpaRepository
 import api.m2.movements.domain.currencies.Currency
 
 import api.m2.movements.domain.settings.UserSetting
@@ -129,6 +131,9 @@ abstract class BaseControllerIntegrationTest extends Specification {
 
     @Autowired
     protected CurrencyRepository currencyRepository
+
+    @Autowired
+    protected WorkspaceCategoryJpaRepository workspaceCategoryJpaRepository
 
     @Autowired
     protected UserSettingJpaRepository userSettingRepository
@@ -261,11 +266,17 @@ abstract class BaseControllerIntegrationTest extends Specification {
         return SecurityMockMvcRequestPostProcessors.authentication(authentication)
     }
 
-    protected Category getOrCreateCategory(String description) {
-        return categoryRepository.findByDescription(description)
+    protected WorkspaceCategory getOrCreateCategory(String description, Long workspaceId = testWorkspaceId) {
+        def category = categoryRepository.findByDescription(description)
                 .orElseGet { categoryRepository.save(Category.builder()
                         .description(description)
                         .deletable(true)
+                        .build())
+                }
+        return workspaceCategoryJpaRepository.findByWorkspaceIdAndCategoryId(workspaceId, category.id)
+                .orElseGet { workspaceCategoryJpaRepository.saveAndFlush(WorkspaceCategory.builder()
+                        .workspaceId(workspaceId)
+                        .category(category)
                         .build())
                 }
     }

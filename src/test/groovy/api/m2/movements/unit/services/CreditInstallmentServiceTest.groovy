@@ -1,19 +1,19 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.application.category.WorkspaceCategoryMapper
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.banks.Bank
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.domain.movements.Movement
 import api.m2.movements.domain.movements.CreditCycle
 import api.m2.movements.domain.movements.MovementType
-import api.m2.movements.application.category.CategoryMapper
 import api.m2.movements.application.currencies.CurrencyMapper
 import api.m2.movements.application.movements.MovementMapperImpl
 import api.m2.movements.dto.category.CategoryUpdateRecord
 import api.m2.movements.dto.movements.MovementRecord
 import api.m2.movements.dto.movements.MovementToAdd
 import api.m2.movements.domain.movements.MovementRepository
-import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.movements.MovementFactory
 import api.m2.movements.application.movements.MovementItemService
 import api.m2.movements.application.movements.MovementAddService
@@ -35,7 +35,6 @@ class CreditInstallmentServiceTest extends Specification {
     MovementFactory movementFactory = Mock(MovementFactory)
     MovementItemService movementItemService = Mock(MovementItemService)
     ApplicationEventPublisher eventPublisher = Mock(ApplicationEventPublisher)
-    WorkspaceCategoryRepository workspaceCategoryRepository = Mock(WorkspaceCategoryRepository)
     WorkspaceQueryService workspaceQueryService = Mock(WorkspaceQueryService)
     UserService userService = Mock(UserService)
 
@@ -45,7 +44,7 @@ class CreditInstallmentServiceTest extends Specification {
 
     def setup() {
         def movementMapper = new MovementMapperImpl()
-        ReflectionTestUtils.setField(movementMapper, "categoryMapper", Mappers.getMapper(CategoryMapper))
+        ReflectionTestUtils.setField(movementMapper, "workspaceCategoryMapper", Mappers.getMapper(WorkspaceCategoryMapper))
         ReflectionTestUtils.setField(movementMapper, "currencyMapper", Mappers.getMapper(CurrencyMapper))
 
         service = new CreditInstallmentService(
@@ -55,10 +54,8 @@ class CreditInstallmentServiceTest extends Specification {
                         movementFactory,
                         movementItemService,
                         eventPublisher,
-                        new MovementRecordAssembler(movementMapper, Mappers.getMapper(CategoryMapper),
-                                workspaceCategoryRepository, workspaceQueryService, userService))
+                        new MovementRecordAssembler(movementMapper, workspaceQueryService, userService))
         )
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(_ as Long) >> []
         movementItemService.getItems(_ as Long) >> []
         movementRepository.findCreditoMovementsWithPendingInstallments(2026, 2) >> []
         movementRepository.findCreditoMovementsWithPendingInstallments(2026, 4) >> []
@@ -73,7 +70,7 @@ class CreditInstallmentServiceTest extends Specification {
                 .date(LocalDate.now())
                 .type(MovementType.INGRESO)
                 .workspaceId(workspaceId)
-                .categories([Category.builder().id(7L).description("HOGAR").build()] as Set)
+                .categories([WorkspaceCategory.builder().id(7L).category(Category.builder().id(7L).description("HOGAR").build()).build()] as Set)
                 .currency(Currency.builder().id(1L).symbol("ARS").build())
                 .ownerId(10L)
                 .build()
@@ -88,7 +85,7 @@ class CreditInstallmentServiceTest extends Specification {
                 .type(MovementType.CREDITO)
                 .workspaceId(5L)
                 .ownerId(10L)
-                .categories([Category.builder().id(1L).description("HOGAR").build()] as Set)
+                .categories([WorkspaceCategory.builder().id(1L).category(Category.builder().id(1L).description("HOGAR").build()).build()] as Set)
                 .currency(Currency.builder().id(1L).symbol("ARS").build())
                 .bank(Bank.builder().id(1L).description("GALICIA").build())
                 .cuotaActual(cuotaActual)
@@ -249,7 +246,7 @@ class CreditInstallmentServiceTest extends Specification {
                 .type(MovementType.CREDITO)
                 .workspaceId(9L)
                 .ownerId(11L)
-                .categories([Category.builder().id(2L).description("TECNOLOGIA").build()] as Set)
+                .categories([WorkspaceCategory.builder().id(2L).category(Category.builder().id(2L).description("TECNOLOGIA").build()).build()] as Set)
                 .currency(Currency.builder().id(1L).symbol("ARS").build())
                 .cuotaActual(4)
                 .cuotasTotales(6)

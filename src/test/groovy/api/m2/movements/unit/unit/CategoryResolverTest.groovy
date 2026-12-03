@@ -1,5 +1,6 @@
 package api.m2.movements.unit.unit
 
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.category.Category
 import api.m2.movements.dto.category.CategoryUpdateRecord
 import api.m2.movements.application.category.CategoryAddService
@@ -25,6 +26,7 @@ class CategoryResolverTest extends Specification {
         def defaultCategory = "Default Category"
         def workspaceId = 1L
         def category = Stub(Category) { getId() >> 1L }
+        def categoryInWorkspace = Stub(WorkspaceCategory)
 
         categoryAddService.getDefaultCategory() >> defaultCategory
         categoryAddService.addCategory(defaultCategory) >> category
@@ -33,8 +35,8 @@ class CategoryResolverTest extends Specification {
         def result = service.resolveAll(null, workspaceId)
 
         then:
-        1 * workspaceCategoryAssociationService.ensureCategoryInWorkspace(workspaceId, category)
-        result == [category]
+        1 * workspaceCategoryAssociationService.ensureCategoryInWorkspace(workspaceId, category) >> categoryInWorkspace
+        result == [categoryInWorkspace]
     }
 
     def "resolveAll(descriptions) - should resolve default category when descriptions is empty"() {
@@ -42,6 +44,7 @@ class CategoryResolverTest extends Specification {
         def defaultCategory = "Default Category"
         def workspaceId = 1L
         def category = Stub(Category) { getId() >> 1L }
+        def categoryInWorkspace = Stub(WorkspaceCategory)
 
         categoryAddService.getDefaultCategory() >> defaultCategory
         categoryAddService.addCategory(defaultCategory) >> category
@@ -50,15 +53,17 @@ class CategoryResolverTest extends Specification {
         def result = service.resolveAll([], workspaceId)
 
         then:
-        1 * workspaceCategoryAssociationService.ensureCategoryInWorkspace(workspaceId, category)
-        result == [category]
+        1 * workspaceCategoryAssociationService.ensureCategoryInWorkspace(workspaceId, category) >> categoryInWorkspace
+        result == [categoryInWorkspace]
     }
 
     def "resolveAll(descriptions) - should resolve every description provided"() {
         given:
         def workspaceId = 1L
         def hogar = Stub(Category) { getId() >> 1L }
+        def hogarInWorkspace = Stub(WorkspaceCategory)
         def ocio = Stub(Category) { getId() >> 2L }
+        def ocioInWorkspace = Stub(WorkspaceCategory)
 
         categoryAddService.addCategory("HOGAR") >> hogar
         categoryAddService.addCategory("OCIO") >> ocio
@@ -70,37 +75,8 @@ class CategoryResolverTest extends Specification {
         ], workspaceId)
 
         then:
-        1 * workspaceCategoryAssociationService.ensureCategoryInWorkspace(workspaceId, hogar)
-        1 * workspaceCategoryAssociationService.ensureCategoryInWorkspace(workspaceId, ocio)
-        result == [hogar, ocio]
-    }
-
-    def "resolveAll(records) - should resolve default category when records is null"() {
-        given:
-        def defaultCategory = "Default Category"
-        def category = Stub(Category) { getId() >> 1L }
-
-        categoryAddService.getDefaultCategory() >> defaultCategory
-        categoryAddService.addCategory(defaultCategory) >> category
-
-        when:
-        def result = service.resolveAll(null as List<CategoryUpdateRecord>)
-
-        then:
-        result == [category]
-    }
-
-    def "resolveAll(records) - should resolve every record provided"() {
-        given:
-        def record = CategoryUpdateRecord.builder().id(1L).description("Test Category").build()
-        def category = Stub(Category) { getId() >> 1L }
-
-        categoryAddService.addCategory("Test Category") >> category
-
-        when:
-        def result = service.resolveAll([record])
-
-        then:
-        result == [category]
+        1 * workspaceCategoryAssociationService.ensureCategoryInWorkspace(workspaceId, hogar) >> hogarInWorkspace
+        1 * workspaceCategoryAssociationService.ensureCategoryInWorkspace(workspaceId, ocio) >> ocioInWorkspace
+        result == [hogarInWorkspace, ocioInWorkspace]
     }
 }

@@ -43,8 +43,8 @@ public class CategoryRule {
     private String merchantKey;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "category_id")
-    private Category category;
+    @JoinColumn(name = "workspace_category_id")
+    private WorkspaceCategory category;
 
     @Builder.Default
     @Column(nullable = false)

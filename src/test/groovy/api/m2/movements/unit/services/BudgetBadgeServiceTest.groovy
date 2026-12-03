@@ -1,8 +1,8 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.gamification.Badge
 import api.m2.movements.domain.budgets.Budget
-import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.domain.gamification.BadgeType
 import api.m2.movements.domain.notifications.NotificationSeverity
@@ -27,7 +27,7 @@ class BudgetBadgeServiceTest extends Specification {
     }
 
     def buildBudget(BigDecimal amount, Integer year = null, Integer month = null, Long categoryId = 5L) {
-        def category = categoryId == null ? null : Stub(Category) { getId() >> categoryId; getDescription() >> "Comida" }
+        def category = categoryId == null ? null : Stub(WorkspaceCategory) { getId() >> categoryId; getDescription() >> "Comida" }
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         return Stub(Budget) {
             getWorkspaceId() >> 1L
@@ -125,7 +125,7 @@ class BudgetBadgeServiceTest extends Specification {
 
     def "getBadges - lists badges for the active workspace, most recent first"() {
         given:
-        def category = Stub(Category) { getDescription() >> "Comida" }
+        def category = Stub(WorkspaceCategory) { getDescription() >> "Comida" }
         def badge = Stub(Badge) {
             getId() >> 9L
             getCategory() >> category

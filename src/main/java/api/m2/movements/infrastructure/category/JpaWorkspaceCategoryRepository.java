@@ -16,8 +16,15 @@ public class JpaWorkspaceCategoryRepository implements WorkspaceCategoryReposito
     private final WorkspaceCategoryJpaRepository jpa;
 
     @Override
-    public void delete(WorkspaceCategory entity) {
-        this.jpa.delete(entity);
+    public void mergeInto(Long sourceId, Long targetId) {
+        this.jpa.moveMovements(sourceId, targetId);
+        this.jpa.deleteMovementLinks(sourceId);
+        this.jpa.moveBudgets(sourceId, targetId);
+        this.jpa.deleteBudgets(sourceId);
+        this.jpa.moveRules(sourceId, targetId);
+        this.jpa.moveBadges(sourceId, targetId);
+        this.jpa.deleteBadges(sourceId);
+        this.jpa.deleteRowById(sourceId);
     }
 
     @Override

@@ -1,9 +1,10 @@
 package api.m2.movements.application.category;
 
+import api.m2.movements.domain.category.WorkspaceCategory;
+import api.m2.movements.domain.category.WorkspaceCategoryRepository;
 import api.m2.movements.shared.exception.BusinessException;
 import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.dto.category.CategoryMigrateRequest;
-import api.m2.movements.domain.category.CategoryRepository;
 import api.m2.movements.domain.movements.MovementRepository;
 import api.m2.movements.application.identity.WorkspaceContextService;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CategoryMigrateService {
 
     private final MovementRepository movementRepository;
-    private final CategoryRepository categoryRepository;
+    private final WorkspaceCategoryRepository workspaceCategoryRepository;
     private final WorkspaceContextService workspaceContextService;
 
     @Transactional
@@ -26,12 +27,8 @@ public class CategoryMigrateService {
 
         var workspaceId = workspaceContextService.getActiveWorkspaceId();
 
-        var toCategory = categoryRepository.findById(request.toCategoryId())
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Categoría destino no encontrada con id: " + request.toCategoryId()));
-        var fromCategory = categoryRepository.findById(request.fromCategoryId())
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Categoría origen no encontrada con id: " + request.fromCategoryId()));
+        var toCategory = this.findInWorkspace(request.toCategoryId(), workspaceId, "Categoría destino");
+        var fromCategory = this.findInWorkspace(request.fromCategoryId(), workspaceId, "Categoría origen");
 
         var movements = movementRepository.findByWorkspaceIdAndCategoryId(
                 workspaceId, request.fromCategoryId());
@@ -41,5 +38,11 @@ public class CategoryMigrateService {
             movement.getCategories().add(toCategory);
         });
         movementRepository.saveAll(movements);
+    }
+
+    private WorkspaceCategory findInWorkspace(Long id, Long workspaceId, String label) {
+        return workspaceCategoryRepository.findById(id)
+                .filter(category -> category.getWorkspaceId().equals(workspaceId))
+                .orElseThrow(() -> new EntityNotFoundException(label + " no encontrada con id: " + id));
     }
 }

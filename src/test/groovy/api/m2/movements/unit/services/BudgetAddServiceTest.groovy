@@ -1,5 +1,7 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.application.category.WorkspaceCategoryAssociationService
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.budgets.Budget
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
@@ -21,6 +23,7 @@ class BudgetAddServiceTest extends Specification {
     BudgetRepository budgetRepository = Mock()
     BudgetMapper budgetMapper = Mock()
     CategoryRepository categoryRepository = Mock()
+    WorkspaceCategoryAssociationService associationService = Mock()
     CurrencyRepository currencyRepository = Mock()
     WorkspaceCurrencyService workspaceCurrencyService = Mock()
     WorkspaceContextService workspaceContextService = Mock()
@@ -32,6 +35,7 @@ class BudgetAddServiceTest extends Specification {
                 budgetRepository,
                 budgetMapper,
                 categoryRepository,
+                associationService,
                 currencyRepository,
                 workspaceCurrencyService,
                 workspaceContextService
@@ -46,15 +50,20 @@ class BudgetAddServiceTest extends Specification {
                 .amount(new BigDecimal("5000.00"))
                 .build()
         def budget = Mock(Budget)
+        def category = Stub(Category) { getId() >> 5L }
+        def workspaceCategory = Stub(WorkspaceCategory)
 
         workspaceContextService.getActiveWritableWorkspaceId() >> 1L
-        budgetMapper.toEntity(dto, categoryRepository, currencyRepository) >> budget
+        budgetMapper.toEntity(dto, currencyRepository) >> budget
+        categoryRepository.findByDescription("Supermercado") >> Optional.of(category)
+        associationService.ensureCategoryInWorkspace(1L, category) >> workspaceCategory
 
         when:
         service.save(dto)
 
         then:
         1 * budget.setWorkspaceId(1L)
+        1 * budget.setCategory(workspaceCategory)
         1 * budgetRepository.save(budget)
     }
 
@@ -89,7 +98,8 @@ class BudgetAddServiceTest extends Specification {
                 .build()
         def budget = Stub(Budget)
 
-        budgetMapper.toEntity(dto, categoryRepository, currencyRepository) >> budget
+        budgetMapper.toEntity(dto, currencyRepository) >> budget
+        categoryRepository.findByDescription("Hogar") >> Optional.of(Stub(Category))
 
         when:
         service.save(dto)
@@ -98,10 +108,26 @@ class BudgetAddServiceTest extends Specification {
         1 * workspaceContextService.getActiveWritableWorkspaceId() >> 99L
     }
 
+    def "save - should throw EntityNotFoundException when the category does not exist"() {
+        given:
+        def dto = BudgetToAdd.builder().category("Nada").currency("ARS").amount(new BigDecimal("1.00")).build()
+
+        workspaceContextService.getActiveWritableWorkspaceId() >> 1L
+        budgetMapper.toEntity(dto, currencyRepository) >> Stub(Budget)
+        categoryRepository.findByDescription("Nada") >> Optional.empty()
+
+        when:
+        service.save(dto)
+
+        then:
+        thrown(EntityNotFoundException)
+        0 * budgetRepository.save(_ as Budget)
+    }
+
     def "update - should update amount when budget exists"() {
         given:
         def currency = Stub(Currency) { getId() >> 1L; getSymbol() >> "ARS" }
-        def category = Stub(Category) { getId() >> 1L; getDescription() >> "Hogar" }
+        def category = Stub(WorkspaceCategory)
         def budget = Budget.builder()
                 .id(10L)
                 .workspaceId(1L)

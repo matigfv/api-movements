@@ -1,6 +1,7 @@
 package api.m2.movements.unit.services
 
 
+import api.m2.movements.application.category.WorkspaceCategoryMapper
 import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
@@ -8,7 +9,6 @@ import api.m2.movements.domain.movements.Movement
 
 import api.m2.movements.domain.movements.MovementType
 import api.m2.movements.shared.exception.PermissionDeniedException
-import api.m2.movements.application.category.CategoryMapper
 import api.m2.movements.application.currencies.CurrencyMapper
 import api.m2.movements.application.movements.MovementMapper
 import api.m2.movements.application.movements.MovementMapperImpl
@@ -16,7 +16,6 @@ import api.m2.movements.dto.movements.MovementRecord
 import api.m2.movements.dto.movements.MovementToAdd
 import api.m2.movements.dto.identity.WorkspaceBaseRecord
 import api.m2.movements.domain.movements.MovementRepository
-import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.movements.MovementAddService
 import api.m2.movements.application.movements.MovementFactory
 import api.m2.movements.application.movements.MovementItemService
@@ -39,13 +38,12 @@ class MovementAddServiceTest extends Specification {
     ApplicationEventPublisher eventPublisher = Mock(ApplicationEventPublisher)
     WorkspaceQueryService workspaceQueryService = Mock(WorkspaceQueryService)
     UserService userService = Mock(UserService)
-    WorkspaceCategoryRepository workspaceCategoryRepository = Mock(WorkspaceCategoryRepository)
 
     MovementAddService service
 
     def setup() {
         movementMapper = new MovementMapperImpl()
-        ReflectionTestUtils.setField(movementMapper, "categoryMapper", Mappers.getMapper(CategoryMapper))
+        ReflectionTestUtils.setField(movementMapper, "workspaceCategoryMapper", Mappers.getMapper(WorkspaceCategoryMapper))
         ReflectionTestUtils.setField(movementMapper, "currencyMapper", Mappers.getMapper(CurrencyMapper))
 
         service = new MovementAddService(
@@ -53,10 +51,8 @@ class MovementAddServiceTest extends Specification {
                 movementFactory,
                 movementItemService,
                 eventPublisher,
-                new MovementRecordAssembler(movementMapper, Mappers.getMapper(CategoryMapper),
-                        workspaceCategoryRepository, workspaceQueryService, userService)
+                new MovementRecordAssembler(movementMapper, workspaceQueryService, userService)
         )
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(_ as Long) >> []
         workspaceQueryService.findWorkspaceNameById(_ as Long) >> "Familia"
         userService.getUserNamesByIds(_ as List<Long>) >> [:]
         movementItemService.getItems(_ as Long) >> []
@@ -70,7 +66,7 @@ class MovementAddServiceTest extends Specification {
                 .date(LocalDate.now())
                 .type(MovementType.DEBITO)
                 .workspaceId(workspaceId)
-                .categories([Category.builder().description("HOGAR").build()] as Set)
+                .categories([WorkspaceCategory.builder().category(Category.builder().description("HOGAR").build()).build()] as Set)
                 .currency(Currency.builder().id(1L).symbol("ARS").build())
                 .ownerId(10L)
                 .build()
@@ -79,17 +75,13 @@ class MovementAddServiceTest extends Specification {
 
     def buildMovementWithCategory(Long workspaceId) {
         def movement = buildMovement(workspaceId)
-        movement.categories = [Category.builder().id(7L).description("HOGAR").build()] as Set
-        return movement
-    }
-
-    def workspaceCategoryFor(Movement movement) {
-        return WorkspaceCategory.builder()
-                .workspaceId(movement.workspaceId)
-                .category(movement.categories.first())
+        movement.categories = [WorkspaceCategory.builder()
+                .id(7L)
+                .category(Category.builder().id(7L).description("HOGAR").build())
                 .iconName("ShoppingCartOutlined")
                 .iconColor("#ff0000")
-                .build()
+                .build()] as Set
+        return movement
     }
 
     def "saveMovement - should verify membership and save movement"() {
@@ -205,35 +197,12 @@ class MovementAddServiceTest extends Specification {
         def result = service.saveMovement(dto)
 
         then:
-        1 * workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> [workspaceCategoryFor(movement)]
         1 * eventPublisher.publishEvent({
             it.categories().first().iconName() == "ShoppingCartOutlined" &&
                     it.categories().first().iconColor() == "#ff0000"
         })
         result.categories().first().iconName() == "ShoppingCartOutlined"
         result.categories().first().isActive()
-    }
-
-    def "saveMovement - should fall back to the default icon when the category has no workspace row"() {
-        given:
-        def dto = MovementToAdd.builder()
-                .amount(new BigDecimal("500.00"))
-                .date(LocalDate.now())
-                .description("Supermercado")
-                .categories(["HOGAR"])
-                .type("GASTO")
-                .currency("ARS")
-                .build()
-        def movement = buildMovementWithCategory(1L)
-        movementFactory.create(_ as MovementToAdd) >> movement
-        movementRepository.save(movement) >> movement
-
-        when:
-        def result = service.saveMovement(dto)
-
-        then:
-        result.categories().first().iconName() == "QuestionOutlined"
-        result.categories().first().iconColor() == "#d9d9d9"
     }
 
     def "saveMovement - should throw PermissionDeniedException when user is not a member of the workspace"() {
@@ -303,7 +272,6 @@ class MovementAddServiceTest extends Specification {
         def result = service.saveSystemMovement(dto, 1L, 10L)
 
         then:
-        1 * workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> [workspaceCategoryFor(movement)]
         result.categories().first().iconName() == "ShoppingCartOutlined"
         result.categories().first().iconColor() == "#ff0000"
     }

@@ -29,7 +29,7 @@ public interface MovementJpaRepository extends JpaRepository<Movement, Long> {
       AND (:#{#filter.bank} IS NULL OR g.bank.description IN :#{#filter.bank})
       AND (:#{#filter.type} IS NULL OR g.type IN :#{#filter.type})
       AND (:#{#filter.categories} IS NULL OR EXISTS (
-          SELECT 1 FROM g.categories gc WHERE gc.description IN :#{#filter.categories}
+          SELECT 1 FROM g.categories gc WHERE gc.category.description IN :#{#filter.categories}
       ))
       AND (:#{#filter.description} IS NULL
           OR LOWER(g.description) LIKE LOWER(CONCAT('%', :#{#filter.description}, '%'))
@@ -125,7 +125,7 @@ public interface MovementJpaRepository extends JpaRepository<Movement, Long> {
 
     @Query("""
     SELECT DISTINCT m FROM Movement m JOIN m.categories c
-    WHERE m.workspaceId = :workspaceId AND c.description = :categoryDescription
+    WHERE m.workspaceId = :workspaceId AND c.category.description = :categoryDescription
     """)
     List<Movement> findByWorkspaceIdAndCategoryDescription(@Param("workspaceId") Long workspaceId,
                                                           @Param("categoryDescription") String categoryDescription);

@@ -16,7 +16,7 @@ public interface BudgetJpaRepository extends JpaRepository<Budget, Long> {
             JOIN FETCH b.category c
             JOIN FETCH b.currency cur
             WHERE b.workspaceId = :workspaceId
-              AND c.description = :categoryDescription
+              AND c.category.description = :categoryDescription
               AND cur.symbol = :currencySymbol
             """)
     Optional<Budget> findByWorkspaceCategoryDescriptionAndCurrency(
@@ -57,7 +57,8 @@ public interface BudgetJpaRepository extends JpaRepository<Budget, Long> {
             SELECT COALESCE(SUM(CASE WHEN m.type = 'REINTEGRO' THEN -m.amount ELSE m.amount END), 0)
             FROM movements m
             INNER JOIN movement_categories mc ON mc.movement_id = m.id
-            INNER JOIN category ca ON mc.category_id = ca.id
+            INNER JOIN workspace_categories wc ON mc.workspace_category_id = wc.id
+            INNER JOIN category ca ON wc.category_id = ca.id
             INNER JOIN currency c  ON m.currency_id  = c.id
             WHERE m.workspace_id   = :workspaceId
               AND ca.description = :categoryDescription
@@ -78,7 +79,8 @@ public interface BudgetJpaRepository extends JpaRepository<Budget, Long> {
             SELECT COALESCE(SUM(CASE WHEN m.type = 'REINTEGRO' THEN -m.amount ELSE m.amount END), 0)
             FROM movements m
             INNER JOIN movement_categories mc ON mc.movement_id = m.id
-            INNER JOIN category ca ON mc.category_id = ca.id
+            INNER JOIN workspace_categories wc ON mc.workspace_category_id = wc.id
+            INNER JOIN category ca ON wc.category_id = ca.id
             INNER JOIN currency c  ON m.currency_id  = c.id
             WHERE m.workspace_id   = :workspaceId
               AND ca.description = :categoryDescription

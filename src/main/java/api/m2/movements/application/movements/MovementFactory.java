@@ -1,5 +1,8 @@
 package api.m2.movements.application.movements;
 
+import api.m2.movements.dto.category.CategoryUpdateRecord;
+import java.util.stream.Collectors;
+import java.util.List;
 import api.m2.movements.domain.movements.Movement;
 import api.m2.movements.domain.movements.MovementType;
 import api.m2.movements.shared.exception.EntityNotFoundException;
@@ -89,8 +92,8 @@ public class MovementFactory {
         if (dto.currency() != null) {
             movement.setCurrency(currencyResolver.resolve(dto.currency(), movement.getWorkspaceId()));
         }
-        if (dto.categories() != null) {
-            movement.setCategories(new HashSet<>(categoryResolver.resolveAll(dto.categories())));
+        if (dto.categories() != null && !this.keepsCategories(dto.categories(), movement)) {
+            movement.setCategories(new HashSet<>(categoryResolver.resolveAll(dto.categories(), movement.getWorkspaceId())));
         }
         if (!StringUtils.isEmpty(dto.bank())) {
             var bank = bankRepository.findByDescription(dto.bank())
@@ -98,5 +101,14 @@ public class MovementFactory {
             movement.setBank(bank);
         }
     }
-}
 
+    private boolean keepsCategories(List<CategoryUpdateRecord> requested, Movement movement) {
+        var current = movement.getCategories().stream()
+                .map(category -> category.getDescription().toUpperCase())
+                .collect(Collectors.toSet());
+        return requested.stream()
+                .map(category -> category.description().trim().toUpperCase())
+                .collect(Collectors.toSet())
+                .equals(current);
+    }
+}

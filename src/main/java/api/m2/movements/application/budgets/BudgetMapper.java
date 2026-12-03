@@ -1,14 +1,12 @@
 package api.m2.movements.application.budgets;
 
 import api.m2.movements.domain.budgets.Budget;
-import api.m2.movements.domain.category.Category;
 import api.m2.movements.domain.currencies.Currency;
 import api.m2.movements.shared.exception.EntityNotFoundException;
 import api.m2.movements.dto.budgets.BudgetToAdd;
 import api.m2.movements.dto.budgets.BudgetRecord;
 import api.m2.movements.dto.category.CategoryRecord;
 import api.m2.movements.dto.currencies.CurrencyRecord;
-import api.m2.movements.domain.category.CategoryRepository;
 import api.m2.movements.domain.currencies.CurrencyRepository;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
@@ -21,25 +19,15 @@ import java.math.BigDecimal;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface BudgetMapper {
 
-    @Mapping(target = "category", source = "category", qualifiedByName = "mapCategory")
+    @Mapping(target = "category", ignore = true)
     @Mapping(target = "currency", source = "currency", qualifiedByName = "mapCurrency")
     @Mapping(target = "workspaceId", ignore = true)
     Budget toEntity(BudgetToAdd budgetToAdd,
-                    @Context CategoryRepository categoryRepository,
                     @Context CurrencyRepository currencyRepository);
 
     @Mapping(target = "spent", expression = "java(java.math.BigDecimal.ZERO)")
     @Mapping(target = "percentage", expression = "java(java.math.BigDecimal.ZERO)")
     BudgetRecord toRecord(Budget budget);
-
-    @Named("mapCategory")
-    default Category mapCategory(String categoryName, @Context CategoryRepository categoryRepository) {
-        if (categoryName == null) {
-            return null;
-        }
-        return categoryRepository.findByDescription(categoryName)
-                .orElseThrow(() -> new EntityNotFoundException("Categoría no encontrada: " + categoryName));
-    }
 
     @Named("mapCurrency")
     default Currency mapCurrency(String symbol, @Context CurrencyRepository currencyRepository) {

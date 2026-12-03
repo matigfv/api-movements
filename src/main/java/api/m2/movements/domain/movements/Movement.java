@@ -1,9 +1,9 @@
 package api.m2.movements.domain.movements;
 
+import api.m2.movements.domain.category.WorkspaceCategory;
 import api.m2.movements.domain.shared.WorkspaceScoped;
 
 import api.m2.movements.domain.banks.Bank;
-import api.m2.movements.domain.category.Category;
 import api.m2.movements.domain.currencies.Currency;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -64,10 +64,10 @@ public class Movement implements WorkspaceScoped {
     @JoinTable(
             name = "movement_categories",
             joinColumns = @JoinColumn(name = "movement_id"),
-            inverseJoinColumns = @JoinColumn(name = "category_id")
+            inverseJoinColumns = @JoinColumn(name = "workspace_category_id")
     )
     @Builder.Default
-    private Set<Category> categories = new HashSet<>();
+    private Set<WorkspaceCategory> categories = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "currency_id")

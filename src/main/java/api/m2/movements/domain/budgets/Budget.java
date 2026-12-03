@@ -1,8 +1,8 @@
 package api.m2.movements.domain.budgets;
 
+import api.m2.movements.domain.category.WorkspaceCategory;
 import api.m2.movements.domain.shared.WorkspaceScoped;
 
-import api.m2.movements.domain.category.Category;
 import api.m2.movements.domain.currencies.Currency;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -26,7 +26,7 @@ import java.math.BigDecimal;
 
 @Entity
 @Table(uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"workspace_id", "category_id", "currency_id"})
+        @UniqueConstraint(columnNames = {"workspace_id", "workspace_category_id", "currency_id"})
 })
 @Getter
 @Setter
@@ -45,8 +45,8 @@ public class Budget implements WorkspaceScoped {
     private Long workspaceId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
-    private Category category;
+    @JoinColumn(name = "workspace_category_id")
+    private WorkspaceCategory category;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "currency_id", nullable = false)

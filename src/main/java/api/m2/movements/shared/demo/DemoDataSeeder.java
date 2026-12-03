@@ -77,10 +77,12 @@ public class DemoDataSeeder implements ApplicationRunner {
 
         Currency currency = findOrCreateCurrency();
         Bank bank = findOrCreateBank();
-        List<Category> categories = EXPENSE_CATEGORIES.stream().map(this::findOrCreateCategory).toList();
+        List<WorkspaceCategory> categories = EXPENSE_CATEGORIES.stream()
+                .map(this::findOrCreateCategory)
+                .map(this::ensureWorkspaceCategory)
+                .toList();
 
         ensureWorkspaceCurrency(currency);
-        categories.forEach(this::ensureWorkspaceCategory);
 
         int movementsCreated = seedMovements(currency, bank, categories);
         int incomesCreated = seedRecurringIncome(currency, bank);
@@ -119,8 +121,8 @@ public class DemoDataSeeder implements ApplicationRunner {
                         .build()));
     }
 
-    private void ensureWorkspaceCategory(Category category) {
-        workspaceCategoryRepository.findByWorkspaceIdAndCategoryId(DEMO_WORKSPACE_ID, category.getId())
+    private WorkspaceCategory ensureWorkspaceCategory(Category category) {
+        return workspaceCategoryRepository.findByWorkspaceIdAndCategoryId(DEMO_WORKSPACE_ID, category.getId())
                 .orElseGet(() -> workspaceCategoryRepository.save(WorkspaceCategory.builder()
                         .workspaceId(DEMO_WORKSPACE_ID)
                         .category(category)
@@ -128,7 +130,7 @@ public class DemoDataSeeder implements ApplicationRunner {
                         .build()));
     }
 
-    private int seedMovements(Currency currency, Bank bank, List<Category> categories) {
+    private int seedMovements(Currency currency, Bank bank, List<WorkspaceCategory> categories) {
         YearMonth currentMonth = YearMonth.from(LocalDate.now());
         BigDecimal[] baseAmounts = {
                 new BigDecimal("45000.00"), new BigDecimal("18000.00"), new BigDecimal("12000.00"),
@@ -139,7 +141,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         for (int monthsAgo = SEED_MONTHS - 1; monthsAgo >= 0; monthsAgo--) {
             YearMonth yearMonth = currentMonth.minusMonths(monthsAgo);
             for (int i = 0; i < categories.size(); i++) {
-                Category category = categories.get(i);
+                WorkspaceCategory category = categories.get(i);
                 BigDecimal amount = baseAmounts[i % baseAmounts.length]
                         .add(BigDecimal.valueOf((i + monthsAgo) * AMOUNT_VARIATION_STEP));
                 int day = Math.min(FIRST_MOVEMENT_DAY + i * DAY_STEP_PER_CATEGORY, yearMonth.lengthOfMonth());
@@ -179,9 +181,9 @@ public class DemoDataSeeder implements ApplicationRunner {
         return created;
     }
 
-    private void seedBudgets(Currency currency, List<Category> categories) {
-        Category supermercado = categories.get(0);
-        Category transporte = categories.get(1);
+    private void seedBudgets(Currency currency, List<WorkspaceCategory> categories) {
+        WorkspaceCategory supermercado = categories.get(0);
+        WorkspaceCategory transporte = categories.get(1);
 
         budgetRepository.save(Budget.builder()
                 .workspaceId(DEMO_WORKSPACE_ID)

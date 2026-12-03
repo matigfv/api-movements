@@ -1,6 +1,6 @@
 package api.m2.movements.application.category.rules;
 
-import api.m2.movements.domain.category.Category;
+import api.m2.movements.domain.category.WorkspaceCategory;
 import api.m2.movements.domain.category.CategoryRule;
 import api.m2.movements.domain.movements.Movement;
 import api.m2.movements.domain.category.DefaultCategory;
@@ -49,7 +49,7 @@ public class CategoryRuleService {
     }
 
     @Transactional
-    public void learn(Long workspaceId, String description, Category category) {
+    public void learn(Long workspaceId, String description, WorkspaceCategory category) {
         var key = normalizer.keyOf(description);
         if (key.isEmpty() || this.isUncategorized(category)) {
             return;
@@ -67,7 +67,7 @@ public class CategoryRuleService {
     }
 
     @Transactional
-    public int applyToUncategorized(Long workspaceId, String description, Category category) {
+    public int applyToUncategorized(Long workspaceId, String description, WorkspaceCategory category) {
         var key = normalizer.keyOf(description);
         if (key.isEmpty() || this.isUncategorized(category)) {
             return 0;
@@ -84,7 +84,7 @@ public class CategoryRuleService {
     }
 
     private void bootstrapFromHistory(Long workspaceId) {
-        Map<String, Map<Category, Integer>> votes = new HashMap<>();
+        Map<String, Map<WorkspaceCategory, Integer>> votes = new HashMap<>();
         for (Movement movement : movementRepository.findByWorkspaceIdWithCategories(workspaceId)) {
             this.singleRealCategory(movement).ifPresent(category -> {
                 var key = normalizer.keyOf(movement.getDescription());
@@ -110,12 +110,12 @@ public class CategoryRuleService {
         log.info("Reglas de categoría iniciales para workspace={}: {}", workspaceId, rules.size());
     }
 
-    private Optional<Category> singleRealCategory(Movement movement) {
+    private Optional<WorkspaceCategory> singleRealCategory(Movement movement) {
         var real = movement.getCategories().stream().filter(category -> !this.isUncategorized(category)).toList();
         return real.size() == 1 ? Optional.of(real.getFirst()) : Optional.empty();
     }
 
-    private CategoryRule reinforce(CategoryRule rule, Category category) {
+    private CategoryRule reinforce(CategoryRule rule, WorkspaceCategory category) {
         if (rule.getCategory().getId().equals(category.getId())) {
             rule.setHits(rule.getHits() + 1);
         } else {
@@ -125,7 +125,7 @@ public class CategoryRuleService {
         return rule;
     }
 
-    private boolean isUncategorized(Category category) {
+    private boolean isUncategorized(WorkspaceCategory category) {
         return UNCATEGORIZED.equals(category.getDescription());
     }
 }

@@ -38,7 +38,7 @@ public class WorkspaceCategory {
 
     private Long workspaceId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
@@ -55,4 +55,12 @@ public class WorkspaceCategory {
     @Column(name = "icon_color", nullable = false)
     @Builder.Default
     private String iconColor = "#d9d9d9";
+
+    public String getDescription() {
+        return this.category.getDescription();
+    }
+
+    public boolean isDeletable() {
+        return this.category.isDeletable();
+    }
 }

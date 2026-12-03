@@ -1,5 +1,6 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.category.CategoryRule
 import api.m2.movements.domain.movements.Movement
@@ -15,19 +16,19 @@ class CategoryRuleServiceTest extends Specification {
     MovementRepository movementRepository = Mock(MovementRepository)
     CategoryRuleService service
 
-    Category uncategorized = Category.builder().id(1L).description("SIN CATEGORIA").build()
-    Category supermercado = Category.builder().id(5L).description("SUPERMERCADO").build()
-    Category hogar = Category.builder().id(2L).description("HOGAR").build()
+    WorkspaceCategory uncategorized = WorkspaceCategory.builder().id(1L).category(Category.builder().id(1L).description("SIN CATEGORIA").build()).build()
+    WorkspaceCategory supermercado = WorkspaceCategory.builder().id(5L).category(Category.builder().id(5L).description("SUPERMERCADO").build()).build()
+    WorkspaceCategory hogar = WorkspaceCategory.builder().id(2L).category(Category.builder().id(2L).description("HOGAR").build()).build()
 
     def setup() {
         service = new CategoryRuleService(categoryRuleRepository, movementRepository, new MerchantKeyNormalizer())
     }
 
-    def movement(String description, Category... categories) {
+    def movement(String description, WorkspaceCategory... categories) {
         Movement.builder().description(description).workspaceId(1L).categories(categories as Set).build()
     }
 
-    def rule(String key, Category category, int hits = 1) {
+    def rule(String key, WorkspaceCategory category, int hits = 1) {
         CategoryRule.builder().workspaceId(1L).merchantKey(key).category(category).hits(hits).build()
     }
 

@@ -1,7 +1,7 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.banks.Bank
-import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.domain.movements.Movement
 
@@ -73,7 +73,7 @@ class MovementFactoryTest extends Specification {
                 .build()
 
         def movement = Movement.builder().build()
-        def category = Stub(Category) { getId() >> 1L }
+        def category = Stub(WorkspaceCategory) { getId() >> 1L }
         def currency = Stub(Currency) { getSymbol() >> "USD" }
         def bank = Stub(Bank) { getId() >> 5L }
 
@@ -109,7 +109,7 @@ class MovementFactoryTest extends Specification {
                 .build()
 
         def movement = Movement.builder().build()
-        def category = Stub(Category)
+        def category = Stub(WorkspaceCategory)
         def currency = Stub(Currency) { getSymbol() >> "EUR" }
 
         movementMapper.toEntity(dto) >> movement
@@ -139,7 +139,7 @@ class MovementFactoryTest extends Specification {
                 .build()
 
         def movement = Movement.builder().build()
-        def category = Stub(Category)
+        def category = Stub(WorkspaceCategory)
         def currency = Stub(Currency) { getSymbol() >> "EUR" }
 
         movementMapper.toEntity(dto) >> movement
@@ -172,7 +172,7 @@ class MovementFactoryTest extends Specification {
                 .build()
 
         def movement = Movement.builder().build()
-        def category = Stub(Category)
+        def category = Stub(WorkspaceCategory)
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
 
         movementMapper.toEntity(dto) >> movement
@@ -205,7 +205,7 @@ class MovementFactoryTest extends Specification {
                 .build()
 
         def movement = Movement.builder().build()
-        def category = Stub(Category)
+        def category = Stub(WorkspaceCategory)
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
 
         movementMapper.toEntity(dto) >> movement
@@ -236,7 +236,7 @@ class MovementFactoryTest extends Specification {
                 .build()
 
         def movement = Movement.builder().build()
-        def category = Stub(Category)
+        def category = Stub(WorkspaceCategory)
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
 
         movementMapper.toEntity(dto) >> movement
@@ -266,7 +266,7 @@ class MovementFactoryTest extends Specification {
                 .build()
 
         def movement = Movement.builder().build()
-        def category = Stub(Category)
+        def category = Stub(WorkspaceCategory)
         def currency = Stub(Currency) { getSymbol() >> "USD" }
 
         movementMapper.toEntity(dto) >> movement
@@ -302,12 +302,12 @@ class MovementFactoryTest extends Specification {
 
     def "applyUpdates - should update categories when provided"() {
         given:
-        def newCategory = Stub(Category) { getDescription() >> "TRANSPORTE" }
+        def newCategory = Stub(WorkspaceCategory) { getDescription() >> "TRANSPORTE" }
         def categoryUpdateRecord = CategoryUpdateRecord.builder().id(5L).description("TRANSPORTE").build()
         def dto = MovementToUpdate.builder().categories([categoryUpdateRecord]).build()
-        def movement = Movement.builder().build()
+        def movement = Movement.builder().workspaceId(1L).build()
 
-        categoryResolver.resolveAll([categoryUpdateRecord]) >> [newCategory]
+        categoryResolver.resolveAll([categoryUpdateRecord], 1L) >> [newCategory]
 
         when:
         factory.applyUpdates(dto, movement)
@@ -316,10 +316,27 @@ class MovementFactoryTest extends Specification {
         movement.categories == [newCategory] as Set
     }
 
+    def "applyUpdates - should not resolve again the categories the movement already has"() {
+        given:
+        def current = Stub(WorkspaceCategory) { getDescription() >> "HOGAR" }
+        def dto = MovementToUpdate.builder()
+                .categories([CategoryUpdateRecord.builder().description("hogar ").build()])
+                .build()
+        def movement = Movement.builder().workspaceId(1L).build()
+        movement.setCategories([current] as Set)
+
+        when:
+        factory.applyUpdates(dto, movement)
+
+        then:
+        movement.categories == [current] as Set
+        0 * categoryResolver.resolveAll(_ as List, _ as Long)
+    }
+
     def "applyUpdates - should not update when fields are null"() {
         given:
         def existingCurrency = Stub(Currency) { getSymbol() >> "USD" }
-        def existingCategory = Stub(Category) { getDescription() >> "HOGAR" }
+        def existingCategory = Stub(WorkspaceCategory) { getDescription() >> "HOGAR" }
         def dto = MovementToUpdate.builder().build()
         def movement = Movement.builder().build()
         movement.setCurrency(existingCurrency)
@@ -332,7 +349,7 @@ class MovementFactoryTest extends Specification {
         movement.currency == existingCurrency
         movement.categories == [existingCategory] as Set
         0 * currencyResolver.resolve(_ as String, _ as Long)
-        0 * categoryResolver.resolveAll(_ as List)
+        0 * categoryResolver.resolveAll(_ as List, _ as Long)
     }
 
 }

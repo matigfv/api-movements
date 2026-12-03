@@ -99,14 +99,14 @@ infrastructure/movements/datasource/jpa/MovementJpaRepository  ← Spring Data (
 
 | Entity | Campos relevantes | Relaciones / notas |
 |---|---|---|
-| `Movement` | `amount`, `date`, `type`, `description`, `cuotaActual/Total`, `creditCycle`, `cashDate` (columna generada) | `ownerId`, `workspaceId`, `categories`, `currency`, `bank` |
+| `Movement` | `amount`, `date`, `type`, `description`, `cuotaActual/Total`, `creditCycle`, `cashDate` (columna generada) | `ownerId`, `workspaceId`, `categories` (`WorkspaceCategory`), `currency`, `bank` |
 | `MovementItem` | desglose de un movimiento (descripción, cantidad, unidad, precio por línea) | `movementId` |
 | `Income` | `amount` (ingreso recurrente fijo) | `userId`, `workspaceId`, `bank`, `currency` |
 | `Subscription` | `description`, `amount`, `lastPayment`, `@Transient isPaid()` | `ownerId`, `workspaceId`, `currency` |
 | `Budget` | `amount`, `month`, `year` (nulos = recurrente / anual) | `workspaceId`, `category`, `currency` |
 | `Goal` | meta de ahorro con aportes | `workspaceId` |
 | `Badge`, `UserStreak` | gamificación | `userId`, `workspaceId` |
-| `Category`, `CategoryRule`, `WorkspaceCategory` | catálogo global + reglas de autocategorización + activación/ícono por workspace | |
+| `Category`, `CategoryRule`, `WorkspaceCategory` | catálogo global de nombres (inmutables) + reglas de autocategorización + categoría por workspace (activa, ícono, color) | `Movement`, `Budget`, `CategoryRule` y `Badge` referencian `WorkspaceCategory`. Renombrar repunta `WorkspaceCategory.category`; borrar desactiva |
 | `Currency`, `WorkspaceCurrency` | catálogo global + monedas habilitadas por workspace | |
 | `Bank`, `UserBank` | catálogo + bancos del usuario | |
 | `UserSetting` | `settingKey: UserSettingKey`, `settingValue: Long` | `userId` |

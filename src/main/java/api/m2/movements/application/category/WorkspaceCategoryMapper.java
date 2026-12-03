@@ -1,5 +1,6 @@
 package api.m2.movements.application.category;
 
+import java.util.Set;
 import api.m2.movements.domain.category.WorkspaceCategory;
 import api.m2.movements.dto.category.CategoryRecord;
 import org.mapstruct.Mapper;
@@ -20,4 +21,6 @@ public interface WorkspaceCategoryMapper {
     CategoryRecord toRecord(WorkspaceCategory workspaceCategory);
 
     List<CategoryRecord> toRecordList(List<WorkspaceCategory> workspaceCategories);
+
+    List<CategoryRecord> toRecords(Set<WorkspaceCategory> workspaceCategories);
 }

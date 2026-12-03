@@ -1,7 +1,7 @@
 package api.m2.movements.application.movements;
 
+import api.m2.movements.domain.category.WorkspaceCategory;
 import api.m2.movements.shared.membership.RequiresMembership;
-import api.m2.movements.domain.category.Category;
 import api.m2.movements.domain.movements.Movement;
 import api.m2.movements.domain.category.DefaultCategory;
 import api.m2.movements.shared.membership.MembershipDomain;
@@ -65,6 +65,6 @@ public class MovementUpdateService {
     }
 
     private Set<Long> categoryIds(Movement movement) {
-        return movement.getCategories().stream().map(Category::getId).collect(Collectors.toSet());
+        return movement.getCategories().stream().map(WorkspaceCategory::getId).collect(Collectors.toSet());
     }
 }

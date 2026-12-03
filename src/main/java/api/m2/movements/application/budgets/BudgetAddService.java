@@ -1,5 +1,7 @@
 package api.m2.movements.application.budgets;
 
+import api.m2.movements.application.category.WorkspaceCategoryAssociationService;
+import api.m2.movements.domain.category.WorkspaceCategory;
 import api.m2.movements.shared.membership.RequiresMembership;
 import api.m2.movements.shared.membership.MembershipDomain;
 import api.m2.movements.shared.exception.EntityNotFoundException;
@@ -24,6 +26,7 @@ public class BudgetAddService {
     private final BudgetRepository budgetRepository;
     private final BudgetMapper budgetMapper;
     private final CategoryRepository categoryRepository;
+    private final WorkspaceCategoryAssociationService associationService;
     private final CurrencyRepository currencyRepository;
     private final WorkspaceCurrencyService workspaceCurrencyService;
     private final WorkspaceContextService workspaceContextService;
@@ -31,7 +34,8 @@ public class BudgetAddService {
     @Transactional
     public void save(@Valid BudgetToAdd dto) {
         var workspaceId = workspaceContextService.getActiveWritableWorkspaceId();
-        var budget = budgetMapper.toEntity(dto, categoryRepository, currencyRepository);
+        var budget = budgetMapper.toEntity(dto, currencyRepository);
+        budget.setCategory(this.resolveCategory(dto.category(), workspaceId));
         budget.setWorkspaceId(workspaceId);
         workspaceCurrencyService.ensureCurrencyInWorkspace(workspaceId, budget.getCurrency());
         budgetRepository.save(budget);
@@ -55,5 +59,14 @@ public class BudgetAddService {
             throw new EntityNotFoundException("Presupuesto no encontrado: " + id);
         }
         budgetRepository.deleteById(id);
+    }
+
+    private WorkspaceCategory resolveCategory(String description, Long workspaceId) {
+        if (description == null) {
+            return null;
+        }
+        var category = categoryRepository.findByDescription(description)
+                .orElseThrow(() -> new EntityNotFoundException("Categoría no encontrada: " + description));
+        return associationService.ensureCategoryInWorkspace(workspaceId, category);
     }
 }

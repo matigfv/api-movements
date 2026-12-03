@@ -1,5 +1,6 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.application.category.CategoryAddService
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.shared.exception.BusinessException
@@ -9,7 +10,6 @@ import api.m2.movements.application.category.WorkspaceCategoryMapper
 import api.m2.movements.dto.category.CategoryPatchRequest
 import api.m2.movements.dto.category.CategoryRecord
 import api.m2.movements.event.category.CategoryUpdatedEvent
-import api.m2.movements.domain.category.CategoryRepository
 import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.category.WorkspaceCategoryAssociationService
 import api.m2.movements.application.category.WorkspaceCategoryService
@@ -23,7 +23,7 @@ class WorkspaceCategoryServiceTest extends Specification {
     WorkspaceCategoryAssociationService associationService = Mock(WorkspaceCategoryAssociationService)
     WorkspaceCategoryMapper workspaceCategoryMapper = Mock(WorkspaceCategoryMapper)
     WorkspaceContextService workspaceContextService = Mock(WorkspaceContextService)
-    CategoryRepository categoryRepository = Mock(CategoryRepository)
+    CategoryAddService categoryAddService = Mock(CategoryAddService)
     ApplicationEventPublisher eventPublisher = Mock(ApplicationEventPublisher)
 
     WorkspaceCategoryService service
@@ -34,7 +34,7 @@ class WorkspaceCategoryServiceTest extends Specification {
                 associationService,
                 workspaceCategoryMapper,
                 workspaceContextService,
-                categoryRepository,
+                categoryAddService,
                 eventPublisher
         )
     }
@@ -79,7 +79,7 @@ class WorkspaceCategoryServiceTest extends Specification {
         def workspaceId = 1L
         def workspaceCategoryId = 10L
         def category = Stub(Category) { isDeletable() >> true }
-        def workspaceCategory = Stub(WorkspaceCategory) {
+        def workspaceCategory = Mock(WorkspaceCategory) {
             getWorkspaceId() >> workspaceId
             getCategory() >> category
         }
@@ -91,7 +91,8 @@ class WorkspaceCategoryServiceTest extends Specification {
         service.deleteCategory(workspaceCategoryId)
 
         then:
-        1 * workspaceCategoryRepository.delete(workspaceCategory)
+        1 * workspaceCategory.setActive(false)
+        1 * workspaceCategoryRepository.save(workspaceCategory)
     }
 
     def "deleteCategory - should throw EntityNotFoundException when category not found"() {
@@ -147,47 +148,115 @@ class WorkspaceCategoryServiceTest extends Specification {
         thrown(BusinessException)
     }
 
-    def "updateCategory - should update all fields successfully"() {
+    def workspaceCategory(Long id, Long categoryId, String description, boolean active = true) {
+        WorkspaceCategory.builder()
+                .id(id)
+                .workspaceId(10L)
+                .isActive(active)
+                .category(Category.builder().id(categoryId).description(description).build())
+                .build()
+    }
+
+    def "updateCategory - should point the workspace category to the new name without touching the shared category"() {
         given:
-        def categoryId = 1L
-        def workspaceId = 10L
+        def current = workspaceCategory(1L, 5L, "COMIDA")
+        def shared = current.category
+        def target = Category.builder().id(6L).description("ALIMENTOS").build()
         def request = CategoryPatchRequest.builder()
-                .description("Hogar Actualizado")
+                .description("alimentos")
                 .iconName("HomeOutlined")
                 .iconColor("#faad14")
                 .build()
 
-        def category = Mock(Category)
-        def workspaceCategory = Mock(WorkspaceCategory) {
-            getWorkspaceId() >> workspaceId
-            getCategory() >> category
-        }
-        def categoryRecord = CategoryRecord.builder()
-                .id(categoryId)
-                .description("Hogar Actualizado")
-                .isActive(true)
-                .isDeletable(true)
-                .iconName("HomeOutlined")
-                .iconColor("#faad14")
-                .build()
-
-        workspaceContextService.getActiveWritableWorkspaceId() >> workspaceId
-        workspaceCategoryRepository.findById(categoryId) >> Optional.of(workspaceCategory)
-        workspaceCategoryRepository.save(workspaceCategory) >> workspaceCategory
-        workspaceCategoryMapper.toRecord(workspaceCategory) >> categoryRecord
+        workspaceContextService.getActiveWritableWorkspaceId() >> 10L
+        workspaceCategoryRepository.findById(1L) >> Optional.of(current)
+        categoryAddService.addCategory("alimentos") >> target
+        workspaceCategoryRepository.findByWorkspaceIdAndCategoryId(10L, 6L) >> Optional.empty()
 
         when:
-        def result = service.updateCategory(categoryId, request)
+        service.updateCategory(1L, request)
 
         then:
-        1 * category.setDescription("Hogar Actualizado")
-        1 * categoryRepository.save(category)
-        1 * workspaceCategory.setIconName("HomeOutlined")
-        1 * workspaceCategory.setIconColor("#faad14")
+        current.category.is(target)
+        shared.description == "COMIDA"
+        current.iconName == "HomeOutlined"
+        current.iconColor == "#faad14"
+        0 * workspaceCategoryRepository.mergeInto(_ as Long, _ as Long)
+        1 * workspaceCategoryRepository.save(current) >> current
         1 * eventPublisher.publishEvent(_ as CategoryUpdatedEvent)
-        result.description() == "Hogar Actualizado"
-        result.iconName() == "HomeOutlined"
-        result.iconColor() == "#faad14"
+    }
+
+    def "updateCategory - should merge the history of a deleted category with the same name"() {
+        given:
+        def current = workspaceCategory(1L, 5L, "COMIDA")
+        def deleted = workspaceCategory(2L, 6L, "ALIMENTOS", false)
+
+        workspaceContextService.getActiveWritableWorkspaceId() >> 10L
+        workspaceCategoryRepository.findById(1L) >> Optional.of(current)
+        categoryAddService.addCategory("ALIMENTOS") >> deleted.category
+        workspaceCategoryRepository.findByWorkspaceIdAndCategoryId(10L, 6L) >> Optional.of(deleted)
+
+        when:
+        service.updateCategory(1L, CategoryPatchRequest.builder().description("ALIMENTOS").build())
+
+        then:
+        1 * workspaceCategoryRepository.mergeInto(2L, 1L)
+        1 * workspaceCategoryRepository.save(current) >> current
+        current.category.is(deleted.category)
+    }
+
+    def "updateCategory - should reject a name already active in the workspace"() {
+        given:
+        def current = workspaceCategory(1L, 5L, "COMIDA")
+        def existing = workspaceCategory(2L, 6L, "ALIMENTOS")
+
+        workspaceContextService.getActiveWritableWorkspaceId() >> 10L
+        workspaceCategoryRepository.findById(1L) >> Optional.of(current)
+        categoryAddService.addCategory("ALIMENTOS") >> existing.category
+        workspaceCategoryRepository.findByWorkspaceIdAndCategoryId(10L, 6L) >> Optional.of(existing)
+
+        when:
+        service.updateCategory(1L, CategoryPatchRequest.builder().description("ALIMENTOS").build())
+
+        then:
+        thrown(BusinessException)
+        0 * workspaceCategoryRepository.save(_ as WorkspaceCategory)
+        0 * workspaceCategoryRepository.mergeInto(_ as Long, _ as Long)
+    }
+
+    def "updateCategory - should reject renaming #reserved"() {
+        given:
+        def current = workspaceCategory(1L, 5L, reserved)
+
+        workspaceContextService.getActiveWritableWorkspaceId() >> 10L
+        workspaceCategoryRepository.findById(1L) >> Optional.of(current)
+        categoryAddService.addCategory("OTRA") >> Category.builder().id(6L).description("OTRA").build()
+
+        when:
+        service.updateCategory(1L, CategoryPatchRequest.builder().description("OTRA").build())
+
+        then:
+        thrown(BusinessException)
+        0 * workspaceCategoryRepository.save(_ as WorkspaceCategory)
+
+        where:
+        reserved << ["SIN CATEGORIA", "SERVICIOS", "HOGAR"]
+    }
+
+    def "updateCategory - should allow changing the icon of a reserved category when the name is unchanged"() {
+        given:
+        def current = workspaceCategory(1L, 5L, "HOGAR")
+
+        workspaceContextService.getActiveWritableWorkspaceId() >> 10L
+        workspaceCategoryRepository.findById(1L) >> Optional.of(current)
+        categoryAddService.addCategory("hogar") >> current.category
+
+        when:
+        service.updateCategory(1L, CategoryPatchRequest.builder().description("hogar").iconName("HomeOutlined").build())
+
+        then:
+        current.iconName == "HomeOutlined"
+        1 * workspaceCategoryRepository.save(current) >> current
     }
 
     def "updateCategory - should update only iconName when provided"() {
@@ -217,7 +286,7 @@ class WorkspaceCategoryServiceTest extends Specification {
         def result = service.updateCategory(categoryId, request)
 
         then:
-        0 * categoryRepository.save(_)
+        0 * categoryAddService.addCategory(_ as String)
         1 * workspaceCategory.setIconName("CarOutlined")
         0 * workspaceCategory.setIconColor(_)
         1 * eventPublisher.publishEvent(_ as CategoryUpdatedEvent)

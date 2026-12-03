@@ -1,5 +1,6 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.dto.identity.UserMe
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
@@ -43,7 +44,7 @@ class MovementDeleteServiceTest extends Specification {
                 .date(LocalDate.now())
                 .type(MovementType.DEBITO)
                 .workspaceId(workspaceId)
-                .categories([Category.builder().description("HOGAR").build()] as Set)
+                .categories([WorkspaceCategory.builder().category(Category.builder().description("HOGAR").build()).build()] as Set)
                 .currency(Currency.builder().id(1L).symbol("ARS").build())
                 .ownerId(10L)
                 .build()

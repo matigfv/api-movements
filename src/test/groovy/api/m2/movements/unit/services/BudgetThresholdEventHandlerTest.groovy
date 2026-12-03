@@ -1,7 +1,7 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.budgets.Budget
-import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.domain.notifications.NotificationSeverity
 import api.m2.movements.dto.category.CategoryRecord
@@ -46,7 +46,7 @@ class BudgetThresholdEventHandlerTest extends Specification {
     }
 
     def buildBudget(BigDecimal amount, Integer year = null, Integer month = null) {
-        def category = Stub(Category) { getDescription() >> "Comida" }
+        def category = Stub(WorkspaceCategory) { getDescription() >> "Comida" }
         def currency = Stub(Currency) { getSymbol() >> "ARS" }
         return Budget.builder()
                 .id(10L)

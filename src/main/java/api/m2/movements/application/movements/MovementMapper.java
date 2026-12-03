@@ -1,6 +1,6 @@
 package api.m2.movements.application.movements;
 
-import api.m2.movements.application.category.CategoryMapper;
+import api.m2.movements.application.category.WorkspaceCategoryMapper;
 import api.m2.movements.application.currencies.CurrencyMapper;
 
 import api.m2.movements.domain.movements.Movement;
@@ -17,7 +17,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = {CategoryMapper.class,
+@Mapper(componentModel = "spring", uses = {WorkspaceCategoryMapper.class,
         CurrencyMapper.class},
         unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface MovementMapper {

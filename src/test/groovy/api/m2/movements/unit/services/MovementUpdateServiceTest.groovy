@@ -1,12 +1,13 @@
 package api.m2.movements.unit.services
 
+import api.m2.movements.application.category.WorkspaceCategoryMapper
+import api.m2.movements.domain.category.WorkspaceCategory
 import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.currencies.Currency
 import api.m2.movements.domain.movements.Movement
 
 import api.m2.movements.domain.movements.MovementType
 import api.m2.movements.shared.exception.EntityNotFoundException
-import api.m2.movements.application.category.CategoryMapper
 import api.m2.movements.application.currencies.CurrencyMapper
 import api.m2.movements.application.movements.MovementMapper
 import api.m2.movements.application.movements.MovementMapperImpl
@@ -36,7 +37,7 @@ class MovementUpdateServiceTest extends Specification {
 
     def setup() {
         movementMapper = new MovementMapperImpl()
-        ReflectionTestUtils.setField(movementMapper, "categoryMapper", Mappers.getMapper(CategoryMapper))
+        ReflectionTestUtils.setField(movementMapper, "workspaceCategoryMapper", Mappers.getMapper(WorkspaceCategoryMapper))
         ReflectionTestUtils.setField(movementMapper, "currencyMapper", Mappers.getMapper(CurrencyMapper))
 
         service = new MovementUpdateService(
@@ -56,7 +57,7 @@ class MovementUpdateServiceTest extends Specification {
                 .date(LocalDate.now())
                 .type(MovementType.DEBITO)
                 .workspaceId(workspaceId)
-                .categories([Category.builder().description("HOGAR").build()] as Set)
+                .categories([WorkspaceCategory.builder().category(Category.builder().description("HOGAR").build()).build()] as Set)
                 .currency(Currency.builder().id(1L).symbol("ARS").build())
                 .ownerId(10L)
                 .build()
@@ -82,10 +83,10 @@ class MovementUpdateServiceTest extends Specification {
                 .categories([CategoryUpdateRecord.builder().description("SUPERMERCADO").build()])
                 .build()
         def movement = buildMovement(1L)
-        movement.categories = [Category.builder().id(1L).description("SIN CATEGORIA").build()] as Set
+        movement.categories = [WorkspaceCategory.builder().id(1L).category(Category.builder().id(1L).description("SIN CATEGORIA").build()).build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
         movementFactory.applyUpdates(dto, movement) >> {
-            movement.categories = [Category.builder().id(5L).description("SUPERMERCADO").build()] as Set
+            movement.categories = [WorkspaceCategory.builder().id(5L).category(Category.builder().id(5L).description("SUPERMERCADO").build()).build()] as Set
         }
 
         when:
@@ -106,10 +107,10 @@ class MovementUpdateServiceTest extends Specification {
                 .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
                 .build()
         def movement = buildMovement(1L)
-        movement.categories = [Category.builder().id(2L).description("HOGAR").build()] as Set
+        movement.categories = [WorkspaceCategory.builder().id(2L).category(Category.builder().id(2L).description("HOGAR").build()).build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
         movementFactory.applyUpdates(dto, movement) >> {
-            movement.categories = [Category.builder().id(2L).description("HOGAR").build()] as Set
+            movement.categories = [WorkspaceCategory.builder().id(2L).category(Category.builder().id(2L).description("HOGAR").build()).build()] as Set
         }
 
         when:
@@ -125,11 +126,11 @@ class MovementUpdateServiceTest extends Specification {
                 .categories([CategoryUpdateRecord.builder().description("HOGAR").build(), CategoryUpdateRecord.builder().description("SALUD").build()])
                 .build()
         def movement = buildMovement(1L)
-        movement.categories = [Category.builder().id(1L).description("SIN CATEGORIA").build()] as Set
+        movement.categories = [WorkspaceCategory.builder().id(1L).category(Category.builder().id(1L).description("SIN CATEGORIA").build()).build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
         movementFactory.applyUpdates(dto, movement) >> {
-            movement.categories = [Category.builder().id(2L).description("HOGAR").build(),
-                                   Category.builder().id(3L).description("SALUD").build()] as Set
+            movement.categories = [WorkspaceCategory.builder().id(2L).category(Category.builder().id(2L).description("HOGAR").build()).build(),
+                                   WorkspaceCategory.builder().id(3L).category(Category.builder().id(3L).description("SALUD").build()).build()] as Set
         }
 
         when:

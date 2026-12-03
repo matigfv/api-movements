@@ -1,18 +1,13 @@
 package api.m2.movements.unit.services
 
-import api.m2.movements.domain.category.Category
 import api.m2.movements.domain.movements.Movement
-import api.m2.movements.domain.category.WorkspaceCategory
-import api.m2.movements.application.category.CategoryMapper
 import api.m2.movements.application.movements.MovementMapper
 import api.m2.movements.application.movements.MovementSearchMapper
 import api.m2.movements.domain.movements.MovementSearchCriteria
 import org.mapstruct.factory.Mappers
-import api.m2.movements.dto.category.CategoryRecord
 import api.m2.movements.dto.movements.MovementRecord
 import api.m2.movements.dto.movements.MovementSearchFilterRecord
 import api.m2.movements.domain.movements.MovementRepository
-import api.m2.movements.domain.category.WorkspaceCategoryRepository
 import api.m2.movements.application.movements.MovementGetService
 import api.m2.movements.application.movements.MovementRecordAssembler
 import api.m2.movements.application.movements.MovementItemService
@@ -28,9 +23,7 @@ class MovementGetServiceTest extends Specification {
 
     MovementRepository movementRepository = Mock(MovementRepository)
     MovementMapper movementMapper = Mock(MovementMapper)
-    CategoryMapper categoryMapper = Mock(CategoryMapper)
     WorkspaceContextService workspaceContextService = Mock(WorkspaceContextService)
-    WorkspaceCategoryRepository workspaceCategoryRepository = Mock(WorkspaceCategoryRepository)
     WorkspaceQueryService workspaceQueryService = Mock(WorkspaceQueryService)
     UserService userService = Mock(UserService)
     MovementItemService movementItemService = Mock(MovementItemService)
@@ -44,64 +37,11 @@ class MovementGetServiceTest extends Specification {
                 Mappers.getMapper(MovementSearchMapper),
                 workspaceContextService,
                 movementItemService,
-                new MovementRecordAssembler(movementMapper, categoryMapper, workspaceCategoryRepository,
-                        workspaceQueryService, userService)
+                new MovementRecordAssembler(movementMapper, workspaceQueryService, userService)
         )
         workspaceQueryService.findWorkspaceNameById(_ as Long) >> "Familia"
         userService.getUserNamesByIds(_ as List<Long>) >> [:]
         movementItemService.getItemsByMovementIds(_ as List<Long>) >> [:]
-    }
-
-    def "getExpensesBy - should enrich movements with icons from workspace categories"() {
-        given:
-        def filter = MovementSearchFilterRecord.builder().build()
-        def pageable = PageRequest.of(0, 10)
-
-        def category1 = Stub(Category) { getId() >> 1L }
-        def category2 = Stub(Category) { getId() >> 2L }
-
-        def movement1 = Stub(Movement) { getCategories() >> ([category1] as Set) }
-        def movement2 = Stub(Movement) { getCategories() >> ([category2] as Set) }
-
-        def workspaceCategory1 = Stub(WorkspaceCategory) {
-            getCategory() >> category1
-            getIconName() >> "HomeOutlined"
-            getIconColor() >> "#faad14"
-        }
-        def workspaceCategory2 = Stub(WorkspaceCategory) {
-            getCategory() >> category2
-            getIconName() >> "CarOutlined"
-            getIconColor() >> "#1890ff"
-        }
-
-        def baseRecord1 = Stub(MovementRecord) { id() >> 1L }
-        def baseRecord2 = Stub(MovementRecord) { id() >> 2L }
-
-        def enrichedCategory1 = Stub(CategoryRecord) {
-            iconName() >> "HomeOutlined"
-            iconColor() >> "#faad14"
-        }
-        def enrichedCategory2 = Stub(CategoryRecord) {
-            iconName() >> "CarOutlined"
-            iconColor() >> "#1890ff"
-        }
-
-        workspaceContextService.getActiveWorkspaceId() >> 1L
-        movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement1, movement2])
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> [workspaceCategory1, workspaceCategory2]
-
-        movementMapper.toRecord(movement1) >> baseRecord1
-        movementMapper.toRecord(movement2) >> baseRecord2
-
-        when:
-        def result = service.getExpensesBy(filter, pageable)
-
-        then:
-        1 * categoryMapper.toRecordWithIcons(category1, workspaceCategory1) >> enrichedCategory1
-        1 * categoryMapper.toRecordWithIcons(category2, workspaceCategory2) >> enrichedCategory2
-        result.content.size() == 2
-        result.content[0].categories() == [enrichedCategory1]
-        result.content[1].categories() == [enrichedCategory2]
     }
 
     def "getExpensesBy - should enrich movement with owner and workspace metadata"() {
@@ -118,7 +58,6 @@ class MovementGetServiceTest extends Specification {
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement])
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
         movementMapper.toRecord(movement) >> baseRecord
         workspaceQueryService.findWorkspaceNameById(1L) >> "Familia"
 
@@ -146,7 +85,6 @@ class MovementGetServiceTest extends Specification {
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement1, movement2])
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
         movementMapper.toRecord(movement1) >> baseRecord1
         movementMapper.toRecord(movement2) >> baseRecord2
 
@@ -164,7 +102,6 @@ class MovementGetServiceTest extends Specification {
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([])
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
 
         when:
         def result = service.getExpensesBy(filter, pageable)
@@ -183,7 +120,6 @@ class MovementGetServiceTest extends Specification {
 
         workspaceContextService.getActiveWorkspaceId() >> 1L
         movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement])
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
         movementMapper.toRecord(movement) >> baseRecord
 
         when:
@@ -192,35 +128,5 @@ class MovementGetServiceTest extends Specification {
         then:
         result.content.size() == 1
         result.content[0].categories().isEmpty()
-        0 * categoryMapper.toRecordWithIcons(_, _)
-    }
-
-    def "getExpensesBy - should use default icons when category not in workspace"() {
-        given:
-        def filter = MovementSearchFilterRecord.builder().build()
-        def pageable = PageRequest.of(0, 10)
-
-        def category = Stub(Category) { getId() >> 99L }
-        def movement = Stub(Movement) { getCategories() >> ([category] as Set) }
-
-        def baseRecord = Stub(MovementRecord) { id() >> 1L }
-
-        def enrichedCategoryWithDefaults = Stub(CategoryRecord) {
-            iconName() >> "QuestionOutlined"
-            iconColor() >> "#d9d9d9"
-        }
-
-        workspaceContextService.getActiveWorkspaceId() >> 1L
-        movementRepository.getExpenseBy([1L], MovementSearchCriteria.builder().build(), pageable) >> new PageImpl([movement])
-        workspaceCategoryRepository.findByWorkspaceIdAndIsActiveTrue(1L) >> []
-        movementMapper.toRecord(movement) >> baseRecord
-
-        when:
-        def result = service.getExpensesBy(filter, pageable)
-
-        then:
-        1 * categoryMapper.toRecordWithIcons(category, null) >> enrichedCategoryWithDefaults
-        result.content.size() == 1
-        result.content[0].categories() == [enrichedCategoryWithDefaults]
     }
 }

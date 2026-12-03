@@ -44,7 +44,8 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
                         FROM movements g
                         INNER JOIN currency c ON g.currency_id = c.id
                         INNER JOIN movement_categories mc ON mc.movement_id = g.id
-                        INNER JOIN category ca ON mc.category_id = ca.id
+                        INNER JOIN workspace_categories wc ON mc.workspace_category_id = wc.id
+                        INNER JOIN category ca ON wc.category_id = ca.id
                             WHERE YEAR(g.cash_date) = :year AND MONTH(g.cash_date) = :month
                                   AND g.type !="INGRESO"
                                    AND g.workspace_id IN (:groups)
@@ -202,7 +203,8 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
             SELECT ca.description
             FROM movements m
             INNER JOIN movement_categories mc ON mc.movement_id = m.id
-            INNER JOIN category ca ON mc.category_id = ca.id
+            INNER JOIN workspace_categories wc ON mc.workspace_category_id = wc.id
+            INNER JOIN category ca ON wc.category_id = ca.id
             INNER JOIN currency c ON m.currency_id = c.id
             WHERE m.workspace_id = :workspaceId
               AND YEAR(m.cash_date) = :year
@@ -220,7 +222,8 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
                    COALESCE(SUM(CASE WHEN m.type = 'REINTEGRO' THEN -m.amount ELSE m.amount END), 0) AS amount
             FROM movements m
             INNER JOIN movement_categories mc ON mc.movement_id = m.id
-            INNER JOIN category ca ON mc.category_id = ca.id
+            INNER JOIN workspace_categories wc ON mc.workspace_category_id = wc.id
+            INNER JOIN category ca ON wc.category_id = ca.id
             INNER JOIN currency c ON m.currency_id = c.id
             WHERE m.workspace_id = :workspaceId
               AND YEAR(m.cash_date) = :year

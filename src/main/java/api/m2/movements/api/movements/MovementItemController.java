@@ -31,9 +31,9 @@ public class MovementItemController {
     }
 
     @Operation(
-            summary = "Productos ya cargados en desgloses",
-            description = "Descripciones distintas de ítems del workspace, la más reciente primero. "
-                    + "Pensado para autocompletar al cargar un desglose."
+            summary = "Descripciones ya cargadas",
+            description = "Descripciones distintas de movimientos e ítems de desglose del workspace, "
+                    + "la más reciente primero. Pensado para autocompletar al cargar un movimiento."
     )
     @GetMapping("/descriptions")
     public List<String> getKnownDescriptions() {

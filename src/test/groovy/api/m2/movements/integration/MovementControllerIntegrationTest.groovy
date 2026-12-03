@@ -310,4 +310,34 @@ class MovementControllerIntegrationTest extends BaseControllerIntegrationTest {
                 .andExpect(jsonPath('$.content[0].date').value("2026-11-28"))
                 .andExpect(jsonPath('$.content[0].statementClosing').value("2026-12-30"))
     }
+
+    def "GET /v1/movement/items/descriptions - should merge movement and item descriptions, newest first"() {
+        given:
+        def save = { String description, LocalDate date, Long workspaceId ->
+            movementRepository.saveAndFlush(Movement.builder()
+                    .amount(new BigDecimal("10.00"))
+                    .description(description)
+                    .type(MovementType.DEBITO)
+                    .date(date)
+                    .ownerId(testUserId)
+                    .workspaceId(workspaceId)
+                    .currency(testCurrency)
+                    .cuotaActual(0)
+                    .cuotasTotales(0)
+                    .build())
+        }
+        save("Nafta", LocalDate.now().minusDays(2), testWorkspaceId)
+        save("nafta", LocalDate.now().minusDays(5), testWorkspaceId)
+        save("Supermercado", LocalDate.now(), testWorkspaceId)
+        save("De otro workspace", LocalDate.now(), testWorkspaceId + 1)
+
+        when:
+        def result = mockMvc.perform(get("/v1/movement/items/descriptions").with(jwtAuth()))
+
+        then:
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath('$.length()').value(2))
+                .andExpect(jsonPath('$[0]').value("Supermercado"))
+                .andExpect(jsonPath('$[1]').value("Nafta"))
+    }
 }

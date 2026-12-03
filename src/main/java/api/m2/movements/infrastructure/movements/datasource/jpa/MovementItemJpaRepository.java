@@ -32,12 +32,19 @@ public interface MovementItemJpaRepository extends JpaRepository<MovementItem, L
                                                             @Param("description") String description);
 
     @Query("""
-            SELECT MAX(i.description)
-            FROM MovementItem i
-            JOIN Movement m ON m.id = i.movementId
-            WHERE m.workspaceId = :workspaceId
-            GROUP BY LOWER(i.description)
-            ORDER BY MAX(m.date) DESC
+            SELECT MAX(d.description)
+            FROM (
+                SELECT i.description AS description, m.date AS date
+                FROM MovementItem i
+                JOIN Movement m ON m.id = i.movementId
+                WHERE m.workspaceId = :workspaceId
+                UNION ALL
+                SELECT mv.description AS description, mv.date AS date
+                FROM Movement mv
+                WHERE mv.workspaceId = :workspaceId
+            ) d
+            GROUP BY LOWER(d.description)
+            ORDER BY MAX(d.date) DESC
             """)
     List<String> findDistinctDescriptions(@Param("workspaceId") Long workspaceId, Pageable pageable);
 }

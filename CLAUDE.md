@@ -225,7 +225,7 @@ DomainException (sealed)
 | `GET` | `/v1/gamification/badges`, `/v1/gamification/streak` | Insignias y racha |
 | `GET` | `/v1/insights` | Insights del workspace |
 | `GET` | `/v1/projection` | Proyección de balance |
-| `GET` | `/v1/movement/items/descriptions`, `/v1/movement/items/price-history` | Autocompletado e historial de precios del desglose |
+| `GET` | `/v1/movement/items/descriptions`, `/v1/movement/items/price-history` | Autocompletado (descripciones de movimientos e ítems) e historial de precios del desglose |
 | `POST` | `/v1/admin/crons/{budget-badges,credit-installments,recurring-income,subscription-overdue}` | Solo `ADMIN` — dispara un job a mano |
 
 ---

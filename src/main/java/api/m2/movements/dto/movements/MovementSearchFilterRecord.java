@@ -33,5 +33,9 @@ public record MovementSearchFilterRecord(
         LocalDate dateTO,
 
         @Schema(description = "Booleano que indica si trae los movimientos actuales o no, si es true el dateFrom dateTo no aplica")
-        Boolean isLive
+        Boolean isLive,
+
+        @Schema(description = "Si es true trae solo los movimientos de crédito del resumen todavía abierto; "
+                + "isLive, dateFrom y dateTO no aplican")
+        Boolean currentStatement
 ) { }

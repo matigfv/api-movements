@@ -19,6 +19,11 @@ import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.PageRequest
 import spock.lang.Specification
 
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
 class MovementGetServiceTest extends Specification {
 
     MovementRepository movementRepository = Mock(MovementRepository)
@@ -37,7 +42,8 @@ class MovementGetServiceTest extends Specification {
                 Mappers.getMapper(MovementSearchMapper),
                 workspaceContextService,
                 movementItemService,
-                new MovementRecordAssembler(movementMapper, workspaceQueryService, userService)
+                new MovementRecordAssembler(movementMapper, workspaceQueryService, userService),
+                Clock.fixed(Instant.parse("2026-11-28T12:00:00Z"), ZoneOffset.UTC)
         )
         workspaceQueryService.findWorkspaceNameById(_ as Long) >> "Familia"
         userService.getUserNamesByIds(_ as List<Long>) >> [:]
@@ -128,5 +134,23 @@ class MovementGetServiceTest extends Specification {
         then:
         result.content.size() == 1
         result.content[0].categories().isEmpty()
+    }
+
+    def "getExpensesBy - currentStatement asks for the range of the still open statement"() {
+        given: "today is past the November closing (27th), so December is the open statement"
+        def filter = MovementSearchFilterRecord.builder().currentStatement(true).build()
+        def pageable = PageRequest.of(0, 10)
+        workspaceContextService.getActiveWorkspaceId() >> 1L
+
+        when:
+        service.getExpensesBy(filter, pageable)
+
+        then:
+        1 * movementRepository.getExpenseBy([1L], {
+            it.closingFrom() == LocalDate.parse("2026-11-28") &&
+                    it.closingTo() == LocalDate.parse("2026-12-30") &&
+                    it.monthFrom() == LocalDate.parse("2026-11-01") &&
+                    it.monthTo() == LocalDate.parse("2026-11-30")
+        }, pageable) >> new PageImpl([])
     }
 }

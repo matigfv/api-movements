@@ -38,8 +38,17 @@ public interface MovementJpaRepository extends JpaRepository<Movement, Long> {
               WHERE mi.movementId = g.id
                 AND LOWER(mi.description) LIKE LOWER(CONCAT('%', :#{#filter.description}, '%'))
           ))
+      AND (:#{#filter.currentStatement} IS NULL OR :#{#filter.currentStatement} = FALSE OR (
+          g.type = api.m2.movements.domain.movements.MovementType.CREDITO AND (
+              (g.creditCycle = api.m2.movements.domain.movements.CreditCycle.CLOSING
+                  AND g.date >= :#{#filter.closingFrom} AND g.date <= :#{#filter.closingTo})
+              OR (g.creditCycle = api.m2.movements.domain.movements.CreditCycle.ONE_MONTH
+                  AND g.date >= :#{#filter.monthFrom} AND g.date <= :#{#filter.monthTo})
+          )
+      ))
       AND (
-          (:#{#filter.isLive} = TRUE AND
+          :#{#filter.currentStatement} = TRUE
+          OR (:#{#filter.isLive} = TRUE AND
               FUNCTION('MONTH', g.date) = FUNCTION('MONTH', CURRENT_DATE)
               AND FUNCTION('YEAR', g.date) = FUNCTION('YEAR', CURRENT_DATE)
           )

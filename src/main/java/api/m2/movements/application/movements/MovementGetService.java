@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.util.List;
 
 @Service
@@ -25,12 +26,13 @@ public class MovementGetService {
     private final WorkspaceContextService workspaceContextService;
     private final MovementItemService movementItemService;
     private final MovementRecordAssembler assembler;
+    private final Clock clock;
 
     @Transactional(readOnly = true)
     public Page<@NonNull MovementRecord> getExpensesBy(MovementSearchFilterRecord filter, Pageable page) {
         var workspaceId = workspaceContextService.getActiveWorkspaceId();
 
-        Page<Movement> movements = movementRepository.getExpenseBy(List.of(workspaceId), movementSearchMapper.toCriteria(filter), page);
+        Page<Movement> movements = movementRepository.getExpenseBy(List.of(workspaceId), movementSearchMapper.toCriteria(filter, clock), page);
 
         if (movements.isEmpty()) {
             return movements.map(movementMapper::toRecord);

@@ -6,11 +6,15 @@ import api.m2.movements.dto.movements.MovementSearchFilterRecord
 import org.mapstruct.factory.Mappers
 import spock.lang.Specification
 
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 class MovementSearchMapperTest extends Specification {
 
     MovementSearchMapper mapper = Mappers.getMapper(MovementSearchMapper)
+    Clock clock = Clock.fixed(Instant.parse("2026-11-28T12:00:00Z"), ZoneOffset.UTC)
 
     def "toCriteria - should copy every filter field"() {
         given:
@@ -26,7 +30,7 @@ class MovementSearchMapperTest extends Specification {
                 .build()
 
         when:
-        def criteria = mapper.toCriteria(filter)
+        def criteria = mapper.toCriteria(filter, clock)
 
         then:
         criteria.type() == [MovementType.CREDITO]
@@ -41,10 +45,11 @@ class MovementSearchMapperTest extends Specification {
 
     def "toCriteria - should keep nulls so the query skips unset filters"() {
         when:
-        def criteria = mapper.toCriteria(MovementSearchFilterRecord.builder().build())
+        def criteria = mapper.toCriteria(MovementSearchFilterRecord.builder().build(), clock)
 
         then:
         criteria.type() == null
         criteria.isLive() == null
+        criteria.closingFrom() == null
     }
 }

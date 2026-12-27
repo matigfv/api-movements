@@ -14,5 +14,10 @@ public record MovementSearchCriteria(
         String description,
         LocalDate dateFrom,
         LocalDate dateTO,
-        Boolean isLive
+        Boolean isLive,
+        Boolean currentStatement,
+        LocalDate closingFrom,
+        LocalDate closingTo,
+        LocalDate monthFrom,
+        LocalDate monthTo
 ) { }

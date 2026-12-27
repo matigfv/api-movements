@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `GET /v1/movement?currentStatement=true` devuelve solo los movimientos de crédito del resumen todavía
+  abierto (según el ciclo de cada movimiento). Versión 2.18.0.
+
 ### Fixed
 - Renombrar una categoría ya no la cambia para otros workspaces. Movimientos, presupuestos, reglas e
   insignias referencian la categoría del workspace (`workspace_categories`); la migración 067 reasigna

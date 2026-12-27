@@ -12,6 +12,10 @@ import spock.lang.Unroll
 
 import java.time.LocalDate
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+
 class CreditCashDateIntegrationTest extends BaseControllerIntegrationTest {
 
     @Autowired
@@ -95,5 +99,24 @@ class CreditCashDateIntegrationTest extends BaseControllerIntegrationTest {
 
         then:
         found.content*.date*.toString() == ["2026-11-28", "2026-11-05"]
+    }
+
+    def "GET movement with currentStatement - should return only the credit purchases of the open statement"() {
+        given:
+        def today = LocalDate.now()
+        cashDateOf(MovementType.CREDITO, today.toString())
+        cashDateOf(MovementType.DEBITO, today.toString())
+        cashDateOf(MovementType.CREDITO, today.minusMonths(3).toString())
+
+        when:
+        def result = mockMvc.perform(get("/v1/movement")
+                .param("currentStatement", "true")
+                .param("isLive", "false")
+                .with(jwtAuth()))
+
+        then:
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath('$.totalElements').value(1))
+                .andExpect(jsonPath('$.content[0].type').value("CREDITO"))
     }
 }

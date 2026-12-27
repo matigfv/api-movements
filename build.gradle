@@ -52,7 +52,6 @@ ext {
 
 
 dependencies {
-    // Spring Boot Starters
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-aspectj'
@@ -64,32 +63,25 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-rabbitmq'
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
-    // OpenAPI/Swagger
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
 
-    // Cache
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     testImplementation 'org.springframework.boot:spring-boot-starter-data-redis-test'
-    // Database
     runtimeOnly 'com.mysql:mysql-connector-j'
 
-    // Liquibase
     implementation 'org.springframework.boot:spring-boot-starter-liquibase'
 
 
-    // Lombok + MapStruct (orden importante)
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     implementation "org.mapstruct:mapstruct:1.6.3"
     annotationProcessor "org.mapstruct:mapstruct-processor:1.6.3"
     testAnnotationProcessor "org.mapstruct:mapstruct-processor:1.6.3"
 
-    // Observability
     implementation 'io.micrometer:micrometer-registry-prometheus'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
 
-    // Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
@@ -101,7 +93,6 @@ dependencies {
 	testImplementation 'org.apache.groovy:groovy-json:5.0.4'
 	testImplementation 'org.wiremock:wiremock-standalone:3.9.2'
 
-    // Testcontainers
     testImplementation "org.testcontainers:junit-jupiter:${testcontainersVersion}"
     testImplementation "org.testcontainers:mysql:${testcontainersVersion}"
 

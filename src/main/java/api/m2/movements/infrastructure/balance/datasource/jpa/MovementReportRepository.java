@@ -1,6 +1,7 @@
 package api.m2.movements.infrastructure.balance.datasource.jpa;
 
 import api.m2.movements.infrastructure.balance.MonthlyEvolutionProjection;
+import api.m2.movements.infrastructure.balance.MonthlyMovementProjection;
 import api.m2.movements.infrastructure.balance.MonthlyUserCurrencyProjection;
 
 import api.m2.movements.domain.movements.Movement;
@@ -116,6 +117,21 @@ public interface MovementReportRepository extends Repository<Movement, Long> {
             GROUP BY m.user_id, c.symbol
             """, nativeQuery = true)
     List<MonthlyUserCurrencyProjection> getUserTotalsByMonth(Long workspaceId, Integer year, Integer month);
+
+    @Query(value = """
+            SELECT m.cash_date   AS cashDate,
+                   m.description AS description,
+                   m.type        AS type,
+                   m.amount      AS amount,
+                   c.symbol      AS currency
+            FROM movements m
+            INNER JOIN currency c ON m.currency_id = c.id
+            WHERE m.workspace_id = :workspaceId
+              AND YEAR(m.cash_date) = :year
+              AND MONTH(m.cash_date) = :month
+            ORDER BY m.cash_date, m.id
+            """, nativeQuery = true)
+    List<MonthlyMovementProjection> getMovementsByMonth(Long workspaceId, Integer year, Integer month);
 
     @Query(value = """
             SELECT COALESCE(SUM(m.amount / m.exchange_rate), 0)

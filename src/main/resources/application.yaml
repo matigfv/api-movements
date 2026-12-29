@@ -80,6 +80,10 @@ frankfurter:
   connect-timeout: 3s
   read-timeout: 10s
 
+keep:
+  base-url: ${KEEP_API_URL:http://localhost:8083}
+  key-secret: ${KEEP_KEY_SECRET:}
+
 identity:
   base-url: ${IDENTITY_API_URL:http://localhost:8082}
   connect-timeout: 3s

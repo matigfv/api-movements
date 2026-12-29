@@ -10,6 +10,10 @@ app:
       - http://localhost:5173
       - http://localhost:8081
 
+keep:
+  base-url: http://localhost:8083
+  key-secret: test-secret
+
 spring:
   application:
     name: api-movements

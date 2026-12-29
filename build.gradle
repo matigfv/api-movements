@@ -80,6 +80,7 @@ dependencies {
 
     implementation 'io.micrometer:micrometer-registry-prometheus'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'com.github.librepdf:openpdf:4.0.1'
 
 
     testImplementation 'org.springframework.boot:spring-boot-starter-test'

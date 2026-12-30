@@ -138,6 +138,10 @@ src/main/java/api/m2/movements/
 
 La CI construye una imagen nativa **arm64** y la publica en Docker Hub. En producción hacen falta, entre otras, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `RABBIT_URL`, `REDIS_URL`, `KC_URL_REALM`, `IDENTITY_API_URL` y `CORS_ALLOWED_ORIGINS` (Swagger queda deshabilitado). Las métricas están en `/actuator/prometheus`.
 
+Keycloak es el proveedor por defecto. Sirve cualquier proveedor OIDC que firme con RS256: `OIDC_ISSUER_URL` (si se define, además se valida el claim `iss`), `OIDC_JWKS_URL` y `OIDC_ROLES_CLAIM` (por defecto `realm_access.roles`).
+
+La imagen `mferrerovilas/movements` sirve la API y el frontend en el mismo puerto; montá tu configuración sobre `/app/web/config.js` (ver `web/config.js`). No incluye las cabeceras CSP que agrega el nginx del frontend.
+
 ## Contribuir
 
 - Todo cambio de código lleva su test (Spock, sin `@SpringBootTest`) y pasa `checkstyle`.

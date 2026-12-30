@@ -1,0 +1,10 @@
+# All-in-one image: the API plus the frontend files. Mount your own /app/web/config.js.
+ARG API_IMAGE=mferrerovilas/api-movements:latest
+ARG WEB_IMAGE=mferrerovilas/fe-movements:latest
+
+FROM ${WEB_IMAGE} AS web
+
+FROM ${API_IMAGE}
+
+COPY --from=web /usr/share/nginx/html /app/web
+COPY web/config.js /app/web/config.js

@@ -1,6 +1,7 @@
 package api.m2.movements.unit.security
 
 import api.m2.movements.dto.identity.UserMe
+import api.m2.movements.shared.config.JwtConverterProperties
 import api.m2.movements.shared.exception.PermissionDeniedException
 import api.m2.movements.shared.security.JwtAuthenticationConverter
 import api.m2.movements.shared.security.StompAuthChannelInterceptor
@@ -27,7 +28,7 @@ class StompAuthChannelInterceptorTest extends Specification {
     WorkspaceQueryService workspaceQueryService = Mock(WorkspaceQueryService)
 
     StompAuthChannelInterceptor interceptor = new StompAuthChannelInterceptor(
-            jwtDecoder, new JwtAuthenticationConverter(), userService, workspaceQueryService)
+            jwtDecoder, new JwtAuthenticationConverter(new JwtConverterProperties('email', 'realm_access.roles')), userService, workspaceQueryService)
 
     private static Jwt jwtFor(String email, String subject = email) {
         Jwt.withTokenValue("token")

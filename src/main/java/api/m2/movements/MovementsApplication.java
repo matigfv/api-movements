@@ -1,5 +1,6 @@
 package api.m2.movements;
 import api.m2.movements.shared.config.CorsProperties;
+import api.m2.movements.shared.config.JwtConverterProperties;
 import api.m2.movements.shared.config.JwtProperties;
 import org.springframework.context.annotation.ReflectiveScan;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -14,7 +15,7 @@ import java.util.TimeZone;
 @SpringBootApplication
 @EnableCaching
 @EnableScheduling
-@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class})
+@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class, JwtConverterProperties.class})
 @ReflectiveScan("api.m2.movements")
 public class MovementsApplication {
     static void main(String[] args) {

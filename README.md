@@ -6,9 +6,9 @@
 Registrá movimientos, servicios, ingresos, presupuestos y metas de ahorro, solo o en un workspace con tu familia.
 
 ![Java](https://img.shields.io/badge/Java-25-ed8b00?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6db33f?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6db33f?logo=springboot&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
-![Keycloak](https://img.shields.io/badge/Auth-Keycloak%20JWT-4d4d4d?logo=keycloak&logoColor=white)
+![OpenID Connect](https://img.shields.io/badge/Auth-OpenID%20Connect-4d4d4d?logo=openid&logoColor=white)
 
 <img src="docs/architecture.svg" alt="Arquitectura de api-movements: cliente, Spring Security, controllers, servicios, MySQL, Redis, RabbitMQ y WebSocket" width="900" />
 
@@ -37,7 +37,7 @@ Usuarios, workspaces e invitaciones viven en [api-identity](https://github.com/m
 ### Requisitos
 
 - **Java 25** (JDK) y Gradle (se usa el wrapper `./gradlew`).
-- **Docker**, para MySQL, RabbitMQ y Redis.
+- **Docker**, para MySQL, RabbitMQ y Redis (y para los tests de integración).
 - [api-identity](https://github.com/matiasferrerovilas/api-identity) corriendo en `http://localhost:8082` (o definí `IDENTITY_API_URL`).
 - Un proveedor OpenID Connect accesible (por ejemplo Keycloak), configurado en api-identity.
 
@@ -49,13 +49,13 @@ git clone https://github.com/matiasferrerovilas/api-movements.git
 cd api-movements
 
 # 2. Levantar las dependencias (MySQL, RabbitMQ, Redis/Valkey)
-docker-compose -f docker-compose/docker-compose.yml up -d mysql rabbitmq redis
+docker compose -f docker-compose/docker-compose.yml up -d mysql rabbitmq redis
 
 # 3. Correr la API con el perfil dev
 ./gradlew bootRun --args='--spring.profiles.active=dev'
 ```
 
-Si necesitás credenciales propias, creá `src/main/resources/application-dev.yml` con tu `spring.datasource`. La API queda en <http://localhost:8081> y Liquibase crea el schema solo.
+Las credenciales de desarrollo están en `src/main/resources/application-dev.yaml` y coinciden con las del compose. La API queda en <http://localhost:8081> y Liquibase crea el schema solo.
 
 ### Probala con datos de ejemplo
 
@@ -77,7 +77,24 @@ Con la API corriendo (fuera de producción):
 
 ### Autenticación
 
-Pedí un token a tu realm de Keycloak y mandalo en cada request:
+La configuración de OIDC se guarda en api-identity, no en variables de entorno de esta API.
+
+1. Arrancá api-identity. Si todavía no está configurado, escribe en el log un `Setup token`.
+2. Completá el setup desde su frontend, o con `POST /v1/setup`:
+
+```bash
+curl -X POST http://localhost:8082/v1/setup -H 'Content-Type: application/json' -d '{
+  "token": "<setup token>",
+  "settings": {
+    "issuerUrl": "https://keycloak.example.com/realms/your-realm",
+    "clients": { "movements": "fe-movements" }
+  }
+}'
+```
+
+Sirve cualquier proveedor OpenID Connect que firme con RS256. El token necesita el claim `email` y los roles `ROLE_ADMIN`, `ROLE_FAMILY` o `ROLE_GUEST` (por defecto en `realm_access.roles`). Movements vuelve a leer la configuración cada minuto.
+
+Después pedile un token a tu proveedor y mandalo en cada request:
 
 ```
 Authorization: Bearer <token>
@@ -92,7 +109,7 @@ Authorization: Bearer <token>
 curl -H "Authorization: Bearer $TOKEN" http://localhost:8081/v1/users/me
 
 # Movimientos del workspace (paginado, con filtros)
-curl -H "Authorization: Bearer $TOKEN" "http://localhost:8081/v1/movement?type=GASTO&size=20"
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8081/v1/movement?type=DEBITO&size=20"
 
 ```
 
@@ -114,7 +131,7 @@ La lista completa de endpoints está en Swagger.
 
 ## Cómo está armado
 
-El diagrama de arriba resume el flujo: cada request pasa por Spring Security (JWT de Keycloak), los controllers y los servicios de dominio, que escriben en MySQL. Los eventos se publican por WebSocket **recién después del commit**, y las invitaciones llegan por RabbitMQ desde api-identity.
+El diagrama de arriba resume el flujo: cada request pasa por Spring Security (JWT), los controllers y los servicios de dominio, que escriben en MySQL. Los eventos se publican por WebSocket **recién después del commit**, y las invitaciones llegan por RabbitMQ desde api-identity.
 
 - **Stack:** Java 25 · Spring Boot 4.1 · Spring Data JPA · Liquibase · MapStruct · Spring AOP · Redis (caché y rate limit) · RabbitMQ · Micrometer/Prometheus · Spock + Testcontainers.
 - **Servicios separados por responsabilidad:** `*AddService` escribe, `*QueryService` lee, `*Factory` construye entidades.
@@ -124,23 +141,32 @@ El diagrama de arriba resume el flujo: cada request pasa por Spring Security (JW
 
 ```
 src/main/java/api/movements/
-├── controller/     # REST, un controller por dominio bajo /v1/*
-├── services/       # Lógica de negocio por dominio + publishers WebSocket
-├── clients/        # api-identity y Frankfurter (HttpExchange)
-├── entities/       # Entidades JPA
-├── repositories/   # Spring Data
-├── aspect/         # Guard de membresía
-├── security/       # Resource server JWT
-└── configuration/  # WebSocket, Redis, RabbitMQ, CORS
+├── api/             # Controllers REST bajo /v1/*
+├── application/     # Casos de uso, uno por dominio
+├── domain/          # Entidades y puertos (repositorios)
+├── dto/             # Records de entrada y salida
+├── event/           # Eventos de dominio
+├── infrastructure/  # JPA, clientes HTTP, RabbitMQ, WebSocket
+└── shared/          # Config, seguridad, membresía, rate limit, datos demo
 ```
 
 ## Despliegue
 
-La CI construye una imagen nativa **arm64** y la publica en Docker Hub. En producción hacen falta, entre otras, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `RABBIT_URL`, `REDIS_URL`, `IDENTITY_API_URL` y `CORS_ALLOWED_ORIGINS` (Swagger queda deshabilitado). Las métricas están en `/actuator/prometheus`.
+La CI construye una imagen nativa **arm64** y la publica en Docker Hub como `mferrerovilas/movements`; sirve la API y el frontend en el mismo puerto. Primero tiene que estar api-identity desplegado y con el setup hecho: sin eso nadie puede iniciar sesión.
 
-Sirve cualquier proveedor OpenID Connect que firme con RS256; su configuración se guarda en api-identity y Movements la lee desde `IDENTITY_API_URL`.
+| Variable | Para qué |
+| --- | --- |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | MySQL. |
+| `RABBIT_URL`, `RABBIT_USERNAME`, `RABBIT_PASSWORD` | RabbitMQ. |
+| `REDIS_URL` | Redis (opcionales: `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_DATABASE`). |
+| `IDENTITY_API_URL` | api-identity: usuarios, workspaces y configuración de OIDC. |
+| `CORS_ALLOWED_ORIGINS` | Orígenes permitidos. |
+| `KEEP_API_URL`, `KEEP_KEY_SECRET` | Opcionales, para la integración con Keep. Sin `KEEP_KEY_SECRET` queda deshabilitada. |
+| `PORT` | Puerto HTTP (por defecto `8081`). |
 
-La imagen `mferrerovilas/movements` sirve la API y el frontend en el mismo puerto; la configuración de OIDC se lee de api-identity (ver su `POST /v1/setup`, cliente `movements`). Tu propio `/app/web/config.js` con un bloque de autenticación la pisa en el navegador. No incluye las cabeceras CSP que agrega el nginx del frontend.
+En producción Swagger queda deshabilitado. `/actuator/health`, `/actuator/info` y `/actuator/prometheus` no piden login, así que no publiques este último en internet; el resto de `/actuator` requiere `ROLE_ADMIN`.
+
+El archivo `/app/web/config.js` de la imagen se puede reemplazar; un bloque de autenticación ahí pisa en el navegador lo que dice api-identity. La imagen no incluye las cabeceras CSP que agrega el nginx del frontend.
 
 ## Contribuir
 

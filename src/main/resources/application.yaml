@@ -10,6 +10,7 @@ server:
 app:
   web:
     path: ${WEB_PATH:/app/web}
+    auth-origin: ${WEB_AUTH_ORIGIN:}
 
 jwt:
   auth:

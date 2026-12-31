@@ -2,8 +2,10 @@ package api.movements.shared.security;
 
 import api.movements.shared.config.CorsProperties;
 import lombok.AllArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -15,6 +17,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.net.URI;
 import java.util.List;
 
 @Configuration
@@ -25,9 +28,13 @@ public class SecurityConfiguration {
 
     private final JwtAuthenticationConverter jwtAuthenticationConverter;
     private final CorsProperties corsProperties;
+    private final OidcSettingsProvider oidcSettingsProvider;
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) {
+    public SecurityFilterChain filterChain(HttpSecurity http, Environment environment) {
+        var authOrigin = environment.getProperty("app.web.auth-origin", "");
         http
+                .headers(headers -> headers.addHeaderWriter((request, response) -> response.setHeader("Content-Security-Policy",
+                        contentSecurityPolicy(StringUtils.defaultIfBlank(authOrigin, oidcSettingsProvider.tokenSettings().issuerUrl())))))
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
@@ -56,6 +63,21 @@ public class SecurityConfiguration {
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)));
 
         return http.build();
+    }
+
+    public static String contentSecurityPolicy(String authUrl) {
+        var auth = URI.create(authUrl);
+        return String.join("; ",
+                "default-src 'self'",
+                "script-src 'self'",
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                "font-src 'self' https://fonts.gstatic.com",
+                "img-src 'self' data: blob:",
+                auth.getAuthority() == null ? "connect-src 'self'" : "connect-src 'self' " + auth.getScheme() + "://" + auth.getAuthority(),
+                "frame-ancestors 'self'",
+                "base-uri 'self'",
+                "form-action 'self'",
+                "object-src 'none'");
     }
 
     private CorsConfigurationSource corsConfigurationSource() {

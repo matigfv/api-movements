@@ -166,7 +166,7 @@ La CI construye una imagen nativa **arm64** y la publica en Docker Hub como `mfe
 
 En producción Swagger queda deshabilitado. `/actuator/health` y `/actuator/info` no piden login; el resto de `/actuator`, incluido `/actuator/prometheus`, requiere `ROLE_ADMIN`.
 
-El archivo `/app/web/config.js` de la imagen se puede reemplazar; un bloque de autenticación ahí pisa en el navegador lo que dice api-identity. La imagen no incluye las cabeceras CSP que agrega el nginx del frontend.
+El archivo `/app/web/config.js` de la imagen se puede reemplazar; un bloque de autenticación ahí pisa en el navegador lo que dice api-identity. La API manda una CSP que permite hablar con el origen del issuer; si el navegador usa otra URL para el proveedor, ponela en `WEB_AUTH_ORIGIN`.
 
 ## Contribuir
 

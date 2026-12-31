@@ -26,6 +26,8 @@ public class RabbitConfig {
     private static final String ROUTING_KEY_INVITATION_ACCEPTED = "identity.invitation.accepted";
     private static final String ROUTING_KEY_MEMBER_REMOVED = "identity.member.removed";
 
+    public static final String ROUTING_KEY_HEARTBEAT = "identity.service.heartbeat";
+
     @Bean
     public JacksonJsonMessageConverter jackson2JsonMessageConverter(JsonMapper jsonMapper) {
         return new JacksonJsonMessageConverter(jsonMapper);

@@ -39,7 +39,7 @@ Usuarios, workspaces e invitaciones viven en [api-identity](https://github.com/m
 - **Java 25** (JDK) y Gradle (se usa el wrapper `./gradlew`).
 - **Docker**, para MySQL, RabbitMQ y Redis.
 - [api-identity](https://github.com/matiasferrerovilas/api-identity) corriendo en `http://localhost:8082` (o definí `IDENTITY_API_URL`).
-- Un Keycloak accesible (variable `KC_URL_REALM`, el issuer de los JWT).
+- Un proveedor OpenID Connect accesible (por ejemplo Keycloak), configurado en api-identity.
 
 ### Pasos
 
@@ -123,7 +123,7 @@ El diagrama de arriba resume el flujo: cada request pasa por Spring Security (JW
 - **Tareas programadas:** ingresos recurrentes, cuotas de crédito, servicios vencidos e insignias de presupuesto.
 
 ```
-src/main/java/api/m2/movements/
+src/main/java/api/movements/
 ├── controller/     # REST, un controller por dominio bajo /v1/*
 ├── services/       # Lógica de negocio por dominio + publishers WebSocket
 ├── clients/        # api-identity y Frankfurter (HttpExchange)
@@ -136,11 +136,11 @@ src/main/java/api/m2/movements/
 
 ## Despliegue
 
-La CI construye una imagen nativa **arm64** y la publica en Docker Hub. En producción hacen falta, entre otras, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `RABBIT_URL`, `REDIS_URL`, `KC_URL_REALM`, `IDENTITY_API_URL` y `CORS_ALLOWED_ORIGINS` (Swagger queda deshabilitado). Las métricas están en `/actuator/prometheus`.
+La CI construye una imagen nativa **arm64** y la publica en Docker Hub. En producción hacen falta, entre otras, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `RABBIT_URL`, `REDIS_URL`, `IDENTITY_API_URL` y `CORS_ALLOWED_ORIGINS` (Swagger queda deshabilitado). Las métricas están en `/actuator/prometheus`.
 
-Keycloak es el proveedor por defecto. Sirve cualquier proveedor OIDC que firme con RS256: `OIDC_ISSUER_URL` (si se define, además se valida el claim `iss`), `OIDC_JWKS_URL` y `OIDC_ROLES_CLAIM` (por defecto `realm_access.roles`).
+Sirve cualquier proveedor OpenID Connect que firme con RS256; su configuración se guarda en api-identity y Movements la lee desde `IDENTITY_API_URL`.
 
-La imagen `mferrerovilas/movements` sirve la API y el frontend en el mismo puerto; montá tu configuración sobre `/app/web/config.js` (ver `web/config.js`). No incluye las cabeceras CSP que agrega el nginx del frontend.
+La imagen `mferrerovilas/movements` sirve la API y el frontend en el mismo puerto; la configuración de OIDC se lee de api-identity (ver su `POST /v1/setup`, cliente `movements`). Tu propio `/app/web/config.js` con un bloque de autenticación la pisa en el navegador. No incluye las cabeceras CSP que agrega el nginx del frontend.
 
 ## Contribuir
 

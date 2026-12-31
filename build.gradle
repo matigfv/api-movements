@@ -1,25 +1,18 @@
-buildscript {
-    dependencies {
-        classpath("org.liquibase:liquibase-core:5.0.1")
-    }
-}
 plugins {
     id 'java'
+    id 'groovy'
     id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
-    id 'org.liquibase.gradle' version '3.1.0'
-    id 'org.graalvm.buildtools.native' version '1.1.14'
     id 'org.hibernate.orm' version '7.4.3.Final'
+    id 'org.graalvm.buildtools.native' version '1.1.14'
     id 'checkstyle'
     id 'jacoco'
-    id 'groovy'
 }
 
-group = 'api.m2'
+group = 'api.movements'
 version = '2.18.0'
 
 java {
-    sourceCompatibility = '25'
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
         vendor = JvmVendorSpec.GRAAL_VM
@@ -59,7 +52,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-security'
 
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
-    implementation 'org.springframework.boot:spring-boot-starter-amqp'
     implementation 'org.springframework.boot:spring-boot-starter-rabbitmq'
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
 
@@ -72,6 +64,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-liquibase'
 
 
+    implementation 'org.apache.commons:commons-lang3'
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
     implementation "org.mapstruct:mapstruct:1.6.3"
@@ -98,7 +91,6 @@ dependencies {
     testImplementation "org.testcontainers:mysql:${testcontainersVersion}"
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation 'org.mockito:mockito-core:5.20.0'
 
 
 }
@@ -144,19 +136,14 @@ hibernate {
     }
 }
 
+
 graalvmNative {
     binaries {
         main {
             imageName = 'application'
-            javaLauncher.set(javaToolchains.launcherFor {
-                languageVersion = JavaLanguageVersion.of(25)
-                vendor = JvmVendorSpec.GRAAL_VM
-            })
-            classpath.from(sourceSets.main.output)
         }
     }
 }
-
 jar {
     enabled = false
 }
@@ -187,8 +174,7 @@ jacocoTestReport {
     afterEvaluate {
         classDirectories.setFrom(files(classDirectories.files.collect {
             fileTree(dir: it, excludes: [
-                    "api/m2/movements/configuration/**",
-                    "api/m2/movements/MovementsApplication*"
+                    "api/movements/MovementsApplication*"
             ])
         }))
     }

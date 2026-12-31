@@ -1,0 +1,65 @@
+package api.movements.application.budgets;
+
+import api.movements.domain.budgets.Budget;
+import api.movements.domain.currencies.Currency;
+import api.movements.shared.exception.EntityNotFoundException;
+import api.movements.dto.budgets.BudgetToAdd;
+import api.movements.dto.budgets.BudgetRecord;
+import api.movements.dto.category.CategoryRecord;
+import api.movements.dto.currencies.CurrencyRecord;
+import api.movements.domain.currencies.CurrencyRepository;
+import org.mapstruct.Context;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+import org.mapstruct.ReportingPolicy;
+
+import java.math.BigDecimal;
+
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface BudgetMapper {
+
+    @Mapping(target = "category", ignore = true)
+    @Mapping(target = "currency", source = "currency", qualifiedByName = "mapCurrency")
+    @Mapping(target = "workspaceId", ignore = true)
+    Budget toEntity(BudgetToAdd budgetToAdd,
+                    @Context CurrencyRepository currencyRepository);
+
+    @Mapping(target = "spent", expression = "java(java.math.BigDecimal.ZERO)")
+    @Mapping(target = "percentage", expression = "java(java.math.BigDecimal.ZERO)")
+    BudgetRecord toRecord(Budget budget);
+
+    @Named("mapCurrency")
+    default Currency mapCurrency(String symbol, @Context CurrencyRepository currencyRepository) {
+        if (symbol == null) {
+            return null;
+        }
+        return currencyRepository.findBySymbol(symbol)
+                .orElseThrow(() -> new EntityNotFoundException("Moneda no encontrada: " + symbol));
+    }
+
+    default BudgetRecord toRecordWithSpent(Budget budget, BigDecimal spent) {
+        BigDecimal percentage = budget.getAmount().compareTo(BigDecimal.ZERO) == 0
+                ? BigDecimal.ZERO
+                : spent.multiply(new BigDecimal("100")).divide(budget.getAmount(), 2, java.math.RoundingMode.HALF_UP);
+        return BudgetRecord.builder()
+                .id(budget.getId())
+                .workspaceId(budget.getWorkspaceId())
+                .category(budget.getCategory() == null ? null : CategoryRecord.builder()
+                        .id(budget.getCategory().getId())
+                        .description(budget.getCategory().getDescription())
+                        .isActive(true)
+                        .isDeletable(budget.getCategory().isDeletable())
+                        .build())
+                .currency(CurrencyRecord.builder()
+                        .symbol(budget.getCurrency().getSymbol())
+                        .id(budget.getCurrency().getId())
+                        .build())
+                .amount(budget.getAmount())
+                .year(budget.getYear())
+                .month(budget.getMonth())
+                .spent(spent)
+                .percentage(percentage)
+                .build();
+    }
+}

@@ -48,10 +48,10 @@ Backend de gestión de finanzas personales. Permite registrar movimientos, suscr
 
 ## Package Structure
 
-Raíz `api.m2.movements`. **Layer-first**: la capa es la raíz y adentro van las features (`balance`, `banks`, `budgets`, `category`, `currencies`, `gamification`, `goals`, `identity`, `income`, `insights`, `movements`, `notifications`, `settings`, `subscriptions`).
+Raíz `api.movements`. **Layer-first**: la capa es la raíz y adentro van las features (`balance`, `banks`, `budgets`, `category`, `currencies`, `gamification`, `goals`, `identity`, `income`, `insights`, `movements`, `notifications`, `settings`, `subscriptions`).
 
 ```
-api.m2.movements
+api.movements
 ├── api/<feature>/             Controllers REST (sin lógica) — /v1/*
 ├── application/<feature>/     Services, mappers MapStruct, jobs, listeners
 ├── domain/<feature>/          Entidades JPA, enums, value objects y PUERTOS (interfaces XRepository)
@@ -460,8 +460,8 @@ ApplicationEventPublisher eventPublisher = Mock(ApplicationEventPublisher)
 
 | Tipo | Ubicación |
 |---|---|
-| Servicios | `src/test/groovy/api/m2/movements/unit/services/` |
-| Resolvers / Handlers / utilitarios | `src/test/groovy/api/m2/movements/unit/` (subcarpeta apropiada) |
+| Servicios | `src/test/groovy/api/movements/unit/services/` |
+| Resolvers / Handlers / utilitarios | `src/test/groovy/api/movements/unit/` (subcarpeta apropiada) |
 | Nombre | `{NombreClase}Test.groovy` |
 
 ### Ejemplo canónico

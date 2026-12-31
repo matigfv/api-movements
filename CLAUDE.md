@@ -268,7 +268,7 @@ Todos los publishers de WS usan `@TransactionalEventListener(phase = AFTER_COMMI
 | Rutas | Acceso |
 |---|---|
 | `/swagger-ui/**`, `/v3/api-docs/**`, `/ws/**` | Públicas |
-| `/actuator/health`, `/actuator/prometheus` | Públicas |
+| `/actuator/health`, `/actuator/info` | Públicas |
 | `/v1/onboarding/**` | Requiere rol `ADMIN`, `FAMILY` o `GUEST` |
 | Resto | Cualquier JWT válido |
 

@@ -164,7 +164,7 @@ La CI construye una imagen nativa **arm64** y la publica en Docker Hub como `mfe
 | `KEEP_API_URL`, `KEEP_KEY_SECRET` | Opcionales, para la integración con Keep. Sin `KEEP_KEY_SECRET` queda deshabilitada. |
 | `PORT` | Puerto HTTP (por defecto `8081`). |
 
-En producción Swagger queda deshabilitado. `/actuator/health`, `/actuator/info` y `/actuator/prometheus` no piden login, así que no publiques este último en internet; el resto de `/actuator` requiere `ROLE_ADMIN`.
+En producción Swagger queda deshabilitado. `/actuator/health` y `/actuator/info` no piden login; el resto de `/actuator`, incluido `/actuator/prometheus`, requiere `ROLE_ADMIN`.
 
 El archivo `/app/web/config.js` de la imagen se puede reemplazar; un bloque de autenticación ahí pisa en el navegador lo que dice api-identity. La imagen no incluye las cabeceras CSP que agrega el nginx del frontend.
 

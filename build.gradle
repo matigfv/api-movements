@@ -141,6 +141,7 @@ graalvmNative {
     binaries {
         main {
             imageName = 'application'
+            classpath.from(sourceSets.main.output)
         }
     }
 }

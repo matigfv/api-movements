@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Cada alta, edición y borrado de un movimiento se publica en el exchange `movements.topic` de RabbitMQ
+  (routing keys `movement.created`, `movement.updated`, `movement.deleted`) con el movimiento completo
+  (`MovementRecord`) y `updatedAt`, después del commit. Si el broker no responde, se registra un aviso y la
+  operación no falla.
+- `POST /v1/admin/movements/resync` (ROLE_ADMIN) reenvía todos los movimientos existentes como
+  `movement.updated`, para que los consumidores reconstruyan su copia. Devuelve la cantidad reenviada.
+
+### Removed
+- Motor de autocategorización por comercio (`CategoryRuleService`, `MerchantKeyNormalizer`, `CategoryMatcher`,
+  `CategoryRuleLearningHandler` y `CategoryCorrectedEvent`): ninguna consulta lo usaba y aprendía solo al editar.
+  La migración 069 elimina la tabla `category_rule`.
+
+### Added
 - `GET /v1/movement?currentStatement=true` devuelve solo los movimientos de crédito del resumen todavía
   abierto (según el ciclo de cada movimiento). Versión 2.18.0.
 

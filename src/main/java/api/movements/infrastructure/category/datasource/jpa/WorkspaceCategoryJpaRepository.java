@@ -39,11 +39,6 @@ public interface WorkspaceCategoryJpaRepository extends JpaRepository<WorkspaceC
     void deleteBudgets(@Param("sourceId") Long sourceId);
 
     @Modifying(flushAutomatically = true)
-    @Query(value = "UPDATE category_rule SET workspace_category_id = :targetId WHERE workspace_category_id = :sourceId",
-            nativeQuery = true)
-    void moveRules(@Param("sourceId") Long sourceId, @Param("targetId") Long targetId);
-
-    @Modifying(flushAutomatically = true)
     @Query(value = "UPDATE IGNORE badges SET workspace_category_id = :targetId WHERE workspace_category_id = :sourceId",
             nativeQuery = true)
     void moveBadges(@Param("sourceId") Long sourceId, @Param("targetId") Long targetId);

@@ -95,6 +95,8 @@ public interface MovementJpaRepository extends JpaRepository<Movement, Long> {
 
     List<Movement> findAllByExchangeRateIsNull();
 
+    List<Movement> findByIdGreaterThanOrderByIdAsc(Long id, Pageable pageable);
+
     @Query("SELECT DISTINCT m FROM Movement m LEFT JOIN FETCH m.categories WHERE m.id IN :ids")
     List<Movement> findByIdInFetchingCategories(@Param("ids") List<Long> ids);
 

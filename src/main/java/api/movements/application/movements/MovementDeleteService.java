@@ -4,6 +4,7 @@ import api.movements.shared.membership.RequiresMembership;
 import api.movements.domain.movements.Movement;
 import api.movements.shared.membership.MembershipDomain;
 import api.movements.shared.exception.EntityNotFoundException;
+import api.movements.event.movements.MovementAction;
 import api.movements.event.movements.MovementDeletedEvent;
 import api.movements.domain.movements.MovementRepository;
 import api.movements.application.identity.UserService;
@@ -22,6 +23,7 @@ public class MovementDeleteService {
     private final MovementItemService movementItemService;
     private final ApplicationEventPublisher eventPublisher;
     private final UserService userService;
+    private final MovementChangePublisher changePublisher;
 
     @Transactional
     @RequiresMembership(domain = MembershipDomain.MOVEMENT)
@@ -30,6 +32,7 @@ public class MovementDeleteService {
                 .orElseThrow(() -> new EntityNotFoundException("Movimiento con Id" + id + " no existe"));
 
         Long workspaceId = movement.getWorkspaceId();
+        changePublisher.publish(MovementAction.DELETED, movement);
         movementItemService.replaceItems(id, null);
         movementRepository.deleteById(id);
         eventPublisher.publishEvent(MovementDeletedEvent.builder().movementId(id).workspaceId(workspaceId).build());
@@ -45,6 +48,7 @@ public class MovementDeleteService {
             return 0;
         }
 
+        movements.forEach(movement -> changePublisher.publish(MovementAction.DELETED, movement));
         movementItemService.deleteItemsOf(movements.stream().map(Movement::getId).toList());
         movementRepository.deleteAll(movements);
         movements.forEach(movement ->

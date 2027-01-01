@@ -11,16 +11,16 @@ import api.movements.shared.exception.EntityNotFoundException
 import api.movements.application.currencies.CurrencyMapper
 import api.movements.application.movements.MovementMapper
 import api.movements.application.movements.MovementMapperImpl
-import api.movements.event.category.CategoryCorrectedEvent
 import api.movements.dto.category.CategoryUpdateRecord
 import api.movements.dto.movements.MovementToUpdate
 import api.movements.domain.movements.MovementRepository
 import api.movements.application.movements.MovementFactory
 import api.movements.application.movements.MovementItemService
 import org.mapstruct.factory.Mappers
-import org.springframework.context.ApplicationEventPublisher
 import org.springframework.test.util.ReflectionTestUtils
+import api.movements.application.movements.MovementChangePublisher
 import api.movements.application.movements.MovementUpdateService
+import api.movements.event.movements.MovementAction
 import spock.lang.Specification
 
 import java.time.LocalDate
@@ -31,7 +31,7 @@ class MovementUpdateServiceTest extends Specification {
     MovementMapper movementMapper
     MovementFactory movementFactory = Mock(MovementFactory)
     MovementItemService movementItemService = Mock(MovementItemService)
-    ApplicationEventPublisher eventPublisher = Mock(ApplicationEventPublisher)
+    MovementChangePublisher changePublisher = Mock(MovementChangePublisher)
 
     MovementUpdateService service
 
@@ -45,7 +45,7 @@ class MovementUpdateServiceTest extends Specification {
                 movementMapper,
                 movementFactory,
                 movementItemService,
-                eventPublisher
+                changePublisher
         )
     }
 
@@ -77,67 +77,23 @@ class MovementUpdateServiceTest extends Specification {
         1 * movementRepository.save(_ as Movement)
     }
 
-    def "updateMovement - should publish a category correction when the category changed"() {
+    def "updateMovement - should flush and publish the updated movement"() {
         given:
-        def dto = MovementToUpdate.builder()
-                .categories([CategoryUpdateRecord.builder().description("SUPERMERCADO").build()])
-                .build()
+        def dto = MovementToUpdate.builder().build()
         def movement = buildMovement(1L)
-        movement.categories = [WorkspaceCategory.builder().id(1L).category(Category.builder().id(1L).description("SIN CATEGORIA").build()).build()] as Set
         movementRepository.findById(10L) >> Optional.of(movement)
-        movementFactory.applyUpdates(dto, movement) >> {
-            movement.categories = [WorkspaceCategory.builder().id(5L).category(Category.builder().id(5L).description("SUPERMERCADO").build()).build()] as Set
-        }
 
         when:
         service.updateMovement(dto, 10L)
 
         then:
-        1 * eventPublisher.publishEvent(_ as CategoryCorrectedEvent) >> { List args ->
-            def event = args[0] as CategoryCorrectedEvent
-            assert event.workspaceId() == 1L
-            assert event.movementDescription() == "Supermercado"
-            assert event.categoryId() == 5L
-        }
-    }
-
-    def "updateMovement - should not publish a category correction when categories did not change"() {
-        given:
-        def dto = MovementToUpdate.builder()
-                .categories([CategoryUpdateRecord.builder().description("HOGAR").build()])
-                .build()
-        def movement = buildMovement(1L)
-        movement.categories = [WorkspaceCategory.builder().id(2L).category(Category.builder().id(2L).description("HOGAR").build()).build()] as Set
-        movementRepository.findById(10L) >> Optional.of(movement)
-        movementFactory.applyUpdates(dto, movement) >> {
-            movement.categories = [WorkspaceCategory.builder().id(2L).category(Category.builder().id(2L).description("HOGAR").build()).build()] as Set
-        }
-
-        when:
-        service.updateMovement(dto, 10L)
+        1 * movementRepository.save(movement)
 
         then:
-        0 * eventPublisher.publishEvent(_ as CategoryCorrectedEvent)
-    }
-
-    def "updateMovement - should not publish a category correction when the movement ends with several categories"() {
-        given:
-        def dto = MovementToUpdate.builder()
-                .categories([CategoryUpdateRecord.builder().description("HOGAR").build(), CategoryUpdateRecord.builder().description("SALUD").build()])
-                .build()
-        def movement = buildMovement(1L)
-        movement.categories = [WorkspaceCategory.builder().id(1L).category(Category.builder().id(1L).description("SIN CATEGORIA").build()).build()] as Set
-        movementRepository.findById(10L) >> Optional.of(movement)
-        movementFactory.applyUpdates(dto, movement) >> {
-            movement.categories = [WorkspaceCategory.builder().id(2L).category(Category.builder().id(2L).description("HOGAR").build()).build(),
-                                   WorkspaceCategory.builder().id(3L).category(Category.builder().id(3L).description("SALUD").build()).build()] as Set
-        }
-
-        when:
-        service.updateMovement(dto, 10L)
+        1 * movementRepository.flush()
 
         then:
-        0 * eventPublisher.publishEvent(_ as CategoryCorrectedEvent)
+        1 * changePublisher.publish(MovementAction.UPDATED, movement)
     }
 
     def "updateMovement - should throw EntityNotFoundException when movement does not exist"() {

@@ -8,6 +8,7 @@ import api.movements.infrastructure.movements.datasource.jpa.MovementJpaReposito
 import lombok.RequiredArgsConstructor;
 import org.springframework.aot.hint.annotation.RegisterReflectionForBinding;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
@@ -25,6 +26,11 @@ public class JpaMovementRepository implements MovementRepository {
     @Override
     public Movement save(Movement movement) {
         return this.jpa.save(movement);
+    }
+
+    @Override
+    public void flush() {
+        this.jpa.flush();
     }
 
     @Override
@@ -75,6 +81,11 @@ public class JpaMovementRepository implements MovementRepository {
     @Override
     public List<Movement> findByWorkspaceIdAndCategoryId(Long workspaceId, Long categoryId) {
         return this.jpa.findByWorkspaceIdAndCategoryId(workspaceId, categoryId);
+    }
+
+    @Override
+    public List<Movement> findNextPage(Long afterId, int size) {
+        return this.jpa.findByIdGreaterThanOrderByIdAsc(afterId, PageRequest.ofSize(size));
     }
 
     @Override

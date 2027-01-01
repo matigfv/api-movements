@@ -5,6 +5,8 @@ import api.movements.domain.movements.MovementRepository;
 import api.movements.dto.movements.MovementItemDto;
 import api.movements.dto.movements.MovementRecord;
 import api.movements.dto.movements.MovementToAdd;
+import api.movements.event.movements.MovementAction;
+import api.movements.event.movements.MovementChangedEvent;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,6 +64,7 @@ public class MovementAddService {
         var movementRecord = enricher.apply(saved, movementItemService.getItems(saved.getId()));
 
         eventPublisher.publishEvent(movementRecord);
+        eventPublisher.publishEvent(MovementChangedEvent.builder().action(MovementAction.CREATED).movement(movementRecord).build());
         log.info("Movimiento guardado: id={}, type={}", movementRecord.id(), dto.type());
         return movementRecord;
     }

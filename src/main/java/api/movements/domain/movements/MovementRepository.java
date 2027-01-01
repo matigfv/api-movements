@@ -11,6 +11,8 @@ public interface MovementRepository {
 
     Movement save(Movement movement);
 
+    void flush();
+
     List<Movement> saveAll(Iterable<Movement> movements);
 
     Optional<Movement> findById(Long id);
@@ -32,6 +34,8 @@ public interface MovementRepository {
     List<Movement> findByWorkspaceIdAndCategoryId(Long workspaceId, Long categoryId);
 
     List<Movement> findAllByExchangeRateIsNull();
+
+    List<Movement> findNextPage(Long afterId, int size);
 
     List<Movement> findByIdInFetchingCategories(List<Long> ids);
 

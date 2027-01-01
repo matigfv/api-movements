@@ -19,6 +19,7 @@ import java.util.Optional;
 @Configuration
 public class RabbitConfig {
     public static final String IDENTITY_TOPIC_EXCHANGE = "identity.topic";
+    public static final String MOVEMENTS_TOPIC_EXCHANGE = "movements.topic";
     public static final String QUEUE_INVITATION_RECEIVED = "movements.invitation.received";
     public static final String QUEUE_INVITATION_ACCEPTED = "movements.invitation.accepted";
     public static final String QUEUE_MEMBER_REMOVED = "movements.member.removed";
@@ -63,6 +64,11 @@ public class RabbitConfig {
 
         return factory;
     }
+    @Bean
+    TopicExchange movementsTopicExchange() {
+        return new TopicExchange(MOVEMENTS_TOPIC_EXCHANGE);
+    }
+
     @Bean
     TopicExchange identityTopicExchange() {
         return new TopicExchange(IDENTITY_TOPIC_EXCHANGE);

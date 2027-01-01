@@ -3,6 +3,7 @@ package api.movements.api.admin;
 import api.movements.application.gamification.BudgetBadgeJob;
 import api.movements.application.income.RecurringIncomeJob;
 import api.movements.application.movements.CreditInstallmentJob;
+import api.movements.application.movements.MovementResyncService;
 import api.movements.application.subscriptions.SubscriptionOverdueJob;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -24,6 +25,7 @@ public class AdminController {
     private final CreditInstallmentJob creditInstallmentJob;
     private final SubscriptionOverdueJob subscriptionOverdueJob;
     private final BudgetBadgeJob budgetBadgeJob;
+    private final MovementResyncService movementResyncService;
 
     @Operation(
             summary = "Ejecutar job de ingresos recurrentes",
@@ -67,5 +69,17 @@ public class AdminController {
     @ResponseStatus(HttpStatus.OK)
     public void runBudgetBadgeJob() {
         budgetBadgeJob.evaluateClosedBudgets();
+    }
+
+    @Operation(
+            summary = "Reenviar todos los movimientos",
+            description = "Publica cada movimiento existente en movements.topic como movement.updated, para que "
+                    + "los consumidores (Eva) reconstruyan su copia. Devuelve la cantidad reenviada.",
+            responses = @ApiResponse(responseCode = "200", description = "Movimientos reenviados")
+    )
+    @PostMapping("/movements/resync")
+    @ResponseStatus(HttpStatus.OK)
+    public int resyncMovements() {
+        return movementResyncService.resyncAll();
     }
 }

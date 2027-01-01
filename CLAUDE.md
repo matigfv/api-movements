@@ -15,7 +15,7 @@ Backend de gestión de finanzas personales. Permite registrar movimientos, suscr
 | Database | MySQL 8 + Liquibase (`ddl-auto: none`) |
 | ORM | Spring Data JPA / Hibernate |
 | Auth | Keycloak — OAuth2 Resource Server, JWT RS256 |
-| Messaging | WebSocket STOMP/SockJS + RabbitMQ/AMQP (`RabbitConfig`: consume eventos de `identity.topic` publicados por api-identity — invitación recibida/aceptada, miembro removido — y los reenvía por WebSocket) |
+| Messaging | WebSocket STOMP/SockJS + RabbitMQ/AMQP (`RabbitConfig`: consume eventos de `identity.topic` publicados por api-identity — invitación recibida/aceptada, miembro removido — y los reenvía por WebSocket; publica los cambios de movimientos en `movements.topic`) |
 | Mapping | MapStruct 1.6.3 (`componentModel = "spring"`) |
 | Boilerplate | Lombok (`@Data`, `@Builder`, `@RequiredArgsConstructor`) |
 | Cache | Redis (`RedisCacheManager`): `currency` 5h, `identity` 5h, `workspace-role` 2m, `names` 10m. `EvictingCacheErrorHandler` descarta entradas ilegibles (p. ej. tras mover una clase de paquete) en vez de fallar |
@@ -106,7 +106,7 @@ infrastructure/movements/datasource/jpa/MovementJpaRepository  ← Spring Data (
 | `Budget` | `amount`, `month`, `year` (nulos = recurrente / anual) | `workspaceId`, `category`, `currency` |
 | `Goal` | meta de ahorro con aportes | `workspaceId` |
 | `Badge`, `UserStreak` | gamificación | `userId`, `workspaceId` |
-| `Category`, `CategoryRule`, `WorkspaceCategory` | catálogo global de nombres (inmutables) + reglas de autocategorización + categoría por workspace (activa, ícono, color) | `Movement`, `Budget`, `CategoryRule` y `Badge` referencian `WorkspaceCategory`. Renombrar repunta `WorkspaceCategory.category`; borrar desactiva |
+| `Category`, `WorkspaceCategory` | catálogo global de nombres (inmutables) + categoría por workspace (activa, ícono, color) | `Movement`, `Budget` y `Badge` referencian `WorkspaceCategory`. Renombrar repunta `WorkspaceCategory.category`; borrar desactiva |
 | `Currency`, `WorkspaceCurrency` | catálogo global + monedas habilitadas por workspace | |
 | `Bank`, `UserBank` | catálogo + bancos del usuario | |
 | `UserSetting` | `settingKey: UserSettingKey`, `settingValue: Long` | `userId` |
@@ -227,6 +227,7 @@ DomainException (sealed)
 | `GET` | `/v1/projection` | Proyección de balance |
 | `GET` | `/v1/movement/items/descriptions`, `/v1/movement/items/price-history` | Autocompletado (descripciones de movimientos e ítems) e historial de precios del desglose |
 | `POST` | `/v1/admin/crons/{budget-badges,credit-installments,recurring-income,subscription-overdue}` | Solo `ADMIN` — dispara un job a mano |
+| `POST` | `/v1/admin/movements/resync` | Solo `ADMIN` — publica todos los movimientos en `movements.topic` como `movement.updated` y devuelve la cantidad |
 
 ---
 
@@ -316,7 +317,7 @@ Los publishers de WebSocket usan `@TransactionalEventListener(phase = AFTER_COMM
 |---|---|---|
 | `MovementRecord` | `MovementAddService` | `MovementPublishServiceWebSocket` (WS, AFTER_COMMIT), `BudgetThresholdEventHandler`, `InsightThresholdEventHandler`, `StreakEventHandler` |
 | `MovementDeletedEvent` | `MovementDeleteService` | `MovementPublishServiceWebSocket` |
-| `CategoryCorrectedEvent` | `MovementUpdateService` | `CategoryRuleLearningHandler` (aprende reglas de autocategorización) |
+| `MovementChangedEvent` (`CREATED`/`UPDATED`/`DELETED` + `MovementRecord` completo) | `MovementAddService`, `MovementChangePublisher` (desde `MovementUpdateService` y `MovementDeleteService`) | `MovementAmqpPublisher` (AFTER_COMMIT → exchange `movements.topic`, routing key `movement.created/updated/deleted`; cada consumidor declara su propia cola) |
 | `CategoryUpdatedEvent` | `WorkspaceCategoryService` | `CategoryPublishServiceWebSocket` |
 | `ServiceAddedEvent` / `ServicePaidEvent` / `ServiceUpdatedEvent` / `ServiceDeletedEvent` | `SubscriptionAddService` | `ServicePublishServiceWebSocket` |
 | `SubscriptionPaidEvent` | `SubscriptionAddService` | `SubscriptionMovementHandler` → crea movimiento DEBITO |

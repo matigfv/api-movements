@@ -71,7 +71,8 @@ class CategoryReferenceMigrationTest extends Specification {
                 "VALUES (1, ${linked}, 'BUDGET_MET', 2026, 1)")
 
         when:
-        liquibase.update(new Contexts(), new LabelExpression())
+        def remaining = liquibase.listUnrunChangeSets(new Contexts(), new LabelExpression())
+        liquibase.update(remaining.findIndexOf { it.filePath.contains("069_") }, new Contexts(), new LabelExpression())
 
         then:
         def reference = "INNER JOIN workspace_categories wc ON wc.id = t.workspace_category_id " +
@@ -82,6 +83,12 @@ class CategoryReferenceMigrationTest extends Specification {
                 [[2L, "MIG_LINKED", false]]
         rows(connection, "SELECT c.description FROM category_rule t ${reference}") == [["MIG_ORPHAN"]]
         rows(connection, "SELECT wc.id FROM badges t ${reference}") == [[existing]]
+
+        when:
+        liquibase.update(new Contexts(), new LabelExpression())
+
+        then:
+        rows(connection, "SHOW TABLES LIKE 'category_rule'") == []
 
         cleanup:
         connection?.close()

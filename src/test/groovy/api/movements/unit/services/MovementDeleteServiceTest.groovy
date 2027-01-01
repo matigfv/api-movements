@@ -13,7 +13,9 @@ import api.movements.domain.movements.MovementRepository
 import api.movements.application.movements.MovementItemService
 import api.movements.application.identity.UserService
 import org.springframework.context.ApplicationEventPublisher
+import api.movements.application.movements.MovementChangePublisher
 import api.movements.application.movements.MovementDeleteService
+import api.movements.event.movements.MovementAction
 import spock.lang.Specification
 
 import java.time.LocalDate
@@ -24,6 +26,7 @@ class MovementDeleteServiceTest extends Specification {
     MovementItemService movementItemService = Mock(MovementItemService)
     ApplicationEventPublisher eventPublisher = Mock(ApplicationEventPublisher)
     UserService userService = Mock(UserService)
+    MovementChangePublisher changePublisher = Mock(MovementChangePublisher)
 
     MovementDeleteService service
 
@@ -32,7 +35,8 @@ class MovementDeleteServiceTest extends Specification {
                 movementRepository,
                 movementItemService,
                 eventPublisher,
-                userService
+                userService,
+                changePublisher
         )
     }
 
@@ -62,6 +66,36 @@ class MovementDeleteServiceTest extends Specification {
         then:
         1 * movementRepository.deleteById(20L)
         1 * eventPublisher.publishEvent(_ as MovementDeletedEvent)
+    }
+
+    def "deleteMovement - should publish the deleted movement content before removing it"() {
+        given:
+        def movement = buildMovement(2L)
+        movementRepository.findById(20L) >> Optional.of(movement)
+
+        when:
+        service.deleteMovement(20L)
+
+        then:
+        1 * changePublisher.publish(MovementAction.DELETED, movement)
+
+        then:
+        1 * movementRepository.deleteById(20L)
+    }
+
+    def "deleteAllMovementsOfCurrentUser - should publish every deleted movement"() {
+        given:
+        def first = buildMovement(2L)
+        def second = buildMovement(3L)
+        userService.getMe() >> UserMe.builder().id(10L).build()
+        movementRepository.findAllByOwnerId(10L) >> [first, second]
+
+        when:
+        service.deleteAllMovementsOfCurrentUser()
+
+        then:
+        1 * changePublisher.publish(MovementAction.DELETED, first)
+        1 * changePublisher.publish(MovementAction.DELETED, second)
     }
 
     def "deleteMovement - should throw EntityNotFoundException when movement does not exist"() {

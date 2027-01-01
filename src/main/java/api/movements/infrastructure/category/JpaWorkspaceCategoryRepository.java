@@ -21,7 +21,6 @@ public class JpaWorkspaceCategoryRepository implements WorkspaceCategoryReposito
         this.jpa.deleteMovementLinks(sourceId);
         this.jpa.moveBudgets(sourceId, targetId);
         this.jpa.deleteBudgets(sourceId);
-        this.jpa.moveRules(sourceId, targetId);
         this.jpa.moveBadges(sourceId, targetId);
         this.jpa.deleteBadges(sourceId);
         this.jpa.deleteRowById(sourceId);
